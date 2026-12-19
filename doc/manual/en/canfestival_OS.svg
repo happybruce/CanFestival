@@ -807,7 +807,7 @@
          sodipodi:role="line"
          x="466.21942"
          y="536.26801"
-         id="tspan5260"> LoadCanDriver(&quot;can_peak_win32.dll&quot;);</tspan><tspan
+         id="tspan5260"> LoadCanDriver(&quot;can_pcan_basic.dll&quot;);</tspan><tspan
          sodipodi:role="line"
          x="466.21942"
          y="551.52795"

@@ -177,8 +177,7 @@ Simplified directory structure.
 ./drivers/timers_unix Posix timers/threads (Linux, Cygwin)
 ./drivers/can_virtual_kernel Fake CAN network (kernel space)
 ./drivers/can_serial Serial point to point and PTY hub (*nix only)
-./drivers/can_peak_linux PeakSystem CAN library interface
-./drivers/can_peak_win32 PeakSystem PCAN-Light interface
+./drivers/can_pcan_basic PEAK-System PCAN-Basic interface
 ./drivers/can_uvccm_win32 Acacetus's RS232 CAN-uVCCM interface
 ./drivers/can_virtual Fake CAN network (Linux, Cygwin)
 ./drivers/can_vcom VScom VSCAN interface
@@ -343,16 +342,17 @@ To do a CANopen node running on PC-Linux in kernel space, you need:
 \subsubsection{CAN devices}
 Currently supported CAN devices and corresponding configure switch:
 
-\paragraph{Peak systems}
+\paragraph{PEAK-System (PCAN-Basic)}
+The legacy PEAK drivers have been removed. PEAK interfaces are supported
+only through the PCAN-Basic API with the CMake build:
 \begin{verbatim}
-	./configure --can=peak_linux
+	export PCAN_BASIC_ROOT=/path/to/PCAN-Basic
+	cmake -S . -B build
+	cmake --build build
 \end{verbatim}
-PeakSystems CAN interface is automatically chosen as default CAN interface
-if libpcan is present in the system.
-
-Please download driver at \href{http://www.peak-system.com/linux}{http://www.peak
--system.com/linux} and follow instructions in order to install driver
-on your system.
+Install the PCAN driver and PCAN-Basic SDK first. Set \texttt{PCAN\_BASIC\_ROOT}
+or pass \texttt{-DPCAN\_BASIC\_INCLUDE_DIR} and \texttt{-DPCAN\_BASIC\_LIBRARY}
+if CMake cannot find the SDK automatically.
 
 \paragraph{Socket-Can (http://socketcan.berlios.de)}
 \begin{verbatim}
@@ -421,13 +421,12 @@ Default CAN driver library is libcanfestival\_can\_virtual.so., which
 will simply pass CAN messages through Unix pipes between Master and
 Slave.
 
-You may also want to specify different can interface and define some
-CAN ports. Another example using Peak{\textquotesingle}s dual PCMCIA
-(configure and install with --can=peak) :
-
+You may also want to specify a different CAN interface. With the
+PCAN-Basic driver, pass a PCAN-Basic channel name:
 
 \begin{verbatim}
-	TestMasterSlave -l libcanfestival_can_peak.so -s 40 -m 41
+	./build/slave PCAN_USBBUS1 500K 40
+	./build/master PCAN_USBBUS2 500K 41
 \end{verbatim}
 
 If the LSS services are enabled the sample provided in /example/TestMasterSlaveLSS will be also installed. It behaves the same as TestMasterSlave except that there are 2 slave nodes without a valid nodeID so the the initializations is done via  the LSS services. If FastScan optional service is enabled the example will use it. 
@@ -469,14 +468,13 @@ Cygwin have to be installed with those packages :
 \item wget 
 \item make 
 \end{enumerate}
-Currently, the only supported CAN devices are PeakSystems ones, with
-PcanLight driver and library.
+The legacy PEAK drivers based on PCAN-Light have been removed. PEAK
+interfaces are supported only through the PCAN-Basic API.
 
-Please download driver at \href{http://www.peak-system.com/themen/download_gb.html}{http://www.peak
--system.com/themen/download\_gb.html} \ and follow instructions
-in order to install driver on your system.
+Please download and install the PCAN driver and PCAN-Basic SDK from
+\href{http://www.peak-system.com/support/downloads/development}{http://www.peak-system.com/support/downloads/development}.
 
-Install Cygwin as required, and the driver for your Peak CAN device.
+Install Cygwin as required, and the driver for your PEAK CAN device.
 
 Open a Cygwin terminal, and follow those instructions:
 
@@ -484,37 +482,19 @@ Open a Cygwin terminal, and follow those instructions:
 \subsubsection{Cygwin configuration and compilation}
 
 
-\paragraph{A single node with PcanLight and Peak CAN -USB adapter}
+\paragraph{A node with PCAN-Basic and a PEAK CAN adapter}
 
-Download the PCAN-Light Zip file for your HW ( URL from download
-page ):
-
+Configure CanFestival3 with the PCAN-Basic SDK:
 
 \begin{verbatim}
-	wget http://www.peak -system.com/files/usb.zip
+	cd CanFestival-3
+	export PCAN_BASIC_ROOT=/path/to/PCAN-Basic
+	cmake -S . -B build
+	cmake --build build
 \end{verbatim}
 
-
-Extract its content into your cygwin home (it will create a {}``Disk''
-directory):
-
-
-\begin{verbatim}
-	unzip usb.zip
-\end{verbatim}
-
-
-Configure CanFestival3 providing path to the desired PcanLight implementation:
-
-
-\begin{verbatim}
-	cd CanFestival -3
-	export PCAN_INCLUDE=~/Disk/PCAN-Light/Api/
-	export PCAN_HEADER=Pcan_usb.h
-	export PCAN_LIB=~/Disk/PCAN-Light/Lib/Visual\ C++/Pcan_usb.lib
-	./configure --can=peak_win32
-	make
-\end{verbatim}
+The channel name can be a PCAN-Basic name such as \texttt{PCAN\_USBBUS1},
+or a USB channel number such as \texttt{0} for \texttt{PCAN\_USBBUS1}.
 
 
 In order to test, you have to use another CanFestival node, connect
@@ -522,10 +502,8 @@ with a CAN cable.
 
 
 \begin{verbatim}
-	cp ~/Disk/PCAN-Light/Pcan_usb.dll .
-	./examples/TestMasterSlave/TestMasterSlave \
-	-l drivers/can\_peak\_win32/cygcan\_peak\_win32.dll \
-	-S 500K -M none
+	./build/slave PCAN_USBBUS1 500K 8
+	./build/master PCAN_USBBUS2 500K 100
 \end{verbatim}
 
 
@@ -538,54 +516,6 @@ Then, on the other node :
 
 
 Now messages are being exchanged between master and slave node.
-
-\paragraph{Two nodes with PcanLight and Peak dual PCMCIA -CAN adapter}
-
-Download the PCAN-Light Zip file for your HW ( URL from download
-page ):
-
-
-\begin{verbatim}
-	wget http://www.peak-system.com/files/pccard.zip
-\end{verbatim}
-
-
-Extract its content into your cygwin home (it will create a {}``Disk''
-directory):
-
-
-\begin{verbatim}
-	unzip pccard.zip
-\end{verbatim}
-
-
-The configure CanFestival3 providing path to the desired PcanLight
-implementation:
-
-
-\begin{verbatim}
-	export PCAN_INCLUDE=~/Disk/PCAN-Light/Api/
-	export PCAN_HEADER=Pcan_pcc.h
-	export PCAN_LIB=~/Disk/PCAN-Light/Lib/Visual\ C++/Pcan_pcc.lib
-	export PCAN2_HEADER=Pcan_2pcc.h
-	export PCAN2_LIB=~/Disk/PCAN-Light/Lib/Visual\ C++/Pcan_2pcc.lib
-\end{verbatim}
-
-
-In order to test, just connect together both CAN ports of the PCMCIA
-card. Don{\textquotesingle}t forget 120ohms terminator.
-
-
-\begin{verbatim}
-	cp ~/Disk/PCAN-Light/Pcan_pcc.dll .
-	cp ~/Disk/PCAN-Light/Pcan_2pcc.dll .
-	./examples/TestMasterSlave/TestMasterSlave \
-	   -l drivers/can_peak_win32/cygcan_peak_win32.dll
-\end{verbatim}
-
-
-Messages are then exchanged between master and slave node, both inside
-TestMasterSlave{\textquotesingle}s process.
 
 \subsection{Visual Studio C++}
 
@@ -617,20 +547,21 @@ along your own projects in your own solution or load the provided
 Build CanFestival -3 project first.
 
 
-\paragraph{PcanLight and the can\_peak\_win32 project.}
+\paragraph{PCAN-Basic and the can\_pcan\_basic project.}
 
-Chosen Pcan\_xxx.lib and eventually Pcan\_2xxx.lib files must be added
-to can\_peak\_win32 \ \ project before build of the DLL.
+Set \texttt{PCAN\_BASIC\_ROOT} to the PCAN-Basic SDK directory, or adjust
+the project's include and library paths. Link against \texttt{PCANBasic.lib}
+and copy \texttt{PCANBasic.dll} next to the test executable.
 
 
 \subsubsection{Testing}
 
-Copy eventually needed dlls (ie : Pcan\_Nxxx.lib) into Release or
-Debug directory, and run the test program:
+Copy \texttt{PCANBasic.dll} into the Release or Debug directory, and run
+the test program:
 
 
 \begin{verbatim}
-	TestMasterSlave.exe -l can_peak_win32.dll
+	TestMasterSlave.exe -l can_pcan_basic.dll
 \end{verbatim}
 
 
@@ -646,9 +577,9 @@ Download from : http://sourceforge.net/project/showfiles.php?group\_id=2435
 \item MinGW-5.1.3.exe 
 \item mingwPORT (which contains wget-1.9.1) 
 \end{enumerate}
-Please download driver at http://www.peak-system.com/themen/download\_gb.html
-and follow instructions in order to install driver on your system.
-Install MSYS and MingW as required, and the driver for your Peak CAN
+Please download and install the PCAN driver and PCAN-Basic SDK from
+http://www.peak-system.com/support/downloads/development.
+Install MSYS and MingW as required, and the driver for your PEAK CAN
 device. Open a MSYS terminal, and follow those instructions:\\
 
 
@@ -665,33 +596,15 @@ bin\textbackslash{}
 Instructions for compilation are nearly the same as CYGWIN part.
 
 
-\paragraph{A single node with PcanLight and Peak CAN-USB adapter}
+\paragraph{A node with PCAN-Basic and a PEAK CAN-USB adapter}
 
-Download the PCAN-Light Zip file for your HW ( URL from download page
-):
-
-\begin{verbatim}
-	wget http://www.peak-system.com/files/usb.zip
-\end{verbatim}
-
-Extract its content into your MSYS's home (it will create a \char`\"{}
-Disk\char`\"{} directory):
-
-
-\begin{verbatim}
-	unzip usb.zip
-\end{verbatim}
-
-
-Configure CanFestival3 providing path to the desired PcanLight implementation:
+Configure CanFestival3 with the PCAN-Basic SDK:
 
 \begin{verbatim}
 	cd CanFestival-3
-	export PCAN_INCLUDE=~/Disk/PCAN-Light/Api/
-	export PCAN_HEADER=Pcan_usb.h
-	export PCAN_LIB=~/Disk/PCAN-Light/Lib/Visual\ C++/Pcan_usb.lib
-	./configure --can=peak_win32
-	make
+	export PCAN_BASIC_ROOT=/path/to/PCAN-Basic
+	cmake -S . -B build
+	cmake --build build
 \end{verbatim}
 
 In order to test, you have to use another CanFestival node, connect
@@ -699,10 +612,8 @@ with a CAN cable.
 
 
 \begin{verbatim}
-	cp ~/Disk/PCAN-Light/Pcan_usb.dll .
-	./examples/TestMasterSlave/TestMasterSlave \
-	  -l drivers/can_peak_win32/cygcan_peak_win32.dll \
-	  -S 500K -M none
+	./build/slave PCAN_USBBUS1 500K 8
+	./build/master PCAN_USBBUS2 500K 100
 \end{verbatim}
 
 Then, on the other node :
@@ -712,43 +623,6 @@ Then, on the other node :
 \end{verbatim}
 Now messages are being exchanged between master and slave node.
 
-
-\paragraph{Two nodes with PcanLight and Peak dual PCMCIA-CAN adapter}
-
-Download the PCAN-Light Zip file for your HW ( URL from download page
-):
-
-\begin{verbatim}
-	wget http://www.peak-system.com/files/pccard.zip
-\end{verbatim}
-Extract its content into your MSYS's home (it will create a \char`\"{}
-Disk\char`\"{} directory):
-
-\begin{verbatim}
-	unzip pccard.zip
-\end{verbatim}
-The configure CanFestival3 providing path to the desired PcanLight
-implementation:
-
-\begin{verbatim}
-	export PCAN_INCLUDE=~/Disk/PCAN-Light/Api/
-	export PCAN_HEADER=Pcan_pcc.h}
-	export PCAN_LIB=~/Disk/PCAN-Light/Lib/Visual\ C++/Pcan_pcc.lib
-	export PCAN2_HEADER=Pcan_2pcc.h
-	export PCAN2_LIB=~/Disk/PCAN-Light/Lib/Visual\ C++/Pcan_2pcc.lib
-\end{verbatim}
-
-In order to test, just connect together both CAN ports of the PCMCIA
-card. Don't forget 120ohms terminator.
-
-\begin{verbatim}
-	cp~/Disk/PCAN-Light/Pcan_pcc.dll ~.
-	cp ~/Disk/PCAN-Light/Pcan_2pcc.dll ~.
-	./examples/TestMasterSlave/TestMasterSlave \
-		-l drivers/can\_peak\_win32/cygcan\_peak\_win32.dll -m 0 -s 1
-\end{verbatim}
-Messages are then exchanged between master and slave node, both inside
-TestMasterSlave's process.
 
 \section{Motorola HCS12}
 
@@ -877,18 +751,18 @@ The first command must be the "load" command.
 
 Minimal launch command :
 \begin{verbatim}
-	./CANOpenShell load#libcanfestival_can_peak_linux.so,32,125K,8,0
+	./CANOpenShell load#libcanfestival_can_pcan_basic.so,PCAN_USBBUS1,125K,8,0
 \end{verbatim}
-This command start the node as a slave with nodeid 8 at 125K on channel 32.
+This command starts the node as a slave with nodeid 8 at 125K on PCAN\_USBBUS1.
 
 Advanced launch command :
 \begin{verbatim}
-	./CANOpenShell load#libcanfestival_can_peak_linux.so,32,125K,8,1 \
+	./CANOpenShell load#libcanfestival_can_pcan_basic.so,PCAN_USBBUS1,125K,8,1 \
 	 help \
 	 wait#5 \
 	 wsdo#42,6200,01,01,FF
 \end{verbatim}
-This command starts the node as a master with nodeid 8 at 125K on channel 32, 
+This command starts the node as a master with nodeid 8 at 125K on PCAN\_USBBUS1,
 displays help menu, wait 5 seconds for node's NMT bootup, 
 and write FF value at index 6200, subindex 01 to the remote node with id 42.
 
@@ -1338,10 +1212,12 @@ for example in the SDO code response to wrong messages.
 \subsection{LINUX}
 
 
-\subsubsection{How to use a Peaksystem CAN board ?}
+\subsubsection{How to use a PEAK-System CAN board ?}
 
-Just install peak driver and then compile and install Canfestival.
-Peak driver is detected at compile time.
+Install the PEAK driver and PCAN-Basic SDK, then build CanFestival with
+CMake. Set \texttt{PCAN\_BASIC\_ROOT} so that \texttt{PCANBasic.h} and
+\texttt{libpcanbasic.so} can be found. Pass a PCAN-Basic channel name such
+as \texttt{PCAN\_USBBUS1} to the application.
 
 
 \subsubsection{How to use an unsupported CAN board ?}
@@ -1349,8 +1225,8 @@ Peak driver is detected at compile time.
 You have to install the specific driver on your system, with necessary
 libs and headers.
 
-Use can\_peak.c/h or can\_virtual.c/h as an example, and adapt it
-to your driver API.
+Use drivers/can\_pcan\_basic/can\_pcan\_basic.c or can\_virtual.c as an
+example, and adapt it to your driver API.
 
 Execute configure script and choose --can=mydriver
 

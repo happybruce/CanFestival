@@ -161,10 +161,8 @@ while [ $# -ge 1 ]; do
 		echo 	" --can=foo	Use 'foo' as CAN driver"
 		echo	"               \"anagate_linux\" use AnaGate CAN(duo) driver for linux"
 		echo	"               \"anagate_win32\" use AnaGate CAN(duo) driver for win32"
-		echo	"               \"peak_linux\" use Linux build host installed Peak driver and library"
-		echo	"                 see http://www.peak-system.com/linux/"
-		echo	"               \"peak_win32\" use win32 PcanLight Peak driver and library with Cygwin"
-		echo	"                 see http://www.peak-system.com/themen/download_gb.html"
+		echo	"               PEAK interfaces are supported through PCAN-Basic in the CMake build"
+		echo	"               (legacy --can=peak_linux/peak_win32 has been removed)"
 		echo	"               \"virtual\" use unix pipe based virtual can driver"
 		echo	"               \"virtual_kernel\" use kernel module virtual can driver"
 		echo	"               \"socket\" use socket-can  "
@@ -211,6 +209,15 @@ while [ $# -ge 1 ]; do
 
 	shift
 done
+
+case "$SUB_CAN_DRIVER" in
+	peak|peak_linux|peak_win32|pcan_light|multi_peak_win32)
+		echo "Legacy PEAK drivers have been removed. Use the CMake PCAN-Basic build instead." >&2
+		exit 1;;
+	pcan_basic|pcanbasic)
+		echo "PCAN-Basic is configured by CMake, not by configure. Use: cmake -S . -B build" >&2
+		exit 1;;
+esac
 
 ###########################################################################
 #                              GUESS OS/ARCH                              #
@@ -295,13 +302,7 @@ fi
 # Try to guess can
 if [ "$SUB_CAN_DRIVER" = "" ]; then
 	if [ "$SUB_TARGET" = "unix" ]; then
-		if [ -e /usr/lib/libpcan.so ]; then
-			echo "Choosing installed Peak driver as CAN driver."
-			SUB_CAN_DRIVER=peak_linux
-		elif [ "$SUB_OS_NAME" = "CYGWIN" -a "$PCAN_LIB" != "" ]; then
-			echo "Choosing installed Peak driver as CAN driver."
-			SUB_CAN_DRIVER=peak_win32
-		elif [ -e /usr/lib/libcanlib.so ]; then
+		if [ -e /usr/lib/libcanlib.so ]; then
 			echo "Choosing installed Kvaser driver as CAN driver. (unix)"
 			SUB_CAN_DRIVER=kvaser
 		elif [ -e /usr/local/lib/libAnaGateAPIDLL.so ]; then
@@ -335,15 +336,7 @@ if [ "$SUB_TARGET" = "win32" -a "$SUB_TIMERS_DRIVER" = "" ]; then
 	SUB_TIMERS_DRIVER=win32
 fi
 
-# Warn for unstalled peak driver if choosen
-if [ "$SUB_CAN_DRIVER" = "peak" ]; then
-	if [ ! -e /usr/lib/libpcan.so ]; then
-		echo "Peak driver hasn't been installed !"
-		exit -1
-	fi
-fi
-
-# Warn for unstalled peak driver if choosen
+# Warn for uninstalled AnaGate driver if chosen
 if [ "$SUB_CAN_DRIVER" = "anagate_linux" ]; then
 	if [ ! -e /usr/local/lib/libAnaGateAPIDLL.so ]; then
 		echo "AnaGateCAN driver hasn't been installed !"
@@ -458,10 +451,6 @@ if [ "$SUB_CAN_DRIVER" = "kvaser" ]; then
     fi
 fi
 
-if [ "$SUB_CAN_DRIVER" = "peak_linux" ]; then
-    SUB_CAN_DLL_CFLAGS=$SUB_CAN_DLL_CFLAGS\ -lpcan
-fi
-
 if [ "$SUB_CAN_DRIVER" = "anagate_linux" ]; then
     SUB_CAN_DLL_CFLAGS=$SUB_CAN_DLL_CFLAGS\ -lAnaGateAPIDLL
     SUB_CAN_DLL_CFLAGS=$SUB_CAN_DLL_CFLAGS\ -lAnaCommon
@@ -486,42 +475,7 @@ if [ "$SUB_CAN_DRIVER" = "anagate_win32" ]; then
     SUB_CAN_DLL_CFLAGS=$SUB_CAN_DLL_CFLAGS\ -lAnaGateCan
 fi
 
-PW32DIR=drivers/can_peak_win32
-if [ "$SUB_CAN_DRIVER" = "peak_win32" ]; then
-	if [ "$PCAN_HEADER" = "" -o "$PCAN_LIB" = "" ]; then
-		echo "!!! ERROR !!! Please set PCAN_LIB PCAN_HEADER [PCAN_INCLUDE] to appropriate paths ! "
-	fi
-   	SUB_CAN_DLL_CFLAGS=$SUB_CAN_DLL_CFLAGS\ -liberty\ \'$PCAN_LIB\'
-	echo "Converting PcanLib header files for gcc -> $PW32DIR/cancfg.h"
-	cat $PW32DIR/cancfg.h.head $PCAN_INCLUDE/$PCAN_HEADER > $PW32DIR/cancfg.h
-	echo >> $PW32DIR/cancfg.h
-	# second port handling
-	if [ "$PCAN2_HEADER" != "" ]; then
-		echo "Stripping down second Pcan Light header "
-		echo >> $PW32DIR/cancfg.h
-		echo "// Stripped PcanLight header to prevent typedef conflicts ">> $PW32DIR/cancfg.h
-		echo >> $PW32DIR/cancfg.h
-		grep __stdcall $PCAN_INCLUDE/$PCAN2_HEADER >> $PW32DIR/cancfg.h
-		echo '#define PCAN2_HEADER_' >> $PW32DIR/cancfg.h
-	   	SUB_CAN_DLL_CFLAGS=$SUB_CAN_DLL_CFLAGS\ \'$PCAN2_LIB\'
-	fi
-	if grep -q CANHwType $PW32DIR/cancfg.h ; then
-		echo "Peak Init HwType, IO_Port and IRQ will be passed in environment :"
-		echo "	PCANHwType PCANIO_Port PCANInterupt"
-		echo '#define extra_PCAN_init_params' >> $PW32DIR/cancfg.h
-	fi
-	if ! grep -q CAN_Init $PW32DIR/cancfg.h ; then
-		echo "Pcan Light header/lib is for second port of device only"
-		echo "CAN_* calls redefined to CAN2_* "
-		echo '#define CAN_Init CAN2_Init' >> $PW32DIR/cancfg.h
-		echo '#define CAN_Read CAN2_Read' >> $PW32DIR/cancfg.h
-		echo '#define CAN_ReadEx CAN2_ReadEx' >> $PW32DIR/cancfg.h
-		echo '#define CAN_SetRcvEvent CAN2_SetRcvEvent' >> $PW32DIR/cancfg.h
-		echo '#define CAN_Write CAN2_Write' >> $PW32DIR/cancfg.h
-		echo '#define CAN_Close CAN2_Close' >> $PW32DIR/cancfg.h
-	fi
-	cat $PW32DIR/cancfg.h.tail >> $PW32DIR/cancfg.h
-fi
+# PEAK support is provided only by the PCAN-Basic CMake target.
 
 if [ "$SUB_CAN_DRIVER" = "none" ]; then
 	SUB_CAN_DRIVER=

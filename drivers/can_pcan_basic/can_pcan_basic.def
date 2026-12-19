@@ -1,5 +1,5 @@
-LIBRARY	can_peak_win32
-	
+LIBRARY	can_pcan_basic
+
 EXPORTS
    canReceive_driver
    canSend_driver
