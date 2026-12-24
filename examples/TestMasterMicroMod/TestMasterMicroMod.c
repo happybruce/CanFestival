@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 #if defined(WIN32) && !defined(__CYGWIN__)
+#include <stdint.h>
 #include <windows.h>
 #include "getopt.h"
 void pause(void)
@@ -42,7 +43,7 @@ unsigned int slavenodeid = 0x40;
 
 
 /*****************************************************************************/
-void TestMaster_heartbeatError(CO_Data* d, UNS8 heartbeatID)
+void TestMaster_heartbeatError(CO_Data* d, uint8_t heartbeatID)
 {
 	eprintf("TestMaster_heartbeatError %d\n", heartbeatID);
 }
@@ -54,9 +55,9 @@ void TestMaster_heartbeatError(CO_Data* d, UNS8 heartbeatID)
  ********************************************************/
 void TestMaster_initialisation(CO_Data* d)
 {
-	UNS32 PDO1_COBID = 0x0180 + slavenodeid; 
-	UNS32 PDO2_COBID = 0x0200 + slavenodeid;
-	UNS32 size = sizeof(UNS32); 
+	uint32_t PDO1_COBID = 0x0180 + slavenodeid;
+	uint32_t PDO2_COBID = 0x0200 + slavenodeid;
+	uint32_t size = sizeof(uint32_t);
 
 	eprintf("TestMaster_initialisation\n");
 
@@ -64,33 +65,33 @@ void TestMaster_initialisation(CO_Data* d)
 	 * Define RPDOs to match slave ID=0x40 TPDOs*
 	 *****************************************/
 	writeLocalDict( &TestMaster_Data, /*CO_Data* d*/
-			0x1400, /*UNS16 index*/
-			0x01, /*UNS8 subind*/ 
-			&PDO1_COBID, /*void * pSourceData,*/ 
-			&size, /* UNS8 * pExpectedSize*/
-			RW);  /* UNS8 checkAccess */
-			
+			0x1400, /*uint16_t index*/
+			0x01, /*uint8_t subind*/
+			&PDO1_COBID, /*void * pSourceData,*/
+			&size, /* uint8_t * pExpectedSize*/
+			RW);  /* uint8_t checkAccess */
+
 
 	/*****************************************
 	 * Define TPDOs to match slave ID=0x40 RPDOs*
 	 *****************************************/
 	writeLocalDict( &TestMaster_Data, /*CO_Data* d*/
-			0x1800, /*UNS16 index*/
-			0x01, /*UNS8 subind*/ 
-			&PDO2_COBID, /*void * pSourceData,*/ 
-			&size, /* UNS8 * pExpectedSize*/
-			RW);  /* UNS8 checkAccess */
+			0x1800, /*uint16_t index*/
+			0x01, /*uint8_t subind*/
+			&PDO2_COBID, /*void * pSourceData,*/
+			&size, /* uint8_t * pExpectedSize*/
+			RW);  /* uint8_t checkAccess */
 }
 
 static int init_step = 0;
 
 /*Froward declaration*/
-static void ConfigureSlaveNode(CO_Data* d, UNS8 nodeId);
+static void ConfigureSlaveNode(CO_Data* d, uint8_t nodeId);
 
 /**/
-static void CheckSDOAndContinue(CO_Data* d, UNS8 nodeId)
+static void CheckSDOAndContinue(CO_Data* d, uint8_t nodeId)
 {
-	UNS32 abortCode;
+	uint32_t abortCode;
 
 	if(getWriteResultNetworkDict (d, nodeId, &abortCode) != SDO_FINISHED)
 		eprintf("Master : Failed in initializing slave %2.2x, step %d, AbortCode :%4.4x \n", nodeId, init_step, abortCode);
@@ -110,207 +111,207 @@ static void CheckSDOAndContinue(CO_Data* d, UNS8 nodeId)
  *  - send NMT to slave
  ********************************************************
  * This an example of :
- * Network Dictionary Access (SDO) with Callback 
- * Slave node state change request (NMT) 
+ * Network Dictionary Access (SDO) with Callback
+ * Slave node state change request (NMT)
  ********************************************************
  * This is called first by TestMaster_preOperational
  * then it called again each time a SDO exchange is
  * finished.
  ********************************************************/
-static void ConfigureSlaveNode(CO_Data* d, UNS8 nodeId)
+static void ConfigureSlaveNode(CO_Data* d, uint8_t nodeId)
 {
-	UNS8 res;
+	uint8_t res;
 	eprintf("Master : ConfigureSlaveNode %2.2x\n", nodeId);
 	switch(++init_step){
-		case 1: 
+		case 1:
 		{	/*disable Slave's TPDO 1 */
-			UNS32 TPDO_COBId = 0x80000180 + nodeId;
-			
+			uint32_t TPDO_COBId = 0x80000180 + nodeId;
+
 			eprintf("Master : disable slave %2.2x TPDO 1 \n", nodeId);
 			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
-					/**TestSlave_Data.bDeviceNodeId, UNS8 nodeId*/
-					nodeId, /*UNS8 nodeId*/
-					0x1800, /*UNS16 index*/
-					0x01, /*UNS8 subindex*/
-					4, /*UNS8 count*/
-					0, /*UNS8 dataType*/
-					&TPDO_COBId,/*void *data*/
-					CheckSDOAndContinue, /*SDOCallback_t Callback*/
-                    0); /* use block mode */
-		}			
-		break;
-
-		case 2: 
-		{	/*setup Slave's TPDO 1 to be transmitted on SYNC*/
-			UNS8 Transmission_Type = 0x01;
-			
-			eprintf("Master : set slave %2.2x TPDO 1 transmit type\n", nodeId);
-			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
-					/**TestSlave_Data.bDeviceNodeId, UNS8 nodeId*/
-					nodeId, /*UNS8 nodeId*/
-					0x1800, /*UNS16 index*/
-					0x02, /*UNS8 subindex*/
-					1, /*UNS8 count*/
-					0, /*UNS8 dataType*/
-					&Transmission_Type,/*void *data*/
-					CheckSDOAndContinue, /*SDOCallback_t Callback*/
-                    0); /* use block mode */
-		}			
-		break;
-
-		case 3: 
-		{	/*re-enable Slave's TPDO 1 */
-			UNS32 TPDO_COBId = 0x00000180 + nodeId;
-			
-			eprintf("Master : re-enable slave %2.2x TPDO 1\n", nodeId);
-			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
-					/**TestSlave_Data.bDeviceNodeId, UNS8 nodeId*/
-					nodeId, /*UNS8 nodeId*/
-					0x1800, /*UNS16 index*/
-					0x01, /*UNS8 subindex*/
-					4, /*UNS8 count*/
-					0, /*UNS8 dataType*/
-					&TPDO_COBId,/*void *data*/
-					CheckSDOAndContinue, /*SDOCallback_t Callback*/
-                    0); /* use block mode */
-		}			
-		break;
-					
-		case 4: 
-		{	/*disable Slave's RPDO 1 */
-			UNS32 TPDO_COBId = 0x80000200 + nodeId;
-			
-			eprintf("Master : disable slave %2.2x RPDO 1\n", nodeId);
-			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
-					/**TestSlave_Data.bDeviceNodeId, UNS8 nodeId*/
-					nodeId, /*UNS8 nodeId*/
-					0x1400, /*UNS16 index*/
-					0x01, /*UNS8 subindex*/
-					4, /*UNS8 count*/
-					0, /*UNS8 dataType*/
-					&TPDO_COBId,/*void *data*/
-					CheckSDOAndContinue, /*SDOCallback_t Callback*/
-                    0); /* use block mode */
-		}			
-		break;
-
-					
-		case 5:
-		{	
-			UNS8 Transmission_Type = 0x01;
-			
-			eprintf("Master : set slave %2.2x RPDO 1 receive type\n", nodeId);
-			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
-					/**TestSlave_Data.bDeviceNodeId, UNS8 nodeId*/
-					nodeId, /*UNS8 nodeId*/
-					0x1400, /*UNS16 index*/
-					0x02, /*UNS8 subindex*/
-					1, /*UNS8 count*/
-					0, /*UNS8 dataType*/
-					&Transmission_Type,/*void *data*/
-					CheckSDOAndContinue, /*SDOCallback_t Callback*/
-                    0); /* use block mode */
-		}	
-		break;
-
-		case 6: 
-		{	/*re-enable Slave's RPDO 1 */
-			UNS32 TPDO_COBId = 0x00000200 + nodeId;
-			
-			eprintf("Master : re-enable %2.2x RPDO 1\n", nodeId);
-			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
-					/**TestSlave_Data.bDeviceNodeId, UNS8 nodeId*/
-					nodeId, /*UNS8 nodeId*/
-					0x1400, /*UNS16 index*/
-					0x01, /*UNS8 subindex*/
-					4, /*UNS8 count*/
-					0, /*UNS8 dataType*/
-					&TPDO_COBId,/*void *data*/
-					CheckSDOAndContinue, /*SDOCallback_t Callback*/
-                    0); /* use block mode */
-		}			
-		break;
-		
-		case 7:	
-		{
-			/*set the heartbeat Producer Time*/
-			UNS16 Heartbeat_Producer_Time = 0x03E8; 
-			eprintf("Master : set slave %2.2x heartbeat producer time \n", nodeId);
-			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
-					/**TestSlave_Data.bDeviceNodeId, UNS8 nodeId*/
-					nodeId, /*UNS8 nodeId*/
-					0x1017, /*UNS16 index*/
-					0x00, /*UNS8 subindex*/
-					2, /*UNS8 count*/
-					0, /*UNS8 dataType*/
-					&Heartbeat_Producer_Time,/*void *data*/
-					CheckSDOAndContinue, /*SDOCallback_t Callback*/
-                    0); /* use block mode */
-		}			
-		break;
-
-		case 8: 
-		{	/*disable Slave's TPDO 2 */
-			UNS32 TPDO_COBId = 0x80000280 + nodeId;
-			
-			eprintf("Master : disable slave %2.2x TPDO 2 \n", nodeId);
-			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
-					/**TestSlave_Data.bDeviceNodeId, UNS8 nodeId*/
-					nodeId, /*UNS8 nodeId*/
-					0x1801, /*UNS16 index*/
-					0x01, /*UNS8 subindex*/
-					4, /*UNS8 count*/
-					0, /*UNS8 dataType*/
-					&TPDO_COBId,/*void *data*/
-					CheckSDOAndContinue, /*SDOCallback_t Callback*/
-                    0); /* use block mode */
-		}			
-		break;
-
-		case 9: 
-		{	/*disable Slave's TPDO 3 */
-			UNS32 TPDO_COBId = 0x80000380 + nodeId;
-			
-			eprintf("Master : disable slave %2.2x TPDO 3 \n", nodeId);
-			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
-					/**TestSlave_Data.bDeviceNodeId, UNS8 nodeId*/
-					nodeId, /*UNS8 nodeId*/
-					0x1802, /*UNS16 index*/
-					0x01, /*UNS8 subindex*/
-					4, /*UNS8 count*/
-					0, /*UNS8 dataType*/
+					/**TestSlave_Data.bDeviceNodeId, uint8_t nodeId*/
+					nodeId, /*uint8_t nodeId*/
+					0x1800, /*uint16_t index*/
+					0x01, /*uint8_t subindex*/
+					4, /*uint8_t count*/
+					0, /*uint8_t dataType*/
 					&TPDO_COBId,/*void *data*/
 					CheckSDOAndContinue, /*SDOCallback_t Callback*/
                     0); /* use block mode */
 		}
-		break;			
+		break;
 
-		case 10: 
-		{	/*disable Slave's TPDO 4 */
-			UNS32 TPDO_COBId = 0x80000480 + nodeId;
-			
-			eprintf("Master : disable slave %2.2x TPDO 4 \n", nodeId);
+		case 2:
+		{	/*setup Slave's TPDO 1 to be transmitted on SYNC*/
+			uint8_t Transmission_Type = 0x01;
+
+			eprintf("Master : set slave %2.2x TPDO 1 transmit type\n", nodeId);
 			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
-					/**TestSlave_Data.bDeviceNodeId, UNS8 nodeId*/
-					nodeId, /*UNS8 nodeId*/
-					0x1803, /*UNS16 index*/
-					0x01, /*UNS8 subindex*/
-					4, /*UNS8 count*/
-					0, /*UNS8 dataType*/
+					/**TestSlave_Data.bDeviceNodeId, uint8_t nodeId*/
+					nodeId, /*uint8_t nodeId*/
+					0x1800, /*uint16_t index*/
+					0x02, /*uint8_t subindex*/
+					1, /*uint8_t count*/
+					0, /*uint8_t dataType*/
+					&Transmission_Type,/*void *data*/
+					CheckSDOAndContinue, /*SDOCallback_t Callback*/
+                    0); /* use block mode */
+		}
+		break;
+
+		case 3:
+		{	/*re-enable Slave's TPDO 1 */
+			uint32_t TPDO_COBId = 0x00000180 + nodeId;
+
+			eprintf("Master : re-enable slave %2.2x TPDO 1\n", nodeId);
+			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
+					/**TestSlave_Data.bDeviceNodeId, uint8_t nodeId*/
+					nodeId, /*uint8_t nodeId*/
+					0x1800, /*uint16_t index*/
+					0x01, /*uint8_t subindex*/
+					4, /*uint8_t count*/
+					0, /*uint8_t dataType*/
 					&TPDO_COBId,/*void *data*/
 					CheckSDOAndContinue, /*SDOCallback_t Callback*/
                     0); /* use block mode */
-		}			
-		break;			
-		
+		}
+		break;
+
+		case 4:
+		{	/*disable Slave's RPDO 1 */
+			uint32_t TPDO_COBId = 0x80000200 + nodeId;
+
+			eprintf("Master : disable slave %2.2x RPDO 1\n", nodeId);
+			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
+					/**TestSlave_Data.bDeviceNodeId, uint8_t nodeId*/
+					nodeId, /*uint8_t nodeId*/
+					0x1400, /*uint16_t index*/
+					0x01, /*uint8_t subindex*/
+					4, /*uint8_t count*/
+					0, /*uint8_t dataType*/
+					&TPDO_COBId,/*void *data*/
+					CheckSDOAndContinue, /*SDOCallback_t Callback*/
+                    0); /* use block mode */
+		}
+		break;
+
+
+		case 5:
+		{
+			uint8_t Transmission_Type = 0x01;
+
+			eprintf("Master : set slave %2.2x RPDO 1 receive type\n", nodeId);
+			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
+					/**TestSlave_Data.bDeviceNodeId, uint8_t nodeId*/
+					nodeId, /*uint8_t nodeId*/
+					0x1400, /*uint16_t index*/
+					0x02, /*uint8_t subindex*/
+					1, /*uint8_t count*/
+					0, /*uint8_t dataType*/
+					&Transmission_Type,/*void *data*/
+					CheckSDOAndContinue, /*SDOCallback_t Callback*/
+                    0); /* use block mode */
+		}
+		break;
+
+		case 6:
+		{	/*re-enable Slave's RPDO 1 */
+			uint32_t TPDO_COBId = 0x00000200 + nodeId;
+
+			eprintf("Master : re-enable %2.2x RPDO 1\n", nodeId);
+			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
+					/**TestSlave_Data.bDeviceNodeId, uint8_t nodeId*/
+					nodeId, /*uint8_t nodeId*/
+					0x1400, /*uint16_t index*/
+					0x01, /*uint8_t subindex*/
+					4, /*uint8_t count*/
+					0, /*uint8_t dataType*/
+					&TPDO_COBId,/*void *data*/
+					CheckSDOAndContinue, /*SDOCallback_t Callback*/
+                    0); /* use block mode */
+		}
+		break;
+
+		case 7:
+		{
+			/*set the heartbeat Producer Time*/
+			uint16_t Heartbeat_Producer_Time = 0x03E8;
+			eprintf("Master : set slave %2.2x heartbeat producer time \n", nodeId);
+			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
+					/**TestSlave_Data.bDeviceNodeId, uint8_t nodeId*/
+					nodeId, /*uint8_t nodeId*/
+					0x1017, /*uint16_t index*/
+					0x00, /*uint8_t subindex*/
+					2, /*uint8_t count*/
+					0, /*uint8_t dataType*/
+					&Heartbeat_Producer_Time,/*void *data*/
+					CheckSDOAndContinue, /*SDOCallback_t Callback*/
+                    0); /* use block mode */
+		}
+		break;
+
+		case 8:
+		{	/*disable Slave's TPDO 2 */
+			uint32_t TPDO_COBId = 0x80000280 + nodeId;
+
+			eprintf("Master : disable slave %2.2x TPDO 2 \n", nodeId);
+			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
+					/**TestSlave_Data.bDeviceNodeId, uint8_t nodeId*/
+					nodeId, /*uint8_t nodeId*/
+					0x1801, /*uint16_t index*/
+					0x01, /*uint8_t subindex*/
+					4, /*uint8_t count*/
+					0, /*uint8_t dataType*/
+					&TPDO_COBId,/*void *data*/
+					CheckSDOAndContinue, /*SDOCallback_t Callback*/
+                    0); /* use block mode */
+		}
+		break;
+
+		case 9:
+		{	/*disable Slave's TPDO 3 */
+			uint32_t TPDO_COBId = 0x80000380 + nodeId;
+
+			eprintf("Master : disable slave %2.2x TPDO 3 \n", nodeId);
+			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
+					/**TestSlave_Data.bDeviceNodeId, uint8_t nodeId*/
+					nodeId, /*uint8_t nodeId*/
+					0x1802, /*uint16_t index*/
+					0x01, /*uint8_t subindex*/
+					4, /*uint8_t count*/
+					0, /*uint8_t dataType*/
+					&TPDO_COBId,/*void *data*/
+					CheckSDOAndContinue, /*SDOCallback_t Callback*/
+                    0); /* use block mode */
+		}
+		break;
+
+		case 10:
+		{	/*disable Slave's TPDO 4 */
+			uint32_t TPDO_COBId = 0x80000480 + nodeId;
+
+			eprintf("Master : disable slave %2.2x TPDO 4 \n", nodeId);
+			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
+					/**TestSlave_Data.bDeviceNodeId, uint8_t nodeId*/
+					nodeId, /*uint8_t nodeId*/
+					0x1803, /*uint16_t index*/
+					0x01, /*uint8_t subindex*/
+					4, /*uint8_t count*/
+					0, /*uint8_t dataType*/
+					&TPDO_COBId,/*void *data*/
+					CheckSDOAndContinue, /*SDOCallback_t Callback*/
+                    0); /* use block mode */
+		}
+		break;
+
 		case 11:
 			/* Put the master in operational mode */
 			setState(d, Operational);
-			  
+
 			/* Ask slave node to go in operational mode */
 			masterSendNMTstateChange (d, nodeId, NMT_Start_Node);
 	}
-			
+
 }
 
 void TestMaster_preOperational(CO_Data* d)
@@ -318,7 +319,7 @@ void TestMaster_preOperational(CO_Data* d)
 
 	eprintf("TestMaster_preOperational\n");
 	ConfigureSlaveNode(&TestMaster_Data, slavenodeid);
-	
+
 }
 
 void TestMaster_operational(CO_Data* d)
@@ -340,7 +341,7 @@ void TestMaster_post_sync(CO_Data* d)
 
 void TestMaster_post_TPDO(CO_Data* d)
 {
-//	eprintf("TestMaster_post_TPDO\n");	
+//	eprintf("TestMaster_post_TPDO\n");
 }
 
 //s_BOARD SlaveBoard = {"0", "500K"};
@@ -351,7 +352,7 @@ void catch_signal(int sig)
 {
   signal(SIGTERM, catch_signal);
   signal(SIGINT, catch_signal);
-  
+
   eprintf("Got Signal %d\n",sig);
 }
 #endif
@@ -390,7 +391,7 @@ void help(void)
 }
 
 /***************************  INIT  *****************************************/
-void InitNodes(CO_Data* d, UNS32 id)
+void InitNodes(CO_Data* d, uint32_t id)
 {
 	/****************************** INITIALISATION MASTER *******************************/
 	if(MasterBoard.baudrate){
@@ -403,12 +404,12 @@ void InitNodes(CO_Data* d, UNS32 id)
 }
 
 /***************************  EXIT  *****************************************/
-void Exit(CO_Data* d, UNS32 id)
+void Exit(CO_Data* d, uint32_t id)
 {
 	if(strcmp(MasterBoard.baudrate, "none")){
 		masterSendNMTstateChange(&TestMaster_Data, 0x02, NMT_Reset_Node);
-    
-    	//Stop master
+
+	//Stop master
 		setState(&TestMaster_Data, Stopped);
 	}
 }
@@ -474,7 +475,7 @@ int main(int argc,char **argv)
 
 #ifndef NOT_USE_DYNAMIC_LOADING
 	LoadCanDriver(LibraryPath);
-#endif		
+#endif
 
 	TestMaster_Data.heartbeatError = TestMaster_heartbeatError;
 	TestMaster_Data.initialisation = TestMaster_initialisation;
@@ -483,24 +484,24 @@ int main(int argc,char **argv)
 	TestMaster_Data.stopped = TestMaster_stopped;
 	TestMaster_Data.post_sync = TestMaster_post_sync;
 	TestMaster_Data.post_TPDO = TestMaster_post_TPDO;
-	
+
 	if(!canOpen(&MasterBoard,&TestMaster_Data)){
 		eprintf("Cannot open Master Board\n");
 		goto fail_master;
 	}
-	
+
 	// Start timer thread
 	StartTimerLoop(&InitNodes);
 
 	// wait Ctrl-C
 	pause();
 	eprintf("Finishing.\n");
-	
+
 	// Stop timer thread
 	StopTimerLoop(&Exit);
-	
+
 fail_master:
-	if(MasterBoard.baudrate) canClose(&TestMaster_Data);	
+	if(MasterBoard.baudrate) canClose(&TestMaster_Data);
 
   TimerCleanup();
   return 0;

@@ -4,23 +4,25 @@
 #ifndef __SLAVEDIC_H__
 #define __SLAVEDIC_H__
 
+#include <stdint.h>
+
 #include "data.h"
 
 /* Prototypes of function provided by object dictionnary */
-UNS32 slavedic_valueRangeTest (UNS8 typeValue, void * value);
-const indextable * slavedic_scanIndexOD (UNS16 wIndex, UNS32 * errorCode, ODCallback_t **callbacks);
+uint32_t slavedic_valueRangeTest (uint8_t typeValue, void * value);
+const indextable * slavedic_scanIndexOD (uint16_t wIndex, uint32_t * errorCode, ODCallback_t **callbacks);
 
 /* Slave node data struct, OD means Object Dictionary */
 extern CO_Data slavedic_ObjDictData;
-extern UNS32 counter0;    /* Mapped at index 0x2000, subindex 0x00*/
-extern INTEGER16 counter1;    /* Mapped at index 0x2001, subindex 0x00*/
-extern UNS8 counter2;    /* Mapped at index 0x2002, subindex 0x00*/
-extern UNS8 counter3;    /* Mapped at index 0x2003, subindex 0x00*/
-extern UNS16 counter4;    /* Mapped at index 0x2004, subindex 0x00*/
-extern UNS32 position0;    /* Mapped at index 0x3000, subindex 0x00*/
-extern UNS16 position1;    /* Mapped at index 0x3001, subindex 0x00*/
-extern UNS8 position2;    /* Mapped at index 0x3002, subindex 0x00*/
-extern UNS8 position3;    /* Mapped at index 0x3003, subindex 0x00*/
-extern UNS16 position4;    /* Mapped at index 0x3004, subindex 0x00*/
+extern uint32_t counter0;    /* Mapped at index 0x2000, subindex 0x00*/
+extern int16_t counter1;    /* Mapped at index 0x2001, subindex 0x00*/
+extern uint8_t counter2;    /* Mapped at index 0x2002, subindex 0x00*/
+extern uint8_t counter3;    /* Mapped at index 0x2003, subindex 0x00*/
+extern uint16_t counter4;    /* Mapped at index 0x2004, subindex 0x00*/
+extern uint32_t position0;    /* Mapped at index 0x3000, subindex 0x00*/
+extern uint16_t position1;    /* Mapped at index 0x3001, subindex 0x00*/
+extern uint8_t position2;    /* Mapped at index 0x3002, subindex 0x00*/
+extern uint8_t position3;    /* Mapped at index 0x3003, subindex 0x00*/
+extern uint16_t position4;    /* Mapped at index 0x3004, subindex 0x00*/
 
 #endif // __SLAVEDIC_H__

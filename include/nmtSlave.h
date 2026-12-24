@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -21,12 +21,14 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 /** @defgroup nmtslave NMT Slave
- *  @brief The NMT Slave methods are called automatically when a NMT message from Master are received. 
+ *  @brief The NMT Slave methods are called automatically when a NMT message from Master are received.
  *  @ingroup networkmanagement
  */
- 
+
 #ifndef __NMT_SLAVE_H__
 #define __NMT_SLAVE_H__
+
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -36,23 +38,23 @@ extern "C" {
 #include "declaration.h"
 
 
-/** 
+/**
  * @brief Threat the reception of a NMT message from the master.
  * @param d Pointer to the CAN data structure
  * @param m Pointer to the message received
- * @return 
- *  -  0 if OK 
+ * @return
+ *  -  0 if OK
  *  - -1 if the slave is not allowed, by its state, to receive the message
  */
 void proceedNMTstateChange(CO_Data *d, Message *m);
 
-/** 
+/**
  * @brief Transmit the boot-Up frame when the slave is moving from initialization
  * state to pre_operational state.
  * @param d Pointer on the CAN data structure
  * @return canSend(bus_id,&m)
  */
-UNS8 slaveSendBootUp(CO_Data *d);
+uint8_t slaveSendBootUp(CO_Data *d);
 
 #ifdef __cplusplus
 }

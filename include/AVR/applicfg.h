@@ -24,32 +24,18 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #ifndef __APPLICFG_AVR__
 #define __APPLICFG_AVR__
 
+#include <stdint.h>
+
 #include <string.h>
 #include <stdio.h>
 #include <avr/interrupt.h>
 #include <avr/pgmspace.h>
 
 // Integers
-#define INTEGER8 signed char
-#define INTEGER16 short
-#define INTEGER24
-#define INTEGER32 long
-#define INTEGER40
-#define INTEGER48
-#define INTEGER56
-#define INTEGER64
 
 // Unsigned integers
-#define UNS8   unsigned char
-#define UNS16  unsigned short
-#define UNS32  unsigned long
 /*
-#define UNS24
-#define UNS40
-#define UNS48
-#define UNS56
-#define UNS64
-*/ 
+*/
 
 
 // Reals
@@ -58,7 +44,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #include "can.h"
 
 // MSG functions
-// not finished, the strings have to be placed to the flash and printed out 
+// not finished, the strings have to be placed to the flash and printed out
 // using the printf_P function
 /// Definition of MSG_ERR
 // ---------------------

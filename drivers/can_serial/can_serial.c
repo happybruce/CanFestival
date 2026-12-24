@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -27,6 +27,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 	Single serial port CAN driver.
 */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <unistd.h>
 #include <fcntl.h>
@@ -45,14 +46,14 @@ typedef struct {
 } CANPort;
 
 /*********functions which permit to communicate with the board****************/
-UNS8 canReceive_driver(CAN_HANDLE fd0, Message * m)
+uint8_t canReceive_driver(CAN_HANDLE fd0, Message * m)
 {
 	int rv, N, n = 0;
 	fd_set rfds;
 	struct timeval tv;
 
 	N = 4; //initially try to read 4 bytes, including the length byte
-	
+
 retry:
 	rv = read(((CANPort *) fd0)->fd, &((char *)m)[n], N - n);
 
@@ -65,11 +66,11 @@ retry:
 
 	if (n == 4) {
 		N = (4 + m->len);
-		
+
 		if (m->len > 8) {
-			fprintf(stderr, "Warning: invalid message length %d\n", 
+			fprintf(stderr, "Warning: invalid message length %d\n",
 					m->len);
-			
+
 			//try to resync
 			n = 0;
 			N = 4;
@@ -84,7 +85,7 @@ retry:
 
 		tv.tv_sec = 0;
 		tv.tv_usec=100000;
-		
+
 		rv = select(((CANPort *) fd0)->fd + 1, &rfds, NULL, NULL, &tv);
 		if (rv == -1) {
 			fprintf(stderr, "select: %s\n", strerror(errno));
@@ -93,7 +94,7 @@ retry:
 			n = 0;
 		}
 
-		goto retry;	
+		goto retry;
 	}
 
 	print_message(m);
@@ -102,13 +103,13 @@ retry:
 }
 
 /***************************************************************************/
-UNS8 canSend_driver(CAN_HANDLE fd0, Message const * m)
+uint8_t canSend_driver(CAN_HANDLE fd0, Message const * m)
 {
 	int rv;
 
 	print_message(m);
 
-	// Send to serial port 
+	// Send to serial port
 	rv = write(((CANPort *) fd0)->fd, m, 4 + m->len);
 
 	if (rv != 4 + m->len) {
@@ -144,9 +145,9 @@ int TranslateBaudRate(char *optarg)
 	return 0x0000;
 }
 
-UNS8 canChangeBaudRate_driver(CAN_HANDLE fd0, char *baud)
+uint8_t canChangeBaudRate_driver(CAN_HANDLE fd0, char *baud)
 {
-	printf("Faked changing to baud rate %s[%d]\n", 
+	printf("Faked changing to baud rate %s[%d]\n",
 			baud, TranslateBaudRate(baud));
 	return 0;
 }
@@ -159,30 +160,30 @@ CAN_HANDLE canOpen_driver(s_BOARD * board)
 	CANPort *p;
 
 	p = (CANPort *)calloc(1, sizeof(CANPort));
-	
+
 	if (p == NULL) {
 		fprintf(stderr, "calloc: %s\n", strerror(errno));
 		return (CAN_HANDLE) NULL;
 	}
 
 	p->fd = open(board->busname, O_RDWR);
-	
+
 	if (p->fd < 0) {
-		fprintf(stderr, "open: %s, %s\n", 
+		fprintf(stderr, "open: %s, %s\n",
 				board->busname, strerror(errno));
 		free(p);
 		return (CAN_HANDLE) NULL;
 	}
 
 	if (tcgetattr(p->fd, &p->old_termio) != 0) {
-		fprintf(stderr, "tcgetattr: %s, %s\n", 
+		fprintf(stderr, "tcgetattr: %s, %s\n",
 				board->busname, strerror(errno));
 		close(p->fd);
 		free(p);
 		return (CAN_HANDLE) NULL;
 	}
 
-	memcpy(&p->new_termio, &p->old_termio, 
+	memcpy(&p->new_termio, &p->old_termio,
 					sizeof(p->old_termio));
 	cfmakeraw(&p->new_termio);
 	cfsetispeed(&p->new_termio, B115200);
@@ -196,7 +197,7 @@ CAN_HANDLE canOpen_driver(s_BOARD * board)
 int canClose_driver(CAN_HANDLE fd0)
 {
 	if ((CANPort *) fd0 && ((CANPort *) fd0)->fd >= 0) {
-		tcsetattr(((CANPort *) fd0)->fd, TCSANOW, 
+		tcsetattr(((CANPort *) fd0)->fd, TCSANOW,
 					&((CANPort *) fd0)->old_termio);
 		close(((CANPort *) fd0)->fd);
 		free((CANPort *) fd0);

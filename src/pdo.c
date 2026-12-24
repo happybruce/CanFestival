@@ -21,6 +21,7 @@
   Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307
   USA
 */
+#include <stdint.h>
 #include "pdo.h"
 #include "objacces.h"
 #include "canfestival.h"
@@ -47,15 +48,15 @@
 ** @return
 **/
 
-UNS8 buildPDO(CO_Data *d, UNS8 numPdo, Message *pdo)
+uint8_t buildPDO(CO_Data *d, uint8_t numPdo, Message *pdo)
 {
-    UNS8 prp_j = 0x00;
-    UNS32 offset = 0x00000000;
-    UNS8 mappingCount = READ_UNS8(d->objdict, d->firstIndex->PDO_TRS_MAP + numPdo, 0);
+    uint8_t prp_j = 0x00;
+    uint32_t offset = 0x00000000;
+    uint8_t mappingCount = READ_UNS8(d->objdict, d->firstIndex->PDO_TRS_MAP + numPdo, 0);
 
     memset(pdo, 0, sizeof(*pdo));
 
-    pdo->cob_id = (UNS16) UNS16_LE(READ_UNS32(d->objdict, d->firstIndex->PDO_TRS + numPdo, 1) & 0x7FF);
+    pdo->cob_id = (uint16_t) UNS16_LE(READ_UNS32(d->objdict, d->firstIndex->PDO_TRS + numPdo, 1) & 0x7FF);
     pdo->rtr = NOT_A_REQUEST;
 
     MSG_WAR (0x3009, "  PDO CobId is : ",
@@ -64,22 +65,22 @@ UNS8 buildPDO(CO_Data *d, UNS8 numPdo, Message *pdo)
 
     do
     {
-        UNS8 dataType;            /* Unused */
-        UNS8 tmp[] = { 0, 0, 0, 0, 0, 0, 0, 0 };  /* temporary space to hold bits */
+        uint8_t dataType;            /* Unused */
+        uint8_t tmp[] = { 0, 0, 0, 0, 0, 0, 0, 0 };  /* temporary space to hold bits */
 
 
 
         /* pointer fo the var which holds the mapping parameter of an mapping entry  */
-        UNS32 mappingParameter = READ_UNS32(d->objdict, d->firstIndex->PDO_TRS_MAP + numPdo, prp_j + 1);
-        UNS16 index = (UNS16) (mappingParameter >> 16);
-        UNS32 Size = (UNS32) (mappingParameter & (UNS32) 0x000000FF);     /* Size in bits */
+        uint32_t mappingParameter = READ_UNS32(d->objdict, d->firstIndex->PDO_TRS_MAP + numPdo, prp_j + 1);
+        uint16_t index = (uint16_t) (mappingParameter >> 16);
+        uint32_t Size = (uint32_t) (mappingParameter & (uint32_t) 0x000000FF);     /* Size in bits */
 
         /* get variable only if Size != 0 and Size is lower than remaining bits in the PDO */
         if (Size && ((offset + Size) <= 64))
         {
-            UNS32 ByteSize = 1 + ((Size - 1) >> 3);        /*1->8 => 1 ; 9->16 => 2, ... */
-            UNS8 subIndex =
-                (UNS8) (((mappingParameter) >> (UNS8) 8) & (UNS32) 0x000000FF);
+            uint32_t ByteSize = 1 + ((Size - 1) >> 3);        /*1->8 => 1 ; 9->16 => 2, ... */
+            uint8_t subIndex =
+                (uint8_t) (((mappingParameter) >> (uint8_t) 8) & (uint32_t) 0x000000FF);
 
             MSG_WAR (0x300F, "  got mapping parameter : ", mappingParameter);
             MSG_WAR (0x3050, "    at index : ", d->objdict[d->firstIndex->PDO_TRS_MAP].index);
@@ -90,12 +91,12 @@ UNS8 buildPDO(CO_Data *d, UNS8 numPdo, Message *pdo)
             {
                 MSG_ERR (0x1013,
                         " Couldn't find mapped variable at index-subindex-size : ",
-                        (UNS32) (mappingParameter));
+                        (uint32_t) (mappingParameter));
                 return 0xFF;
             }
             /* copy bit per bit in little endian */
-            CopyBits ((UNS8) Size, ((UNS8 *) tmp), 0, 0,
-                        (UNS8 *) & pdo->data[offset >> 3], (UNS8)(offset % 8), 0);
+            CopyBits ((uint8_t) Size, ((uint8_t *) tmp), 0, 0,
+                        (uint8_t *) & pdo->data[offset >> 3], (uint8_t)(offset % 8), 0);
 
             offset += Size;
         }
@@ -109,7 +110,7 @@ UNS8 buildPDO(CO_Data *d, UNS8 numPdo, Message *pdo)
     }
     else
     {
-        pdo->len = (UNS8)(1 + ((offset - 1) >> 3));
+        pdo->len = (uint8_t)(1 + ((offset - 1) >> 3));
     }
 
     MSG_WAR (0x3015, "  End scan mapped variable", 0);
@@ -125,11 +126,11 @@ UNS8 buildPDO(CO_Data *d, UNS8 numPdo, Message *pdo)
 **
 ** @return
 **/
-UNS8
-sendPDOrequest (CO_Data *d, UNS16 RPDOIndex)
+uint8_t
+sendPDOrequest (CO_Data *d, uint16_t RPDOIndex)
 {
-    UNS16 offset = d->firstIndex->PDO_RCV;
-    UNS16 lastIndex = d->lastIndex->PDO_RCV;
+    uint16_t offset = d->firstIndex->PDO_RCV;
+    uint16_t lastIndex = d->lastIndex->PDO_RCV;
 
     if (!d->CurrentCommunicationState.csPDO)
     {
@@ -173,24 +174,24 @@ sendPDOrequest (CO_Data *d, UNS16 RPDOIndex)
 **
 ** @return
 **/
-UNS8
+uint8_t
 proceedPDO(CO_Data *d, Message *m)
 {
-    // UNS8 numPdo = 0; /* Number of  */
-    // UNS8 numMap = 0; /* Number of the mapped varable */
+    // uint8_t numPdo = 0; /* Number of  */
+    // uint8_t numMap = 0; /* Number of the mapped varable */
     /* pointer to the var which is mapped to a pdo... */
     /* pointer fo the var which holds the mapping parameter of an
         mapping entry */
-    // UNS8 offset = 0;
-    // UNS32 objDict = 0;
+    // uint8_t offset = 0;
+    // uint32_t objDict = 0;
 
     MSG_WAR (0x3935, "proceedPDO, cobID : ", (UNS16_LE(m->cob_id) & 0x7ff));
 
     if (m->rtr == NOT_A_REQUEST) // Get a RPDO
     {
-        UNS8 numRPDO = 0; // Number of the RPDO currently processed
-        UNS16 currentCommIdx = d->firstIndex->PDO_RCV;
-        UNS16 lastCommIndex = d->lastIndex->PDO_RCV;
+        uint8_t numRPDO = 0; // Number of the RPDO currently processed
+        uint16_t currentCommIdx = d->firstIndex->PDO_RCV;
+        uint16_t lastCommIndex = d->lastIndex->PDO_RCV;
 
         if (currentCommIdx)
         {
@@ -204,20 +205,20 @@ proceedPDO(CO_Data *d, Message *m)
                     numRPDO = currentCommIdx - d->firstIndex->PDO_RCV;
 
                     /* The cobId of the message received has been found in the dictionnary. */
-                    UNS16 currentMapIdx = d->firstIndex->PDO_RCV_MAP + numRPDO;
+                    uint16_t currentMapIdx = d->firstIndex->PDO_RCV_MAP + numRPDO;
 
-                    UNS8 offset = 0;
-                    UNS8 numMap = 0;
+                    uint8_t offset = 0;
+                    uint8_t numMap = 0;
                     while (numMap < READ_UNS8(d->objdict, currentMapIdx, 0))
                     {
-                        // Return an error if the mapping parameter is invalid 
+                        // Return an error if the mapping parameter is invalid
                         if (IS_NULL(d->objdict, currentMapIdx, numMap + 1))
                         {
                             MSG_ERR (0x1937, "Couldn't get RPDO mapping parameter : ", numMap + 1);
                             return 0xFF;
                         }
 
-                        UNS32 mappingParameter = READ_UNS32(d->objdict, currentMapIdx, numMap + 1);
+                        uint32_t mappingParameter = READ_UNS32(d->objdict, currentMapIdx, numMap + 1);
                         /* Get the addresse of the mapped variable. */
                         /* detail of *pMappingParameter : */
                         /* The 16 hight bits contains the index, the medium 8 bits
@@ -225,21 +226,21 @@ proceedPDO(CO_Data *d, Message *m)
                         /* and the lower 8 bits contains the size of the mapped
                         variable. */
 
-                        UNS8 bitSize = (UNS8) (mappingParameter & (UNS32) 0x000000FF);
+                        uint8_t bitSize = (uint8_t) (mappingParameter & (uint32_t) 0x000000FF);
 
-                        /* set variable only if bitSize != 0 and 
+                        /* set variable only if bitSize != 0 and
                         * bitSize is lower than remaining bits in the PDO */
                         if (bitSize && ((offset + bitSize) <= (m->len << 3)))
                         {
-                            UNS8 tmp[] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+                            uint8_t tmp[] = { 0, 0, 0, 0, 0, 0, 0, 0 };
                             /* copy bit per bit in little endian */
-                            CopyBits (bitSize, (UNS8 *) & m->data[offset >> 3],
-                                    offset % 8, 0, ((UNS8 *) tmp), 0, 0);
+                            CopyBits (bitSize, (uint8_t *) & m->data[offset >> 3],
+                                    offset % 8, 0, ((uint8_t *) tmp), 0, 0);
                             /*1->8 => 1 ; 9->16 =>2, ... */
-                            UNS32 ByteSize = (UNS32)(1 + ((bitSize - 1) >> 3));
+                            uint32_t ByteSize = (uint32_t)(1 + ((bitSize - 1) >> 3));
 
-                            UNS32 ret = setODentry (d, (UNS16) (mappingParameter >> 16),
-                                                        (UNS8) ((mappingParameter >> 8) & 0xFF),
+                            uint32_t ret = setODentry (d, (uint16_t) (mappingParameter >> 16),
+                                                        (uint8_t) ((mappingParameter >> 8) & 0xFF),
                                                         tmp, &ByteSize, 0);
 
                             if (ret != OD_SUCCESSFUL)
@@ -284,9 +285,9 @@ proceedPDO(CO_Data *d, Message *m)
     else if (m->rtr == REQUEST) // Send a TPDO
     {
         MSG_WAR (0x3946, "Receive a PDO request cobId : ", UNS16_LE(m->cob_id));
-        UNS16 currentCommIdx = d->firstIndex->PDO_TRS;
-        UNS16 lastCommIndex = d->lastIndex->PDO_TRS;
-        UNS8 numTPDO = 0; // Number of the TPDO currently processed
+        uint16_t currentCommIdx = d->firstIndex->PDO_TRS;
+        uint16_t lastCommIndex = d->lastIndex->PDO_TRS;
+        uint8_t numTPDO = 0; // Number of the TPDO currently processed
 
         if (currentCommIdx)
         {
@@ -297,7 +298,7 @@ proceedPDO(CO_Data *d, Message *m)
                 {
                     numTPDO = currentCommIdx - d->firstIndex->PDO_TRS;
 
-                    UNS8 transmissionType = READ_UNS8(d->objdict, currentCommIdx, 2);
+                    uint8_t transmissionType = READ_UNS8(d->objdict, currentCommIdx, 2);
                     /* If PDO is to be sampled and send on RTR, do it */
                     if (transmissionType == TRANS_RTR)
                     {
@@ -346,8 +347,8 @@ proceedPDO(CO_Data *d, Message *m)
                             DelAlarm (d->PDO_status[numTPDO].inhibit_timer);
                         d->PDO_status[numTPDO].transmit_type_parameter &=
                             ~PDO_INHIBITED;
-                        
-                        /* Call  PDOEventTimerAlarm for this TPDO, 
+
+                        /* Call  PDOEventTimerAlarm for this TPDO,
                             * this will trigger emission et reset timers */
                         PDOEventTimerAlarm (d, numTPDO);
                         return 0;
@@ -382,9 +383,9 @@ proceedPDO(CO_Data *d, Message *m)
 ** @param DestBigEndian
 **/
 void
-CopyBits (UNS8 NbBits, UNS8 *SrcByteIndex, UNS8 SrcBitIndex,
-          UNS8 SrcBigEndian, UNS8 *DestByteIndex, UNS8 DestBitIndex,
-          UNS8 DestBigEndian)
+CopyBits (uint8_t NbBits, uint8_t *SrcByteIndex, uint8_t SrcBitIndex,
+          uint8_t SrcBigEndian, uint8_t *DestByteIndex, uint8_t DestBitIndex,
+          uint8_t DestBigEndian)
 {
     /* This loop copy as many bits that it can each time, crossing */
     /* successively bytes */
@@ -392,23 +393,23 @@ CopyBits (UNS8 NbBits, UNS8 *SrcByteIndex, UNS8 SrcBitIndex,
     while (NbBits > 0)
     {
         /* Bit missalignement between src and dest */
-        INTEGER8 Vect = DestBitIndex - SrcBitIndex;
+        int8_t Vect = DestBitIndex - SrcBitIndex;
 
         /* We can now get src and align it to dest */
-        UNS8 Aligned =
-            (UNS8)(Vect > 0 ? *SrcByteIndex << Vect : *SrcByteIndex >> -Vect);
+        uint8_t Aligned =
+            (uint8_t)(Vect > 0 ? *SrcByteIndex << Vect : *SrcByteIndex >> -Vect);
 
         /* Compute the nb of bit we will be able to copy */
-        UNS8 BoudaryLimit = (Vect > 0 ? 8 - DestBitIndex : 8 - SrcBitIndex);
-        UNS8 BitsToCopy = BoudaryLimit > NbBits ? NbBits : BoudaryLimit;
+        uint8_t BoudaryLimit = (Vect > 0 ? 8 - DestBitIndex : 8 - SrcBitIndex);
+        uint8_t BitsToCopy = BoudaryLimit > NbBits ? NbBits : BoudaryLimit;
 
         /* Create a mask that will serve in: */
-        UNS8 Mask = (UNS8)
+        uint8_t Mask = (uint8_t)
             ((0xff << (DestBitIndex + BitsToCopy)) |
             (0xff >> (8 - DestBitIndex)));
 
         /* - Filtering src */
-        UNS8 Filtered = (UNS8)(Aligned & ~Mask);
+        uint8_t Filtered = (uint8_t)(Aligned & ~Mask);
 
         /* - and erase bits where we write, preserve where we don't */
         *DestByteIndex &= Mask;
@@ -437,7 +438,7 @@ CopyBits (UNS8 NbBits, UNS8 *SrcByteIndex, UNS8 SrcBitIndex,
 
 }
 
-static void sendPdo(CO_Data *d, UNS32 pdoNum, Message *pdo)
+static void sendPdo(CO_Data *d, uint32_t pdoNum, Message *pdo)
 {
     /*store_as_last_message */
     d->PDO_status[pdoNum].last_message = *pdo;
@@ -456,17 +457,17 @@ static void sendPdo(CO_Data *d, UNS32 pdoNum, Message *pdo)
 ** @return
 **/
 
-UNS8
+uint8_t
 sendPDOevent (CO_Data *d)
 {
     /* Calls _sendPDOevent specifying it is not a sync event */
     return _sendPDOevent (d, 0);
 }
 
-UNS8
-sendOnePDOevent (CO_Data *d, UNS8 pdoNum)
+uint8_t
+sendOnePDOevent (CO_Data *d, uint8_t pdoNum)
 {
-    UNS16 offsetObjdict;
+    uint16_t offsetObjdict;
     Message pdo;
     if (!d->CurrentCommunicationState.csPDO ||
         (d->PDO_status[pdoNum].transmit_type_parameter & PDO_INHIBITED))
@@ -474,15 +475,15 @@ sendOnePDOevent (CO_Data *d, UNS8 pdoNum)
         return 0;
     }
 
-    offsetObjdict = (UNS16) (d->firstIndex->PDO_TRS + pdoNum);
+    offsetObjdict = (uint16_t) (d->firstIndex->PDO_TRS + pdoNum);
 
     if (READ_UNS32(d->objdict, offsetObjdict, 1) & 0x80000000)
     {
         return 0;
     }
- 
+
     MSG_WAR (0x3968, "  PDO is on EVENT. Trans type : ", READ_UNS8(d->objdict, offsetObjdict, 2));
-  
+
     memset(&pdo, 0, sizeof(pdo));
     if (buildPDO (d, pdoNum, &pdo))
     {
@@ -539,27 +540,27 @@ sendOnePDOevent (CO_Data *d, UNS8 pdoNum)
 }
 
 void
-PDOEventTimerAlarm (CO_Data *d, UNS32 pdoNum)
+PDOEventTimerAlarm (CO_Data *d, uint32_t pdoNum)
 {
     /* This is needed to avoid deletion of re-attribuated timer */
     d->PDO_status[pdoNum].event_timer = TIMER_NONE;
     /* force emission of PDO by artificially changing last emitted */
     d->PDO_status[pdoNum].last_message.cob_id = 0;
-    sendOnePDOevent (d, (UNS8) pdoNum);
+    sendOnePDOevent (d, (uint8_t) pdoNum);
 }
 
 void
-PDOInhibitTimerAlarm (CO_Data *d, UNS32 pdoNum)
+PDOInhibitTimerAlarm (CO_Data *d, uint32_t pdoNum)
 {
     /* This is needed to avoid deletion of re-attribuated timer */
     d->PDO_status[pdoNum].inhibit_timer = TIMER_NONE;
     /* Remove inhibit flag */
     d->PDO_status[pdoNum].transmit_type_parameter &= ~PDO_INHIBITED;
-    sendOnePDOevent (d, (UNS8) pdoNum);
+    sendOnePDOevent (d, (uint8_t) pdoNum);
 }
 
 void
-_RxPDO_EventTimers_Handler(CO_Data *d, UNS32 pdoNum)
+_RxPDO_EventTimers_Handler(CO_Data *d, uint32_t pdoNum)
 {
 	(void)d;
 	(void)pdoNum;
@@ -574,14 +575,14 @@ _RxPDO_EventTimers_Handler(CO_Data *d, UNS32 pdoNum)
 ** @return
 **/
 
-UNS8
-_sendPDOevent (CO_Data *d, UNS8 isSyncEvent)
+uint8_t
+_sendPDOevent (CO_Data *d, uint8_t isSyncEvent)
 {
-    UNS8 pdoNum = 0x00;           /* number of the actual processed pdo-nr. */
-    UNS8 status = state3;
-    UNS16 offsetObjdict = d->firstIndex->PDO_TRS;
-    UNS16 offsetObjdictMap = d->firstIndex->PDO_TRS_MAP;
-    UNS16 lastIndex = d->lastIndex->PDO_TRS;
+    uint8_t pdoNum = 0x00;           /* number of the actual processed pdo-nr. */
+    uint8_t status = state3;
+    uint16_t offsetObjdict = d->firstIndex->PDO_TRS;
+    uint16_t offsetObjdictMap = d->firstIndex->PDO_TRS_MAP;
+    uint16_t lastIndex = d->lastIndex->PDO_TRS;
 
     if (!d->CurrentCommunicationState.csPDO)
     {
@@ -611,7 +612,7 @@ _sendPDOevent (CO_Data *d, UNS8 isSyncEvent)
                 }
 
                 /* get the PDO transmission type */
-                UNS8 transmissionType = READ_UNS8(d->objdict, offsetObjdict, 2);
+                uint8_t transmissionType = READ_UNS8(d->objdict, offsetObjdict, 2);
                 MSG_WAR (0x3962, "Reading PDO at index : ", 0x1800 + pdoNum);
 
                 /* check if transmission type is SYNCRONOUS */
@@ -673,12 +674,12 @@ _sendPDOevent (CO_Data *d, UNS8 isSyncEvent)
                     status = state11;
                 }
                 break;
-            
+
             case state5:       /*Send the pdo */
                 sendPdo(d, pdoNum, &pdo);
                 status = state11;
                 break;
-            
+
             case state11:      /*Go to next TPDO */
                 pdoNum++;
                 offsetObjdict++;
@@ -706,10 +707,10 @@ _sendPDOevent (CO_Data *d, UNS8 isSyncEvent)
 ** @return always 0
 **/
 
-UNS32
+uint32_t
 TPDO_Communication_Parameter_Callback (CO_Data *d,
-                                       UNS16 wIndex,
-                                       UNS8 bSubindex)
+                                       uint16_t wIndex,
+                                       uint8_t bSubindex)
 {
     /* If PDO are actives */
     if (d->CurrentCommunicationState.csPDO)
@@ -722,10 +723,10 @@ TPDO_Communication_Parameter_Callback (CO_Data *d,
         {
             const indextable *TPDO_com = d->objdict + d->firstIndex->PDO_TRS;
 
-            UNS32 errorCode;
+            uint32_t errorCode;
             ODCallback_t* callback;
             const indextable *OD_entry = scanIndexOD (d, wIndex, &errorCode, &callback);
-            UNS8 numPdo = (UNS8) (OD_entry - TPDO_com);    /* number of the actual processed pdo-nr. */
+            uint8_t numPdo = (uint8_t) (OD_entry - TPDO_com);    /* number of the actual processed pdo-nr. */
 
             /* Zap all timers and inhibit flag */
             d->PDO_status[numPdo].event_timer =
@@ -750,16 +751,16 @@ void
 PDOInit (CO_Data *d)
 {
     /* For each TPDO mapping parameters */
-    UNS16 pdoIndex = 0x1800;      /* OD index of TDPO */
+    uint16_t pdoIndex = 0x1800;      /* OD index of TDPO */
 
-    UNS16 offsetObjdict = d->firstIndex->PDO_TRS;
-    UNS16 lastIndex = d->lastIndex->PDO_TRS;
+    uint16_t offsetObjdict = d->firstIndex->PDO_TRS;
+    uint16_t lastIndex = d->lastIndex->PDO_TRS;
     if (offsetObjdict)
     {
         while (offsetObjdict <= lastIndex)
         {
             /* Assign callbacks to sensible TPDO mapping subindexes */
-            UNS32 errorCode;
+            uint32_t errorCode;
             ODCallback_t *CallbackList;
             /* Find callback list */
             scanIndexOD (d, pdoIndex, &errorCode, &CallbackList);
@@ -786,9 +787,9 @@ void
 PDOStop (CO_Data *d)
 {
     /* For each TPDO mapping parameters */
-    UNS8 pdoNum = 0x00;           /* number of the actual processed pdo-nr. */
-    UNS16 offsetObjdict = d->firstIndex->PDO_TRS;
-    UNS16 lastIndex = d->lastIndex->PDO_TRS;
+    uint8_t pdoNum = 0x00;           /* number of the actual processed pdo-nr. */
+    uint16_t offsetObjdict = d->firstIndex->PDO_TRS;
+    uint16_t lastIndex = d->lastIndex->PDO_TRS;
     if (offsetObjdict)
     {
         while (offsetObjdict <= lastIndex)
@@ -808,22 +809,22 @@ PDOStop (CO_Data *d)
 }
 
 void
-PDOEnable (CO_Data *d, UNS8 pdoNum)
+PDOEnable (CO_Data *d, uint8_t pdoNum)
 {
-    UNS16 offsetObjdict;
+    uint16_t offsetObjdict;
     if(!d->firstIndex->PDO_TRS)
         return;
-    offsetObjdict = (UNS16) (d->firstIndex->PDO_TRS + pdoNum);
+    offsetObjdict = (uint16_t) (d->firstIndex->PDO_TRS + pdoNum);
     WRITE_UNS32(d->objdict, offsetObjdict, 1, READ_UNS32(d->objdict, offsetObjdict, 1) & ~0x80000000);
 }
 
 void
-PDODisable (CO_Data *d, UNS8 pdoNum)
+PDODisable (CO_Data *d, uint8_t pdoNum)
 {
-    UNS16 offsetObjdict;
+    uint16_t offsetObjdict;
     if(!d->firstIndex->PDO_TRS)
         return;
-    offsetObjdict = (UNS16) (d->firstIndex->PDO_TRS + pdoNum);
+    offsetObjdict = (uint16_t) (d->firstIndex->PDO_TRS + pdoNum);
     WRITE_UNS32(d->objdict, offsetObjdict, 1, READ_UNS32(d->objdict, offsetObjdict, 1) | 0x80000000);
 }
 

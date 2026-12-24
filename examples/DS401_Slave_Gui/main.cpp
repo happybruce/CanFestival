@@ -1,4 +1,5 @@
 #if defined(WIN32) && !defined(__CYGWIN__)
+#include <stdint.h>
 #include <windows.h>
 #include "getopt.h"
 #endif
@@ -370,7 +371,7 @@ MyFrame::MyFrame (const wxString & title):wxFrame (NULL, wxID_ANY, title, wxDefa
   myhsizer =
     new wxStaticBoxSizer (new
 			  wxStaticBox (panel, wxID_ANY,
-				       _T ("Analogue Inputs INTEGER16")),
+				       _T ("Analogue Inputs int16_t")),
 			  wxVERTICAL);
   mysizer->Add (myhsizer, wxEXPAND | wxALL, wxEXPAND | wxALL, 30);
   mysssizer = new wxBoxSizer (wxHORIZONTAL);
@@ -489,7 +490,7 @@ MyFrame::MyFrame (const wxString & title):wxFrame (NULL, wxID_ANY, title, wxDefa
   myhsizer =
     new wxStaticBoxSizer (new
 			  wxStaticBox (panel, wxID_ANY,
-				       _T ("Analogue Output INTEGER16")),
+				       _T ("Analogue Output int16_t")),
 			  wxVERTICAL);
   mysizer->Add (myhsizer, wxEXPAND | wxALL, wxEXPAND | wxALL, 30);
   mysssizer = new wxBoxSizer (wxHORIZONTAL);
@@ -622,7 +623,7 @@ void
 MyFrame::OnStart (wxCommandEvent & WXUNUSED (event))
 {
   wxString s;
-  
+
   node_id_ext = node_id->GetValue ();
   s = busname->GetValue ();
   strncpy (SlaveBoard.busname, s.mb_str (), MAXLENGTH_BUSNAME);
@@ -865,9 +866,9 @@ is_set (int i, wxListBox * inlist, wxArrayInt in)
 }
 
 static int
-get_bit (UNS8 input, int bit)
+get_bit (uint8_t input, int bit)
 {
-  return input & (((UNS8) 1) << bit - 1) ? 1 : 0;
+  return input & (((uint8_t) 1) << bit - 1) ? 1 : 0;
 }
 
 void

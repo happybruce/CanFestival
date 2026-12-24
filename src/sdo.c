@@ -33,6 +33,7 @@
 /* #define DEBUG_ERR_CONSOLE_ON */
 
 
+#include <stdint.h>
 #include "sdo.h"
 #include "applicfg.h"
 #include "declaration.h"
@@ -46,7 +47,7 @@
 
 /*Internals prototypes*/
 
-UNS8 getSDOClientFromNodeId( CO_Data *d, UNS8 nodeId );
+uint8_t getSDOClientFromNodeId( CO_Data *d, uint8_t nodeId );
 
 /*!
  ** Called by writeNetworkDict
@@ -64,8 +65,8 @@ UNS8 getSDOClientFromNodeId( CO_Data *d, UNS8 nodeId );
  **
  ** @return
  **/
-UNS8 _writeNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index,
-        UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, SDOCallback_t Callback, UNS8 endianize, UNS8 useBlockMode);
+uint8_t _writeNetworkDict (CO_Data *d, uint8_t nodeId, uint16_t index,
+        uint8_t subIndex, uint32_t count, uint8_t dataType, void *data, SDOCallback_t Callback, uint8_t endianize, uint8_t useBlockMode);
 
 /*!
  ** Called by readNetworkDict
@@ -80,8 +81,8 @@ UNS8 _writeNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index,
  **
  ** @return
  **/
-UNS8 _readNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex,
-        UNS8 dataType, SDOCallback_t Callback, UNS8 useBlockMode);
+uint8_t _readNetworkDict (CO_Data *d, uint8_t nodeId, uint16_t index, uint8_t subIndex,
+        uint8_t dataType, SDOCallback_t Callback, uint8_t useBlockMode);
 
 
 /***************************************************************************/
@@ -117,7 +118,7 @@ UNS8 _readNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex,
 
 /** Returns the index from the bytes 1 and 2 of the SDO
 */
-#define getSDOindex(byte1, byte2) (((UNS16)byte2 << 8) | ((UNS16)byte1))
+#define getSDOindex(byte1, byte2) (((uint16_t)byte2 << 8) | ((uint16_t)byte1))
 
 /** Returns the subIndex from the byte 3 of the SDO
 */
@@ -134,11 +135,11 @@ UNS8 _readNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex,
  ** @param d
  ** @param id
  **/
-void SDOTimeoutAlarm(CO_Data *d, UNS32 id)
+void SDOTimeoutAlarm(CO_Data *d, uint32_t id)
 {
-    UNS16 offset;
-    UNS8 nodeId;
-    UNS8 line = (UNS8)(id);
+    uint16_t offset;
+    uint8_t nodeId;
+    uint8_t line = (uint8_t)(id);
     /* Get the client->server cobid.*/
     offset = d->firstIndex->SDO_CLT;
     if ((offset == 0) || ((offset+d->transfers[line].CliServNbr) > d->lastIndex->SDO_CLT))
@@ -157,7 +158,7 @@ void SDOTimeoutAlarm(CO_Data *d, UNS32 id)
     /* Sending a SDO abort */
     sendSDOAbort(d, d->transfers[line].whoami, d->transfers[line].CliServNbr,
             d->transfers[line].index, d->transfers[line].subIndex, SDOABT_TIMED_OUT);
-    
+
     d->transfers[line].abortCode = SDOABT_TIMED_OUT;
     /* Call the user function to inform of the problem.*/
     if(d->transfers[line].Callback)
@@ -174,7 +175,7 @@ void SDOTimeoutAlarm(CO_Data *d, UNS32 id)
     }
 }
 
-void StopSDO_TIMER(CO_Data *d, UNS8 line)
+void StopSDO_TIMER(CO_Data *d, uint8_t line)
 {
     if (d)
     {
@@ -184,7 +185,7 @@ void StopSDO_TIMER(CO_Data *d, UNS8 line)
 }
 
 
-void StartSDO_TIMER(CO_Data *d, UNS8 line)
+void StartSDO_TIMER(CO_Data *d, uint8_t line)
 {
     if (d)
     {
@@ -194,13 +195,13 @@ void StartSDO_TIMER(CO_Data *d, UNS8 line)
 }
 
 
-void RestartSDO_TIMER(CO_Data *d, UNS8 line)
+void RestartSDO_TIMER(CO_Data *d, uint8_t line)
 {
     if (d)
     {
         MSG_WAR(0x3A07, "restartSDO_TIMER for line : ", line);
         if(d->transfers[line].timer != TIMER_NONE)
-        { 
+        {
             StopSDO_TIMER(d, line);
             StartSDO_TIMER(d, line);
         }
@@ -216,17 +217,17 @@ void RestartSDO_TIMER(CO_Data *d, UNS8 line)
 void resetSDO (CO_Data *d)
 {
     /* transfer structure initialization */
-    for (UNS8 j = 0 ; j < SDO_MAX_SIMULTANEOUS_TRANSFERS ; j++)
+    for (uint8_t j = 0 ; j < SDO_MAX_SIMULTANEOUS_TRANSFERS ; j++)
     {
         resetSDOLine(d, j);
     }
 }
 
 
-UNS32 SDOLineToObjDict (CO_Data *d, UNS8 line)
+uint32_t SDOLineToObjDict (CO_Data *d, uint8_t line)
 {
-    UNS32 size;
-    UNS32 errorCode;
+    uint32_t size;
+    uint32_t errorCode;
     MSG_WAR(0x3A08, "Enter in SDOLineToObjDict ", line);
     /* if SDO initiated with e=0 and s=0 count is null, offset carry effective size*/
     if( d->transfers[line].count == 0)
@@ -256,18 +257,18 @@ UNS32 SDOLineToObjDict (CO_Data *d, UNS8 line)
     {
         return errorCode;
     }
-        
+
     MSG_WAR(0x3A08, "exit of SDLineToObjDict ", line);
     return 0;
 
 }
 
 
-UNS32 objDictToSDOLine(CO_Data *d, UNS8 line)
+uint32_t objDictToSDOLine(CO_Data *d, uint8_t line)
 {
-    UNS32  size = SDO_MAX_LENGTH_TRANSFER;
-    UNS8  dataType;
-    UNS32 errorCode;
+    uint32_t  size = SDO_MAX_LENGTH_TRANSFER;
+    uint8_t  dataType;
+    uint32_t errorCode;
 
     MSG_WAR(0x3A05, "objdict->line index : ", d->transfers[line].index);
     MSG_WAR(0x3A06, "  subIndex : ", d->transfers[line].subIndex);
@@ -284,7 +285,7 @@ UNS32 objDictToSDOLine(CO_Data *d, UNS8 line)
         * 'size' now contains the real size of the requested object.             */
         if (size <= SDO_DYNAMIC_BUFFER_ALLOCATION_SIZE)
         {
-            d->transfers[line].dynamicData = (UNS8 *) malloc(size * sizeof(UNS8));
+            d->transfers[line].dynamicData = (uint8_t *) malloc(size * sizeof(uint8_t));
             if (d->transfers[line].dynamicData != NULL)
             {
                 d->transfers[line].dynamicDataSize = size;
@@ -326,10 +327,10 @@ UNS32 objDictToSDOLine(CO_Data *d, UNS8 line)
  **
  ** @return
  **/
-UNS8 lineToSDO (CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data)
+uint8_t lineToSDO (CO_Data *d, uint8_t line, uint32_t nbBytes, uint8_t *data)
 {
-    UNS32 i = 0;
-    UNS32 offset = 0;
+    uint32_t i = 0;
+    uint32_t offset = 0;
 
 #ifndef SDO_DYNAMIC_BUFFER_ALLOCATION
     if ((d->transfers[line].offset + nbBytes) > SDO_MAX_LENGTH_TRANSFER)
@@ -387,10 +388,10 @@ UNS8 lineToSDO (CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data)
  **
  ** @return
  **/
-UNS8 SDOtoLine(CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data)
+uint8_t SDOtoLine(CO_Data *d, uint8_t line, uint32_t nbBytes, uint8_t *data)
 {
-    UNS32 i = 0;
-    UNS32 offset = d->transfers[line].offset;
+    uint32_t i = 0;
+    uint32_t offset = d->transfers[line].offset;
 
     if (d->transfers[line].dataType == domain)
     {
@@ -415,9 +416,9 @@ UNS8 SDOtoLine(CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data)
 
 
 #ifdef SDO_DYNAMIC_BUFFER_ALLOCATION
-        UNS32 requiredSize = offset + nbBytes;
-        UNS8* lineData = d->transfers[line].data;
-        UNS32 newDynamicDataSize = 0;
+        uint32_t requiredSize = offset + nbBytes;
+        uint8_t* lineData = d->transfers[line].data;
+        uint32_t newDynamicDataSize = 0;
         if (requiredSize > SDO_MAX_LENGTH_TRANSFER)
         {
             if (d->transfers[line].dynamicData == NULL)
@@ -427,7 +428,7 @@ UNS8 SDOtoLine(CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data)
                 {
                     newDynamicDataSize = requiredSize;
                 }
-                d->transfers[line].dynamicData = (UNS8*) malloc(newDynamicDataSize);
+                d->transfers[line].dynamicData = (uint8_t*) malloc(newDynamicDataSize);
                 d->transfers[line].dynamicDataSize = newDynamicDataSize;
 
                 if (d->transfers[line].dynamicData == NULL)
@@ -440,7 +441,7 @@ UNS8 SDOtoLine(CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data)
             }
             else if (requiredSize > d->transfers[line].dynamicDataSize)
             {
-                UNS8* newDynamicBuffer = NULL;
+                uint8_t* newDynamicBuffer = NULL;
 
                 newDynamicDataSize = d->transfers[line].dynamicDataSize+SDO_DYNAMIC_BUFFER_ALLOCATION_SIZE;
                 if (newDynamicDataSize < requiredSize)
@@ -448,7 +449,7 @@ UNS8 SDOtoLine(CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data)
                     newDynamicDataSize = requiredSize;
                 }
 
-                newDynamicBuffer = (UNS8*) realloc(d->transfers[line].dynamicData, newDynamicDataSize);
+                newDynamicBuffer = (uint8_t*) realloc(d->transfers[line].dynamicData, newDynamicDataSize);
                 if (newDynamicBuffer == NULL)
                 {
                     MSG_ERR(0x1A15,"SDO reallocating dynamic buffer failed, size", newDynamicDataSize);
@@ -472,7 +473,7 @@ UNS8 SDOtoLine(CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data)
 #endif
     }
 
-    // Update offset 
+    // Update offset
     d->transfers[line].offset = d->transfers[line].offset + nbBytes;
     return 0;
 }
@@ -489,14 +490,14 @@ UNS8 SDOtoLine(CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data)
  **
  ** @return
  **/
-UNS8 failedSDO(CO_Data *d, UNS8 CliServNbr, UNS8 whoami, UNS16 index,
-        UNS8 subIndex, UNS32 abortCode)
+uint8_t failedSDO(CO_Data *d, uint8_t CliServNbr, uint8_t whoami, uint16_t index,
+        uint8_t subIndex, uint32_t abortCode)
 {
-    UNS8 err;
-    UNS8 line;
+    uint8_t err;
+    uint8_t line;
     err = getSDOLineOnUse(d, CliServNbr, whoami, &line);
     if (!err) // If a line on use have been found.
-    { 
+    {
         MSG_WAR(0x3A20, "FailedSDO : line found : ", line);
     }
 
@@ -528,11 +529,11 @@ UNS8 failedSDO(CO_Data *d, UNS8 CliServNbr, UNS8 whoami, UNS16 index,
  ** @param d
  ** @param line
  **/
-void resetSDOLine(CO_Data *d, UNS8 line)
+void resetSDOLine(CO_Data *d, uint8_t line)
 {
     MSG_WAR(0x3A25, "reset SDO line nb : ", line);
     initSDOLine(d, line, 0, 0, 0, SDO_RESET);
-    for (UNS32 i = 0; i < SDO_MAX_LENGTH_TRANSFER; i++)
+    for (uint32_t i = 0; i < SDO_MAX_LENGTH_TRANSFER; i++)
     {
         d->transfers[line].data[i] = 0;
     }
@@ -552,7 +553,7 @@ void resetSDOLine(CO_Data *d, UNS8 line)
  **
  ** @return
  **/
-UNS8 initSDOLine(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS16 index, UNS8 subIndex, UNS8 state)
+uint8_t initSDOLine(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint16_t index, uint8_t subIndex, uint8_t state)
 {
     MSG_WAR(0x3A25, "init SDO line nb : ", line);
     if (line > SDO_MAX_SIMULTANEOUS_TRANSFERS)
@@ -586,7 +587,7 @@ UNS8 initSDOLine(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS16 index, UNS8 subIn
     d->transfers[line].endfield = 0;
     d->transfers[line].rxstep = RXSTEP_INIT;
     {
-        UNS32 errorCode;
+        uint32_t errorCode;
         ODCallback_t *Callback;
         const indextable *pTable = (*d->scanIndexOD)(index, &errorCode, &Callback);
         if (errorCode != OD_SUCCESSFUL)
@@ -620,9 +621,9 @@ UNS8 initSDOLine(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS16 index, UNS8 subIn
  **
  ** @return
  **/
-UNS8 getSDOFreeLine(CO_Data *d, UNS8 whoami, UNS8 *line)
+uint8_t getSDOFreeLine(CO_Data *d, uint8_t whoami, uint8_t *line)
 {
-    for (UNS8 i = 0; i < SDO_MAX_SIMULTANEOUS_TRANSFERS; i++)
+    for (uint8_t i = 0; i < SDO_MAX_SIMULTANEOUS_TRANSFERS; i++)
     {
         if (d->transfers[i].state == SDO_RESET)
         {
@@ -646,17 +647,17 @@ UNS8 getSDOFreeLine(CO_Data *d, UNS8 whoami, UNS8 *line)
  **
  ** @return
  **/
-UNS8 getSDOLineOnUse(CO_Data *d, UNS8 CliServNbr, UNS8 whoami, UNS8 *line)
+uint8_t getSDOLineOnUse(CO_Data *d, uint8_t CliServNbr, uint8_t whoami, uint8_t *line)
 {
-    for (UNS8 i = 0; i < SDO_MAX_SIMULTANEOUS_TRANSFERS; i++)
+    for (uint8_t i = 0; i < SDO_MAX_SIMULTANEOUS_TRANSFERS; i++)
     {
         if ( (d->transfers[i].state != SDO_RESET) &&
              (d->transfers[i].state != SDO_ABORTED_INTERNAL) &&
              (d->transfers[i].CliServNbr == CliServNbr) &&
-             (d->transfers[i].whoami == whoami) ) 
+             (d->transfers[i].whoami == whoami) )
         {
             if (line)
-            { 
+            {
                 *line = i; // assign line value
             }
             return 0;
@@ -675,13 +676,13 @@ UNS8 getSDOLineOnUse(CO_Data *d, UNS8 CliServNbr, UNS8 whoami, UNS8 *line)
  **
  ** @return
  **/
-UNS8 getSDOLineToClose(CO_Data *d, UNS8 CliServNbr, UNS8 whoami, UNS8 *line)
+uint8_t getSDOLineToClose(CO_Data *d, uint8_t CliServNbr, uint8_t whoami, uint8_t *line)
 {
-    for (UNS8 i = 0; i < SDO_MAX_SIMULTANEOUS_TRANSFERS; i++)
+    for (uint8_t i = 0; i < SDO_MAX_SIMULTANEOUS_TRANSFERS; i++)
     {
         if ( (d->transfers[i].state != SDO_RESET) &&
              (d->transfers[i].CliServNbr == CliServNbr) &&
-             (d->transfers[i].whoami == whoami) ) 
+             (d->transfers[i].whoami == whoami) )
         {
             if (line)
             {
@@ -703,18 +704,18 @@ UNS8 getSDOLineToClose(CO_Data *d, UNS8 CliServNbr, UNS8 whoami, UNS8 *line)
  **
  ** @return
  **/
-UNS8 closeSDOTransfer(CO_Data *d, UNS8 nodeId, UNS8 whoami)
+uint8_t closeSDOTransfer(CO_Data *d, uint8_t nodeId, uint8_t whoami)
 {
-    UNS8 err;
-    UNS8 line;
+    uint8_t err;
+    uint8_t line;
 
     /* First let's find the corresponding SDO client in our OD  */
-    UNS8 CliNbr = getSDOClientFromNodeId(d, nodeId);
+    uint8_t CliNbr = getSDOClientFromNodeId(d, nodeId);
     if(CliNbr >= 0xFE)
     {
         return SDO_ABORTED_INTERNAL;
     }
-    
+
     err = getSDOLineToClose(d, CliNbr, whoami, &line);
     if (err)
     {
@@ -734,7 +735,7 @@ UNS8 closeSDOTransfer(CO_Data *d, UNS8 nodeId, UNS8 whoami)
  **
  ** @return
  **/
-UNS8 getSDOLineRestBytes(CO_Data *d, UNS8 line, UNS32 *nbBytes)
+uint8_t getSDOLineRestBytes(CO_Data *d, uint8_t line, uint32_t *nbBytes)
 {
     /* SDO initiated with e=0 and s=0 have count set to null */
     if (d->transfers[line].count == 0)
@@ -757,7 +758,7 @@ UNS8 getSDOLineRestBytes(CO_Data *d, UNS8 line, UNS32 *nbBytes)
  **
  ** @return
  **/
-UNS8 setSDOLineRestBytes(CO_Data *d, UNS8 line, UNS32 nbBytes)
+uint8_t setSDOLineRestBytes(CO_Data *d, uint8_t line, uint32_t nbBytes)
 {
     if (d->transfers[line].dataType != domain)
     {
@@ -784,9 +785,9 @@ UNS8 setSDOLineRestBytes(CO_Data *d, UNS8 line, UNS32 nbBytes)
  **
  ** @return
  **/
-UNS8 sendSDO(CO_Data *d, UNS8 whoami, UNS8 CliServNbr, UNS8 *pData)
+uint8_t sendSDO(CO_Data *d, uint8_t whoami, uint8_t CliServNbr, uint8_t *pData)
 {
-    UNS16 offset = 0;
+    uint16_t offset = 0;
     Message m;
 
     MSG_WAR(0x3A38, "sendSDO",0);
@@ -805,11 +806,11 @@ UNS8 sendSDO(CO_Data *d, UNS8 whoami, UNS8 CliServNbr, UNS8 *pData)
             MSG_ERR(0x1A42, "SendSDO : SDO server not found", 0);
             return 0xFF;
         }
-        m.cob_id = UNS16_LE( (UNS16) READ_UNS32(d->objdict, offset+CliServNbr, 2) );
+        m.cob_id = UNS16_LE( (uint16_t) READ_UNS32(d->objdict, offset+CliServNbr, 2) );
         MSG_WAR(0x3A41, "I am server Tx cobId : ", m.cob_id);
     }
     else /*case client*/
-    { 
+    {
         /* Get the client->server cobid.*/
         offset = d->firstIndex->SDO_CLT;
         if ((offset == 0) || ((offset+CliServNbr) > d->lastIndex->SDO_CLT))
@@ -817,14 +818,14 @@ UNS8 sendSDO(CO_Data *d, UNS8 whoami, UNS8 CliServNbr, UNS8 *pData)
             MSG_ERR(0x1A42, "SendSDO : SDO client not found", 0);
             return 0xFF;
         }
-        m.cob_id = UNS16_LE( (UNS16) READ_UNS32(d->objdict, offset+CliServNbr, 1) );
+        m.cob_id = UNS16_LE( (uint16_t) READ_UNS32(d->objdict, offset+CliServNbr, 1) );
         MSG_WAR(0x3A41, "I am client Tx cobId : ", m.cob_id);
     }
     /* message copy for sending */
     m.rtr = NOT_A_REQUEST;
     /* the length of SDO must be 8 */
     m.len = 8;
-    for (UNS8 i = 0 ; i < 8 ; i++)
+    for (uint8_t i = 0 ; i < 8 ; i++)
     {
         m.data[i] = pData[i];
     }
@@ -843,41 +844,41 @@ UNS8 sendSDO(CO_Data *d, UNS8 whoami, UNS8 CliServNbr, UNS8 *pData)
  **
  ** @return
  **/
-UNS8 sendSDOAbort(CO_Data *d, UNS8 whoami, UNS8 CliServNbr, UNS16 index, UNS8 subIndex, UNS32 abortCode)
+uint8_t sendSDOAbort(CO_Data *d, uint8_t whoami, uint8_t CliServNbr, uint16_t index, uint8_t subIndex, uint32_t abortCode)
 {
-    UNS8 data[8];
-    UNS8 ret;
+    uint8_t data[8];
+    uint8_t ret;
 
     MSG_WAR(0x2A50,"Sending SDO abort ", abortCode);
     data[0] = 0x80;
     /* Index */
-    data[1] = (UNS8)(index & 0xFF); /* LSB */
-    data[2] = (UNS8)((index >> 8) & 0xFF); /* MSB */
+    data[1] = (uint8_t)(index & 0xFF); /* LSB */
+    data[2] = (uint8_t)((index >> 8) & 0xFF); /* MSB */
     /* Subindex */
     data[3] = subIndex;
     /* Data */
-    data[4] = (UNS8)(abortCode & 0xFF);
-    data[5] = (UNS8)((abortCode >> 8) & 0xFF);
-    data[6] = (UNS8)((abortCode >> 16) & 0xFF);
-    data[7] = (UNS8)((abortCode >> 24) & 0xFF);
+    data[4] = (uint8_t)(abortCode & 0xFF);
+    data[5] = (uint8_t)((abortCode >> 8) & 0xFF);
+    data[6] = (uint8_t)((abortCode >> 16) & 0xFF);
+    data[7] = (uint8_t)((abortCode >> 24) & 0xFF);
     ret = sendSDO(d, whoami, CliServNbr, data);
 
     return ret;
 }
 
 
-static UNS8 getWhoAmI(CO_Data *d, UNS32 msgCobId, UNS8 *CliServNbrPtr, UNS8 *nodeIdPtr)
+static uint8_t getWhoAmI(CO_Data *d, uint32_t msgCobId, uint8_t *CliServNbrPtr, uint8_t *nodeIdPtr)
 {
-    UNS8 whoami = SDO_UNKNOWN;
-    UNS16 currentIndex = d->firstIndex->SDO_SVR;
-    UNS16 lastIndex = d->lastIndex->SDO_SVR;
+    uint8_t whoami = SDO_UNKNOWN;
+    uint16_t currentIndex = d->firstIndex->SDO_SVR;
+    uint16_t lastIndex = d->lastIndex->SDO_SVR;
 
     // Search SDO server firstly
     if(currentIndex)
     {
         while (currentIndex <= lastIndex)
         {
-            UNS16 numSRV = currentIndex - d->firstIndex->SDO_SVR;
+            uint16_t numSRV = currentIndex - d->firstIndex->SDO_SVR;
             if (d->objdict[currentIndex].bSubCount <= 1)
             {
                 MSG_ERR(0x1A61, "Subindex 1 not found at index ", 0x1200 + numSRV);
@@ -908,7 +909,7 @@ static UNS8 getWhoAmI(CO_Data *d, UNS32 msgCobId, UNS8 *CliServNbrPtr, UNS8 *nod
         {
             while (currentIndex <= lastIndex)
             {
-                UNS16 numCLT = currentIndex - d->firstIndex->SDO_CLT;
+                uint16_t numCLT = currentIndex - d->firstIndex->SDO_CLT;
                 if (d->objdict[currentIndex].bSubCount <= 3)
                 {
                     MSG_ERR(0x1A63, "Subindex 3 not found at index ", 0x1280 + numCLT);
@@ -929,7 +930,7 @@ static UNS8 getWhoAmI(CO_Data *d, UNS32 msgCobId, UNS8 *CliServNbrPtr, UNS8 *nod
 
                 currentIndex++;
             }
-        } 
+        }
     }
 
     return whoami;
@@ -937,10 +938,10 @@ static UNS8 getWhoAmI(CO_Data *d, UNS32 msgCobId, UNS8 *CliServNbrPtr, UNS8 *nod
 
 
 
-static UNS8 serverInitDomainDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data_field)
+static uint8_t serverInitDomainDownload(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint8_t *data_field)
 {
-    UNS16 index = (UNS16)getSDOindex(data_field[1], data_field[2]);
-    UNS8 subIndex = getSDOsubIndex(data_field[3]);
+    uint16_t index = (uint16_t)getSDOindex(data_field[1], data_field[2]);
+    uint8_t subIndex = getSDOsubIndex(data_field[3]);
     MSG_WAR(0x3A79, "Received SDO Initiate Download (to store data) defined at index 0x1200 + ", CliServNbr);
     MSG_WAR(0x3A80, "Writing at index : ", index);
     MSG_WAR(0x3A80, "Writing at subIndex : ", subIndex);
@@ -954,7 +955,7 @@ static UNS8 serverInitDomainDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS
     }
 
     // No line on use. Great !  Try to open a new line.
-    UNS8 ret = getSDOFreeLine(d, SDO_SERVER, &line);
+    uint8_t ret = getSDOFreeLine(d, SDO_SERVER, &line);
     if (ret)
     {
         MSG_ERR(0x1A82, "SDO error : No line free, too many SDO in progress. Aborted.", 0);
@@ -967,7 +968,7 @@ static UNS8 serverInitDomainDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS
     if (getSDOe(data_field[0])) // If SDO expedited, only need trans one time
     {
         /* nb of data to be downloaded */
-        UNS32 nbBytes = 4 - getSDOn2(data_field[0]);
+        uint32_t nbBytes = 4 - getSDOn2(data_field[0]);
         /* Storing the data in the line structure. */
         d->transfers[line].count = nbBytes;
         ret = SDOtoLine(d, line, nbBytes, data_field+4);
@@ -982,7 +983,7 @@ static UNS8 serverInitDomainDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS
         MSG_WAR(0x3A83, "SDO Initiate Download is an expedited transfer. Finished. ", 0);
         /* Transfering line data to object dictionary. */
         /* error code while reading or writing in the local object dictionary. */
-        UNS32 errorCode = SDOLineToObjDict(d, line);
+        uint32_t errorCode = SDOLineToObjDict(d, line);
         if (errorCode)
         {
             MSG_ERR(0x1A84, "SDO error : Unable to copy the data in the object dictionary", 0);
@@ -996,7 +997,7 @@ static UNS8 serverInitDomainDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS
     {
         if (getSDOs(data_field[0]))
         {
-            UNS32 nbBytes = (data_field[4]) + ((UNS32)(data_field[5])<<8) + ((UNS32)(data_field[6])<<16) + ((UNS32)(data_field[7])<<24);
+            uint32_t nbBytes = (data_field[4]) + ((uint32_t)(data_field[5])<<8) + ((uint32_t)(data_field[6])<<16) + ((uint32_t)(data_field[7])<<24);
             ret = setSDOLineRestBytes(d, line, nbBytes);
             if (ret)
             {
@@ -1007,19 +1008,19 @@ static UNS8 serverInitDomainDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS
     }
 
     // Sending a SDO, cs=3
-    UNS8 resp_data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    uint8_t resp_data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
     resp_data[0] = 3 << 5;
-    resp_data[1] = (UNS8)(index & 0xFF);        /* LSB */
-    resp_data[2] = (UNS8)((index >> 8) & 0xFF); /* MSB */
+    resp_data[1] = (uint8_t)(index & 0xFF);        /* LSB */
+    resp_data[2] = (uint8_t)((index >> 8) & 0xFF); /* MSB */
     resp_data[3] = subIndex;
-    for (UNS8 i = 4 ; i < 8 ; i++)
+    for (uint8_t i = 4 ; i < 8 ; i++)
         resp_data[i] = 0;
     sendSDO(d, SDO_SERVER, CliServNbr, resp_data);
 
     return 0;
 }
 
-static UNS8 serverDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data_field)
+static uint8_t serverDownloadDomainSegment(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint8_t *data_field)
 {
     /* Receiving a download segment data : a SDO transfer should have already been initiated. */
     if ( (line >= SDO_MAX_SIMULTANEOUS_TRANSFERS) ||
@@ -1034,8 +1035,8 @@ static UNS8 serverDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, 
     /* Reset the wathdog */
     RestartSDO_TIMER(d, line);
     MSG_WAR(0x3A71, "Received SDO download segment defined at index 0x1200 + ", CliServNbr);
-    UNS16 index = d->transfers[line].index;
-    UNS8 subIndex = d->transfers[line].subIndex;
+    uint16_t index = d->transfers[line].index;
+    uint8_t subIndex = d->transfers[line].subIndex;
     /* Check Toggle bit. */
     if (d->transfers[line].toggle != getSDOt(data_field[0]))
     {
@@ -1044,9 +1045,9 @@ static UNS8 serverDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, 
         return 0xFF;
     }
     /* Nb of data to be downloaded */
-    UNS32 nbBytes = 7 - getSDOn3(data_field[0]);
+    uint32_t nbBytes = 7 - getSDOn3(data_field[0]);
     /* Store the data in the transfer structure. */
-    UNS8 ret = SDOtoLine(d, line, nbBytes, data_field + 1);
+    uint8_t ret = SDOtoLine(d, line, nbBytes, data_field + 1);
     if (ret)
     {
         failedSDO(d, CliServNbr, SDO_SERVER, index, subIndex, SDOABT_GENERAL_ERROR);
@@ -1054,10 +1055,10 @@ static UNS8 serverDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, 
     }
 
     /* Sending the SDO response, CS = 1 */
-    UNS8 resp_data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-    resp_data[0] = (UNS8)((1 << 5) | (d->transfers[line].toggle << 4));
-    for (UNS8 i = 1; i < 8; i++)
-    { 
+    uint8_t resp_data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    resp_data[0] = (uint8_t)((1 << 5) | (d->transfers[line].toggle << 4));
+    for (uint8_t i = 1; i < 8; i++)
+    {
         resp_data[i] = 0;
     }
 
@@ -1065,7 +1066,7 @@ static UNS8 serverDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, 
     sendSDO(d, SDO_SERVER, CliServNbr, resp_data);
 
     /* Inverting the toggle for the next segment. */
-    d->transfers[line].toggle = (UNS8)(! (d->transfers[line].toggle & 1));
+    d->transfers[line].toggle = (uint8_t)(! (d->transfers[line].toggle & 1));
 
     /* If it was the last segment, */
     if (getSDOc(data_field[0]))
@@ -1075,7 +1076,7 @@ static UNS8 serverDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, 
             /* Transfering line data to object dictionary. */
             /* The code does not use the "d" of initiate frame. So it is safe if e=s=0 */
             /* error code while reading or writing in the local object dictionary. */
-            UNS32 errorCode = SDOLineToObjDict(d, line);
+            uint32_t errorCode = SDOLineToObjDict(d, line);
             if (errorCode)
             {
                 MSG_ERR(0x1A54, "SDO error : Unable to copy the data in the object dictionary", 0);
@@ -1093,14 +1094,14 @@ static UNS8 serverDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, 
 }
 
 
-static UNS8 serverInitDomainUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data_field)
+static uint8_t serverInitDomainUpload(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint8_t *data_field)
 {
-    UNS16 index = (UNS16)getSDOindex(data_field[1], data_field[2]);
-    UNS8 subIndex = getSDOsubIndex(data_field[3]);
+    uint16_t index = (uint16_t)getSDOindex(data_field[1], data_field[2]);
+    uint8_t subIndex = getSDOsubIndex(data_field[3]);
     MSG_WAR(0x3A89, "Received SDO Initiate upload (to send data) defined at index 0x1200 + ", CliServNbr);
     MSG_WAR(0x3A90, "Reading at index : ", index);
     MSG_WAR(0x3A91, "Reading at subIndex : ", subIndex);
-    
+
     // Check if a SDO transfer has already yet initiated
     if (line < SDO_MAX_SIMULTANEOUS_TRANSFERS)
     {
@@ -1112,7 +1113,7 @@ static UNS8 serverInitDomainUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 
 
     /* No line on use. Great !*/
     /* Try to open a new line.*/
-    UNS8 ret = getSDOFreeLine(d, SDO_SERVER, &line);
+    uint8_t ret = getSDOFreeLine(d, SDO_SERVER, &line);
     if (ret)
     {
         MSG_ERR(0x1A71, "SDO error : No line free, too many SDO in progress. Aborted.", 0);
@@ -1122,7 +1123,7 @@ static UNS8 serverInitDomainUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 
     initSDOLine(d, line, CliServNbr, index, subIndex, SDO_UPLOAD_IN_PROGRESS);
     /* Transfer data from dictionary to the line structure. */
     /* error code while reading or writing in the local object dictionary. */
-    UNS32 errorCode = objDictToSDOLine(d, line);
+    uint32_t errorCode = objDictToSDOLine(d, line);
     if (errorCode)
     {
         MSG_ERR(0x1A94, "SDO error : Unable to copy the data from object dictionary. Err code : ",
@@ -1131,30 +1132,30 @@ static UNS8 serverInitDomainUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 
         return 0xFF;
     }
     /* Preparing the response.*/
-    UNS8 resp_data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-    UNS32 nbBytes = 0;
+    uint8_t resp_data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    uint32_t nbBytes = 0;
     getSDOLineRestBytes(d, line, &nbBytes);  /* Nb bytes to transfer ? */
     if (nbBytes > 4)
     {
         /* normal transfer. (segmented). */
         /* code to send the initiate upload response. (cs = 2) */
-        resp_data[0] = (UNS8)((2 << 5) | 1);
-        resp_data[1] = (UNS8)(index & 0xFF);        /* LSB */
-        resp_data[2] = (UNS8)((index >> 8) & 0xFF); /* MSB */
+        resp_data[0] = (uint8_t)((2 << 5) | 1);
+        resp_data[1] = (uint8_t)(index & 0xFF);        /* LSB */
+        resp_data[2] = (uint8_t)((index >> 8) & 0xFF); /* MSB */
         resp_data[3] = subIndex;
-        resp_data[4] = (UNS8) nbBytes;
-        resp_data[5] = (UNS8) (nbBytes >> 8);
-        resp_data[6] = (UNS8) (nbBytes >> 16);
-        resp_data[7] = (UNS8) (nbBytes >> 24);
+        resp_data[4] = (uint8_t) nbBytes;
+        resp_data[5] = (uint8_t) (nbBytes >> 8);
+        resp_data[6] = (uint8_t) (nbBytes >> 16);
+        resp_data[7] = (uint8_t) (nbBytes >> 24);
             MSG_WAR(0x3A95, "SDO. Sending normal upload initiate response defined at index 0x1200 + ", nodeId);
         sendSDO(d, SDO_SERVER, CliServNbr, resp_data);
     }
     else
     {
         /* Expedited upload. (cs = 2 ; e = 1) */
-        resp_data[0] = (UNS8)((2 << 5) | ((4 - nbBytes) << 2) | 3);
-        resp_data[1] = (UNS8)(index & 0xFF);        /* LSB */
-        resp_data[2] = (UNS8)((index >> 8) & 0xFF); /* MSB */
+        resp_data[0] = (uint8_t)((2 << 5) | ((4 - nbBytes) << 2) | 3);
+        resp_data[1] = (uint8_t)(index & 0xFF);        /* LSB */
+        resp_data[2] = (uint8_t)((index >> 8) & 0xFF); /* MSB */
         resp_data[3] = subIndex;
         ret = lineToSDO(d, line, nbBytes, resp_data + 4);
         if (ret)
@@ -1163,7 +1164,7 @@ static UNS8 serverInitDomainUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 
             return 0xFF;
         }
 
-        for (UNS8 i = 4 + nbBytes ; i < 8 ; i++)
+        for (uint8_t i = 4 + nbBytes ; i < 8 ; i++)
             resp_data[i] = 0;
         MSG_WAR(0x3A96, "SDO. Sending expedited upload initiate response defined at index 0x1200 + ",
                 CliServNbr);
@@ -1175,9 +1176,9 @@ static UNS8 serverInitDomainUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 
     return 0;
 }
 
-static UNS8 serverUploadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data_field)
+static uint8_t serverUploadDomainSegment(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint8_t *data_field)
 {
-    if ( (line >= SDO_MAX_SIMULTANEOUS_TRANSFERS) || 
+    if ( (line >= SDO_MAX_SIMULTANEOUS_TRANSFERS) ||
          (d->transfers[line].state != SDO_UPLOAD_IN_PROGRESS))
     {
         MSG_ERR(0x1AA0, "SDO error : Received upload segment for unstarted trans. index 0x1200 + ", CliServNbr);
@@ -1188,8 +1189,8 @@ static UNS8 serverUploadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UN
     // Reset the wathdog
     RestartSDO_TIMER(d, line);
     MSG_WAR(0x3AA1, "Received SDO upload segment defined at index 0x1200 + ", CliServNbr);
-    UNS16 index = d->transfers[line].index;
-    UNS8 subIndex = d->transfers[line].subIndex;
+    uint16_t index = d->transfers[line].index;
+    uint8_t subIndex = d->transfers[line].subIndex;
 
     // Toggle test
     if (d->transfers[line].toggle != getSDOt(data_field[0]))
@@ -1200,22 +1201,22 @@ static UNS8 serverUploadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UN
     }
 
     /* Uploading next segment. We need to know if it will be the last one. */
-    UNS8 resp_data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-    UNS32 nbBytes = 0;
+    uint8_t resp_data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    uint32_t nbBytes = 0;
     getSDOLineRestBytes(d, line, &nbBytes);
     if (nbBytes > 7)
     {
         /* The segment to transfer is not the last one.*/
         /* code to send the next segment. (cs = 0; c = 0) */
-        resp_data[0] = (UNS8)(d->transfers[line].toggle << 4);
-        UNS8 ret = lineToSDO(d, line, 7, resp_data + 1);
+        resp_data[0] = (uint8_t)(d->transfers[line].toggle << 4);
+        uint8_t ret = lineToSDO(d, line, 7, resp_data + 1);
         if (ret)
         {
             failedSDO(d, CliServNbr, SDO_SERVER, index, subIndex, SDOABT_GENERAL_ERROR);
             return 0xFF;
         }
         /* Inverting the toggle for the next tranfert. */
-        d->transfers[line].toggle = (UNS8)(! (d->transfers[line].toggle & 1));
+        d->transfers[line].toggle = (uint8_t)(! (d->transfers[line].toggle & 1));
         MSG_WAR(0x3AA3, "SDO. Sending upload segment defined at index 0x1200 + ", CliServNbr);
         sendSDO(d, SDO_SERVER, CliServNbr, resp_data);
     }
@@ -1223,14 +1224,14 @@ static UNS8 serverUploadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UN
     {
         /* Last segment. */
         /* code to send the last segment. (cs = 0; c = 1) */
-        resp_data[0] = (UNS8)((d->transfers[line].toggle << 4) | ((7 - nbBytes) << 1) | 1);
-        UNS8 ret = lineToSDO(d, line, nbBytes, resp_data + 1);
+        resp_data[0] = (uint8_t)((d->transfers[line].toggle << 4) | ((7 - nbBytes) << 1) | 1);
+        uint8_t ret = lineToSDO(d, line, nbBytes, resp_data + 1);
         if (ret)
         {
             failedSDO(d, CliServNbr, SDO_SERVER, index, subIndex, SDOABT_GENERAL_ERROR);
             return 0xFF;
         }
-        for (UNS8 i = nbBytes + 1 ; i < 8 ; i++)
+        for (uint8_t i = nbBytes + 1 ; i < 8 ; i++)
             resp_data[i] = 0;
         MSG_WAR(0x3AA4, "SDO. Sending last upload segment defined at index 0x1200 + ", CliServNbr);
         sendSDO(d, SDO_SERVER, CliServNbr, resp_data);
@@ -1242,14 +1243,14 @@ static UNS8 serverUploadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UN
 }
 
 
-static UNS8 serverBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data_field)
+static uint8_t serverBlockUpload(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint8_t *data_field)
 {
-    UNS8 data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-    UNS8 SubCommand = getSDOblockSC(data_field[0]);
+    uint8_t data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    uint8_t SubCommand = getSDOblockSC(data_field[0]);
     if (SubCommand == SDO_BCS_INITIATE_UPLOAD_REQUEST)
     {
-        UNS16 index = (UNS16)getSDOindex(data_field[1], data_field[2]);
-        UNS8 subIndex = getSDOsubIndex(data_field[3]);
+        uint16_t index = (uint16_t)getSDOindex(data_field[1], data_field[2]);
+        uint8_t subIndex = getSDOsubIndex(data_field[3]);
         MSG_WAR(0x3AB2, "Received SDO Initiate block upload defined at index 0x1200 + ",
             CliServNbr);
         MSG_WAR(0x3AB3, "Reading at index : ", index);
@@ -1273,7 +1274,7 @@ static UNS8 serverBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
         }
 
         // No line on use. Great ! Try to open a new line.
-        UNS8 ret = getSDOFreeLine(d, SDO_SERVER, &line);
+        uint8_t ret = getSDOFreeLine(d, SDO_SERVER, &line);
         if (ret)
         {
             MSG_ERR(0x1A73, "SDO error : No line free, too many SDO in progress. Aborted.", 0);
@@ -1281,11 +1282,11 @@ static UNS8 serverBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
             return 0xFF;
         }
         initSDOLine(d, line, CliServNbr, index, subIndex, SDO_BLOCK_UPLOAD_IN_PROGRESS);
-        d->transfers[line].peerCRCsupport = (UNS8)(((data_field[0])>>2) & 1);
+        d->transfers[line].peerCRCsupport = (uint8_t)(((data_field[0])>>2) & 1);
         d->transfers[line].blksize = data_field[4];
         /* Transfer data from dictionary to the line structure. */
         /* error code while reading or writing in the local object dictionary. */
-        UNS32 errorCode = objDictToSDOLine(d, line);
+        uint32_t errorCode = objDictToSDOLine(d, line);
         if (errorCode)
         {
             MSG_ERR(0x1A95, "SDO error : Unable to copy the data from object dictionary. Err code : ",
@@ -1294,17 +1295,17 @@ static UNS8 serverBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
             return 0xFF;
         }
         // Preparing the response.
-        UNS32 nbBytes = 0;
+        uint32_t nbBytes = 0;
         getSDOLineRestBytes(d, line, &nbBytes);    /* get Nb bytes to transfer */
         d->transfers[line].objsize = nbBytes;
         data[0] = (6 << 5) | (1 << 1) | SDO_BSS_INITIATE_UPLOAD_RESPONSE;
-        data[1] = (UNS8)(index & 0xFF);        /* LSB */
-        data[2] = (UNS8)((index >> 8) & 0xFF); /* MSB */
+        data[1] = (uint8_t)(index & 0xFF);        /* LSB */
+        data[2] = (uint8_t)((index >> 8) & 0xFF); /* MSB */
         data[3] = subIndex;
-        data[4] = (UNS8) nbBytes;
-        data[5] = (UNS8) (nbBytes >> 8);
-        data[6] = (UNS8) (nbBytes >> 16);
-        data[7] = (UNS8) (nbBytes >> 24);
+        data[4] = (uint8_t) nbBytes;
+        data[5] = (uint8_t) (nbBytes >> 8);
+        data[6] = (uint8_t) (nbBytes >> 16);
+        data[7] = (uint8_t) (nbBytes >> 24);
         MSG_WAR(0x3A9A, "SDO. Sending normal block upload initiate response defined at index 0x1200 + ", nodeId);
         sendSDO(d, SDO_SERVER, CliServNbr, data);
     }
@@ -1337,21 +1338,21 @@ static UNS8 serverBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
         // Reset the wathdog
         RestartSDO_TIMER(d, line);
         // Uploading first or next block
-        UNS16 index = d->transfers[line].index;
-        UNS8 subIndex = d->transfers[line].subIndex;
+        uint16_t index = d->transfers[line].index;
+        uint8_t subIndex = d->transfers[line].subIndex;
         if (SubCommand == SDO_BCS_UPLOAD_RESPONSE)
         {
             MSG_WAR(0x3AA2, "Received SDO block upload response defined at index 0x1200 + ", CliServNbr);
             d->transfers[line].blksize = data_field[2];
             // Sequence number of last segment that was received successfully
-            UNS8 AckSeq = (data_field[1]) & 0x7f;
-            UNS32 nbBytes = 0;
+            uint8_t AckSeq = (data_field[1]) & 0x7f;
+            uint32_t nbBytes = 0;
             getSDOLineRestBytes(d, line, &nbBytes);
             // If everything have been sent and aknowledged we send a block end upload
             if((nbBytes == 0) && (AckSeq == d->transfers[line].seqno))
             {
-                data[0] = (UNS8)((6 << 5) | ((d->transfers[line].endfield) << 2) | SDO_BSS_END_UPLOAD_RESPONSE);
-                for (UNS8 i = 1; i < 8; i++)
+                data[0] = (uint8_t)((6 << 5) | ((d->transfers[line].endfield) << 2) | SDO_BSS_END_UPLOAD_RESPONSE);
+                for (uint8_t i = 1; i < 8; i++)
                     data[i] = 0;
                 MSG_WAR(0x3AA5, "SDO. Sending block END upload response defined at index 0x1200 + ", CliServNbr);
                 sendSDO(d, SDO_SERVER, CliServNbr, data);
@@ -1376,16 +1377,16 @@ static UNS8 serverBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
         }
 
         d->transfers[line].lastblockoffset = d->transfers[line].offset;
-        for(UNS8 SeqNo = 1; SeqNo <= d->transfers[line].blksize; SeqNo++)
+        for(uint8_t SeqNo = 1; SeqNo <= d->transfers[line].blksize; SeqNo++)
         {
             d->transfers[line].seqno = SeqNo;
-            UNS32 nbBytes = 0;
+            uint32_t nbBytes = 0;
             getSDOLineRestBytes(d, line, &nbBytes);
             if (nbBytes > 7)
             {
                 // The segment to transfer is not the last one
                 data[0] = SeqNo;
-                UNS8 ret = lineToSDO(d, line, 7, data + 1);
+                uint8_t ret = lineToSDO(d, line, 7, data + 1);
                 if (ret)
                 {
                     failedSDO(d, CliServNbr, SDO_SERVER, index, subIndex, SDOABT_GENERAL_ERROR);
@@ -1398,17 +1399,17 @@ static UNS8 serverBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
             {
                 // Last segment is in this block
                 data[0] = 0x80 | SeqNo;
-                UNS8 ret = lineToSDO(d, line, nbBytes, data + 1);
+                uint8_t ret = lineToSDO(d, line, nbBytes, data + 1);
                 if (ret)
                 {
                     failedSDO(d, CliServNbr, SDO_SERVER, index, subIndex, SDOABT_GENERAL_ERROR);
                     return 0xFF;
                 }
-                for (UNS8 i = nbBytes + 1; i < 8; i++)
+                for (uint8_t i = nbBytes + 1; i < 8; i++)
                     data[i] = 0;
                 MSG_WAR(0x3AA5, "SDO. Sending last upload segment defined at index 0x1200 + ", CliServNbr);
                 sendSDO(d, SDO_SERVER, CliServNbr, data);
-                d->transfers[line].endfield = (UNS8) (7 - nbBytes);
+                d->transfers[line].endfield = (uint8_t) (7 - nbBytes);
                 break;
             }
         }
@@ -1418,26 +1419,26 @@ static UNS8 serverBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
 }
 
 
-static UNS8 serverBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data_field, UNS8 nodeId)
+static uint8_t serverBlockDownload(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint8_t *data_field, uint8_t nodeId)
 {
-    UNS8 data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    uint8_t data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
     if (line >= SDO_MAX_SIMULTANEOUS_TRANSFERS)
     {
         // Nothing already started, no SDO trans initiated
-        UNS8 SubCommand = (data_field[0]) & 1;
+        uint8_t SubCommand = (data_field[0]) & 1;
         if (SubCommand != SDO_BCS_INITIATE_DOWNLOAD_REQUEST)
         {
             MSG_ERR(0x1AAC, "SDO error block download : Received wrong subcommand from node id", nodeId);
             failedSDO(d, CliServNbr, SDO_SERVER, 0, 0, SDOABT_LOCAL_CTRL_ERROR);
             return 0xFF;
         }
-        UNS16 index = getSDOindex(data_field[1], data_field[2]);
-        UNS8 subIndex = getSDOsubIndex(data_field[3]);
+        uint16_t index = getSDOindex(data_field[1], data_field[2]);
+        uint8_t subIndex = getSDOsubIndex(data_field[3]);
         MSG_WAR(0x3A9B, "Received SDO block download initiate defined at index 0x1200 + ", CliServNbr);
         MSG_WAR(0x3A9B, "Writing at index : ", index);
         MSG_WAR(0x3A9B, "Writing at subIndex : ", subIndex);
         /* Try to open a new line. */
-        UNS8 ret = getSDOFreeLine( d, SDO_SERVER, &line );
+        uint8_t ret = getSDOFreeLine( d, SDO_SERVER, &line );
         if (ret)
         {
             MSG_ERR(0x1A89, "SDO error : No line free, too many SDO in progress. Aborted.", 0);
@@ -1446,12 +1447,12 @@ static UNS8 serverBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
         }
         initSDOLine(d, line, CliServNbr, index, subIndex, SDO_BLOCK_DOWNLOAD_IN_PROGRESS);
         d->transfers[line].rxstep = RXSTEP_STARTED;
-        d->transfers[line].peerCRCsupport = (UNS8)(((data_field[0])>>2) & 1);
+        d->transfers[line].peerCRCsupport = (uint8_t)(((data_field[0])>>2) & 1);
         if (data_field[0] & 2)    /* if data set size is indicated */
-            d->transfers[line].objsize = (UNS32)data_field[4] + (UNS32)data_field[5]*256 + (UNS32)data_field[6]*256*256 + (UNS32)data_field[7]*256*256*256;
+            d->transfers[line].objsize = (uint32_t)data_field[4] + (uint32_t)data_field[5]*256 + (uint32_t)data_field[6]*256*256 + (uint32_t)data_field[7]*256*256*256;
         data[0] = (5 << 5) | SDO_BSS_INITIATE_DOWNLOAD_RESPONSE;
-        data[1] = (UNS8) index;        /* LSB */
-        data[2] = (UNS8) (index >> 8); /* MSB */
+        data[1] = (uint8_t) index;        /* LSB */
+        data[2] = (uint8_t) (index >> 8); /* MSB */
         data[3] = subIndex;
         data[4] = SDO_BLOCK_SIZE;
         data[5] = data[6] = data[7] = 0;
@@ -1462,7 +1463,7 @@ static UNS8 serverBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
     {
         MSG_WAR(0x3A9B, "Received SDO block download data segment - index 0x1200 + ", CliServNbr);
         RestartSDO_TIMER(d, line);
-        UNS8 SeqNo = data_field[0] & 0x7F;
+        uint8_t SeqNo = data_field[0] & 0x7F;
         if (data_field[0] & 0x80) /* Last segment ? */
         {
             if(SeqNo == (d->transfers[line].seqno + 1))
@@ -1483,10 +1484,10 @@ static UNS8 serverBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
         else
         {
             if (SeqNo == (d->transfers[line].seqno + 1))
-            {    
+            {
                 d->transfers[line].seqno = SeqNo;
                 /* Store the data in the transfer structure. */
-                UNS8 ret = SDOtoLine(d, line, 7, data_field + 1);
+                uint8_t ret = SDOtoLine(d, line, 7, data_field + 1);
                 if (ret)
                 {
                     failedSDO(d, CliServNbr, SDO_SERVER, d->transfers[line].index,  d->transfers[line].subIndex, SDOABT_GENERAL_ERROR);
@@ -1518,10 +1519,10 @@ static UNS8 serverBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
         }
 
         RestartSDO_TIMER(d, line);
-        /* Number of bytes that do not contain data in last segment of block transfer */ 
-        UNS8 NbBytesNoData = (UNS8)((data_field[0]>>2) & 0x07);
+        /* Number of bytes that do not contain data in last segment of block transfer */
+        uint8_t NbBytesNoData = (uint8_t)((data_field[0]>>2) & 0x07);
         /* Store the data in the transfer structure. */
-        UNS8 ret = SDOtoLine(d, line, 7-NbBytesNoData, d->transfers[line].tmpData + 1);
+        uint8_t ret = SDOtoLine(d, line, 7-NbBytesNoData, d->transfers[line].tmpData + 1);
         if (ret)
         {
             failedSDO(d, CliServNbr, SDO_SERVER, d->transfers[line].index,  d->transfers[line].subIndex, SDOABT_GENERAL_ERROR);
@@ -1529,7 +1530,7 @@ static UNS8 serverBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
         }
 
         if(d->transfers[line].objsize) /* If size was indicated in the initiate request */
-        { 
+        {
             if (d->transfers[line].objsize != d->transfers[line].offset)
             {
                 MSG_ERR(0x1AAE, "SDO error block download : sizes do not match - index 0x1200 + ", CliServNbr);
@@ -1539,16 +1540,16 @@ static UNS8 serverBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
         }
 
         data[0] = (5 << 5) | SDO_BSS_END_DOWNLOAD_RESPONSE;
-        for (UNS8 i = 1; i < 8; i++)
+        for (uint8_t i = 1; i < 8; i++)
             data[i] = 0;
         MSG_WAR(0x3AAF, "SDO. Sending block download end response - index 0x1200 + ", CliServNbr);
         sendSDO(d, SDO_SERVER, CliServNbr, data);
-        
+
         if (d->transfers[line].dataType != domain)
         {
             /* Transfering line data to object dictionary. */
             /* error code while reading or writing in the local object dictionary. */
-            UNS32 errorCode = SDOLineToObjDict(d, line);
+            uint32_t errorCode = SDOLineToObjDict(d, line);
             if (errorCode)
             {
                 MSG_ERR(0x1AAF, "SDO error : Unable to copy the data in the object dictionary", 0);
@@ -1566,7 +1567,7 @@ static UNS8 serverBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
 }
 
 
-static UNS8 clientUploadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data_field, UNS8 nodeId)
+static uint8_t clientUploadDomainSegment(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint8_t *data_field, uint8_t nodeId)
 {
     if ( (line >= SDO_MAX_SIMULTANEOUS_TRANSFERS) ||
          (d->transfers[line].state != SDO_UPLOAD_IN_PROGRESS) )
@@ -1578,8 +1579,8 @@ static UNS8 clientUploadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UN
 
     // Reset the wathdog
     RestartSDO_TIMER(d, line);
-    UNS16 index = d->transfers[line].index;
-    UNS8 subIndex = d->transfers[line].subIndex;
+    uint16_t index = d->transfers[line].index;
+    uint8_t subIndex = d->transfers[line].subIndex;
     // test of the toggle
     if (d->transfers[line].toggle != getSDOt(data_field[0]))
     {
@@ -1589,9 +1590,9 @@ static UNS8 clientUploadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UN
     }
 
     // nb of data to be uploaded
-    UNS32 nbBytes = 7 - getSDOn3(data_field[0]);
+    uint32_t nbBytes = 7 - getSDOn3(data_field[0]);
     // Storing the data in the line structure.
-    UNS8 ret = SDOtoLine(d, line, nbBytes, data_field + 1);
+    uint8_t ret = SDOtoLine(d, line, nbBytes, data_field + 1);
     if (ret)
     {
         failedSDO(d, CliServNbr, SDO_CLIENT, index, subIndex, SDOABT_GENERAL_ERROR);
@@ -1599,7 +1600,7 @@ static UNS8 clientUploadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UN
     }
 
     // Inverting the toggle for the next segment.
-    d->transfers[line].toggle = (UNS8)(! (d->transfers[line].toggle & 1));
+    d->transfers[line].toggle = (uint8_t)(! (d->transfers[line].toggle & 1));
     // If it was the last segment
     if (getSDOc(data_field[0]))
     {
@@ -1617,9 +1618,9 @@ static UNS8 clientUploadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UN
     else // more segments to receive
     {
         // Sending the request for the next segment.
-        UNS8 data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-        data[0] = (UNS8)((3 << 5) | (d->transfers[line].toggle << 4));
-        for (UNS8 i = 1; i < 8; i++)
+        uint8_t data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+        data[0] = (uint8_t)((3 << 5) | (d->transfers[line].toggle << 4));
+        for (uint8_t i = 1; i < 8; i++)
             data[i] = 0;
         sendSDO(d, SDO_CLIENT, CliServNbr, data);
         MSG_WAR(0x3A78, "SDO send upload segment request to nodeId", nodeId);
@@ -1628,7 +1629,7 @@ static UNS8 clientUploadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UN
     return 0;
 }
 
-static UNS8 clientDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data_field, UNS8 nodeId)
+static uint8_t clientDownloadDomainSegment(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint8_t *data_field, uint8_t nodeId)
 {
     if ( (line >= SDO_MAX_SIMULTANEOUS_TRANSFERS) ||
          (d->transfers[line].state != SDO_DOWNLOAD_IN_PROGRESS))
@@ -1639,8 +1640,8 @@ static UNS8 clientDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, 
     }
     /* Reset the wathdog */
     RestartSDO_TIMER(d, line);
-    UNS16 index = d->transfers[line].index;
-    UNS8 subIndex = d->transfers[line].subIndex;
+    uint16_t index = d->transfers[line].index;
+    uint8_t subIndex = d->transfers[line].subIndex;
     /* test of the toggle; */
     if (d->transfers[line].toggle != getSDOt(data_field[0]))
     {
@@ -1650,7 +1651,7 @@ static UNS8 clientDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, 
     }
 
     /* End transmission or downloading next segment. We need to know if it will be the last one. */
-    UNS32 nbBytes = 0;
+    uint32_t nbBytes = 0;
     getSDOLineRestBytes(d, line, &nbBytes);
     if (nbBytes == 0)
     {
@@ -1661,15 +1662,15 @@ static UNS8 clientDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, 
         return 0x00;
     }
 
-    UNS8 data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    uint8_t data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
     /* At least one transfer to send. */
     if (nbBytes > 7)
     {
         /* several segments to download.*/
         /* code to send the next segment. (cs = 0; c = 0) */
-        d->transfers[line].toggle = (UNS8)(! (d->transfers[line].toggle & 1));
-        data[0] = (UNS8)(d->transfers[line].toggle << 4);
-        UNS8 ret = lineToSDO(d, line, 7, data + 1);
+        d->transfers[line].toggle = (uint8_t)(! (d->transfers[line].toggle & 1));
+        data[0] = (uint8_t)(d->transfers[line].toggle << 4);
+        uint8_t ret = lineToSDO(d, line, 7, data + 1);
         if (ret)
         {
             failedSDO(d, CliServNbr, SDO_CLIENT, index, subIndex, SDOABT_GENERAL_ERROR);
@@ -1680,15 +1681,15 @@ static UNS8 clientDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, 
     {
         /* Last segment. */
         /* code to send the last segment. (cs = 0; c = 1)*/
-        d->transfers[line].toggle = (UNS8)(! (d->transfers[line].toggle & 1));
-        data[0] = (UNS8)((d->transfers[line].toggle << 4) | ((7 - nbBytes) << 1) | 1);
-        UNS8 ret = lineToSDO(d, line, nbBytes, data + 1);
+        d->transfers[line].toggle = (uint8_t)(! (d->transfers[line].toggle & 1));
+        data[0] = (uint8_t)((d->transfers[line].toggle << 4) | ((7 - nbBytes) << 1) | 1);
+        uint8_t ret = lineToSDO(d, line, nbBytes, data + 1);
         if (ret)
         {
             failedSDO(d, CliServNbr, SDO_CLIENT, index, subIndex, SDOABT_GENERAL_ERROR);
             return 0xFF;
         }
-        for (UNS8 i = nbBytes + 1; i < 8; i++)
+        for (uint8_t i = nbBytes + 1; i < 8; i++)
             data[i] = 0;
     }
     MSG_WAR(0x3A88, "SDO sending download segment to nodeId", nodeId);
@@ -1698,7 +1699,7 @@ static UNS8 clientDownloadDomainSegment(CO_Data *d, UNS8 line, UNS8 CliServNbr, 
 }
 
 
-static UNS8 clientInitiateDomainUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data_field, UNS8 nodeId)
+static uint8_t clientInitiateDomainUpload(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint8_t *data_field, uint8_t nodeId)
 {
     if ( (line >= SDO_MAX_SIMULTANEOUS_TRANSFERS) ||
          (d->transfers[line].state != SDO_UPLOAD_IN_PROGRESS) )
@@ -1709,15 +1710,15 @@ static UNS8 clientInitiateDomainUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, U
     }
     /* Reset the wathdog */
     RestartSDO_TIMER(d, line);
-    UNS16 index = d->transfers[line].index;
-    UNS8 subIndex = d->transfers[line].subIndex;
+    uint16_t index = d->transfers[line].index;
+    uint8_t subIndex = d->transfers[line].subIndex;
 
     if (getSDOe(data_field[0])) /* If SDO expedited */
     {
         /* nb of data to be uploaded */
-        UNS32 nbBytes = 4 - getSDOn2(data_field[0]);
+        uint32_t nbBytes = 4 - getSDOn2(data_field[0]);
         /* Storing the data in the line structure. */
-        UNS8 ret = SDOtoLine(d, line, nbBytes, data_field + 4);
+        uint8_t ret = SDOtoLine(d, line, nbBytes, data_field + 4);
         if (ret)
         {
             failedSDO(d, CliServNbr, SDO_CLIENT, index, subIndex, SDOABT_GENERAL_ERROR);
@@ -1740,18 +1741,18 @@ static UNS8 clientInitiateDomainUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, U
         /* Storing the nb of data to receive. */
         if (getSDOs(data_field[0]))
         {
-            UNS32 nbBytes = data_field[4] + ((UNS32)(data_field[5])<<8) + ((UNS32)(data_field[6])<<16) + ((UNS32)(data_field[7])<<24);
-            UNS8 ret = setSDOLineRestBytes(d, line, nbBytes);
+            uint32_t nbBytes = data_field[4] + ((uint32_t)(data_field[5])<<8) + ((uint32_t)(data_field[6])<<16) + ((uint32_t)(data_field[7])<<24);
+            uint8_t ret = setSDOLineRestBytes(d, line, nbBytes);
             if (ret)
             {
                 failedSDO(d, CliServNbr, SDO_CLIENT, index, subIndex, SDOABT_GENERAL_ERROR);
                 return 0xFF;
             }
         }
-        UNS8 data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+        uint8_t data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
         /* Requesting next segment. (cs = 3) */
         data[0] = 3 << 5;
-        for (UNS8 i = 1; i < 8; i++)
+        for (uint8_t i = 1; i < 8; i++)
             data[i] = 0;
         MSG_WAR(0x3A99, "SDO. Sending upload segment request to node : ", nodeId);
         sendSDO(d, SDO_CLIENT, CliServNbr, data);
@@ -1760,7 +1761,7 @@ static UNS8 clientInitiateDomainUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, U
     return 0;
 }
 
-static UNS8 clientInitiateDomainDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data_field, UNS8 nodeId)
+static uint8_t clientInitiateDomainDownload(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint8_t *data_field, uint8_t nodeId)
 {
     if ( (line >= SDO_MAX_SIMULTANEOUS_TRANSFERS) ||
          (d->transfers[line].state != SDO_DOWNLOAD_IN_PROGRESS) )
@@ -1774,7 +1775,7 @@ static UNS8 clientInitiateDomainDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr,
     RestartSDO_TIMER(d, line);
 
     /* End transmission or requesting  next segment. */
-    UNS32 nbBytes = 0;
+    uint32_t nbBytes = 0;
     getSDOLineRestBytes(d, line, &nbBytes);
     if (nbBytes == 0)
     {
@@ -1788,15 +1789,15 @@ static UNS8 clientInitiateDomainDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr,
         return 0x00;
     }
 
-    UNS8 data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-    UNS16 index = d->transfers[line].index;
-    UNS8 subIndex = d->transfers[line].subIndex;
+    uint8_t data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    uint16_t index = d->transfers[line].index;
+    uint8_t subIndex = d->transfers[line].subIndex;
     if (nbBytes > 7)
     {
         /* more than one request to send */
         /* code to send the next segment. (cs = 0; c = 0)    */
-        data[0] = (UNS8)(d->transfers[line].toggle << 4);
-        UNS8 ret = lineToSDO(d, line, 7, data + 1);
+        data[0] = (uint8_t)(d->transfers[line].toggle << 4);
+        uint8_t ret = lineToSDO(d, line, 7, data + 1);
         if (ret)
         {
             failedSDO(d, CliServNbr, SDO_CLIENT, index, subIndex, SDOABT_GENERAL_ERROR);
@@ -1807,26 +1808,26 @@ static UNS8 clientInitiateDomainDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr,
     {
         /* Last segment.*/
         /* code to send the last segment. (cs = 0; c = 1)    */
-        data[0] = (UNS8)((d->transfers[line].toggle << 4) | ((7 - nbBytes) << 1) | 1);
-        UNS8 ret = lineToSDO(d, line, nbBytes, data + 1);
+        data[0] = (uint8_t)((d->transfers[line].toggle << 4) | ((7 - nbBytes) << 1) | 1);
+        uint8_t ret = lineToSDO(d, line, nbBytes, data + 1);
         if (ret)
         {
             failedSDO(d, CliServNbr, SDO_CLIENT, index, subIndex, SDOABT_GENERAL_ERROR);
             return 0xFF;
         }
-        for (UNS8 i = nbBytes + 1 ; i < 8 ; i++)
+        for (uint8_t i = nbBytes + 1 ; i < 8 ; i++)
             data[i] = 0;
     }
     MSG_WAR(0x3AA7, "SDO sending download segment to nodeId", nodeId);
     sendSDO(d, SDO_CLIENT, CliServNbr, data);
-    
+
     return 0;
 }
 
 
-static UNS8 clientBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data_field, UNS8 nodeId)
+static uint8_t clientBlockDownload(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint8_t *data_field, uint8_t nodeId)
 {
-    UNS8 SubCommand = getSDOblockSC(data_field[0]);
+    uint8_t SubCommand = getSDOblockSC(data_field[0]);
     if ((SubCommand == SDO_BSS_INITIATE_DOWNLOAD_RESPONSE) || (SubCommand == SDO_BSS_DOWNLOAD_RESPONSE))
     {
         // We should find a line opened for this
@@ -1837,8 +1838,8 @@ static UNS8 clientBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
             failedSDO(d, CliServNbr, SDO_CLIENT, 0, 0, SDOABT_LOCAL_CTRL_ERROR);
             return 0xFF;
         }
-        UNS16 index = d->transfers[line].index;
-        UNS8 subIndex = d->transfers[line].subIndex;
+        uint16_t index = d->transfers[line].index;
+        uint8_t subIndex = d->transfers[line].subIndex;
         // Reset the watchdog
         RestartSDO_TIMER(d, line);
         if (SubCommand == SDO_BSS_INITIATE_DOWNLOAD_RESPONSE)
@@ -1862,15 +1863,15 @@ static UNS8 clientBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
             }
             d->transfers[line].blksize = data_field[2];
             /* Sequence number of last segment that was received successfully */
-            UNS8 AckSeq = (data_field[1]) & 0x7f;
-            UNS32 nbBytes = 0;
+            uint8_t AckSeq = (data_field[1]) & 0x7f;
+            uint32_t nbBytes = 0;
             getSDOLineRestBytes(d, line, &nbBytes);
             /* If everything have been sent and aknowledged we send a block end upload */
             if((nbBytes == 0) && (AckSeq == d->transfers[line].seqno))
             {
-                UNS8 data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-                data[0] = (UNS8)((6 << 5) | ((d->transfers[line].endfield) << 2) | SDO_BCS_END_DOWNLOAD_REQUEST);
-                for (UNS8 i = 1 ; i < 8 ; i++)
+                uint8_t data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+                data[0] = (uint8_t)((6 << 5) | ((d->transfers[line].endfield) << 2) | SDO_BCS_END_DOWNLOAD_REQUEST);
+                for (uint8_t i = 1 ; i < 8 ; i++)
                     data[i] = 0;
                 MSG_WAR(0x3AA5, "SDO. Sending block END download request defined at index 0x1200 + ", CliServNbr);
                 sendSDO(d, SDO_CLIENT, CliServNbr, data);
@@ -1878,7 +1879,7 @@ static UNS8 clientBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
             }
             else
                 d->transfers[line].offset = d->transfers[line].lastblockoffset + (7 * AckSeq);
-            
+
             if(d->transfers[line].offset > d->transfers[line].count) /* Bad AckSeq reveived (too high) */
             {
                 MSG_ERR(0x1AA1, "SDO error : Received upload segment with bad ackseq index 0x1200 + ",
@@ -1889,17 +1890,17 @@ static UNS8 clientBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
         }
 
         d->transfers[line].lastblockoffset = d->transfers[line].offset;
-        for(UNS8 SeqNo = 1; SeqNo <= d->transfers[line].blksize; SeqNo++)
+        for(uint8_t SeqNo = 1; SeqNo <= d->transfers[line].blksize; SeqNo++)
         {
             d->transfers[line].seqno = SeqNo;
-            UNS8 data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-            UNS32 nbBytes = 0;
+            uint8_t data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+            uint32_t nbBytes = 0;
             getSDOLineRestBytes(d, line, &nbBytes);
             if (nbBytes > 7)
             {
                 /* The segment to transfer is not the last one.*/
                 data[0] = SeqNo;
-                UNS8 ret = lineToSDO(d, line, 7, data + 1);
+                uint8_t ret = lineToSDO(d, line, 7, data + 1);
                 if (ret)
                 {
                     failedSDO(d, CliServNbr, SDO_CLIENT, index, subIndex, SDOABT_GENERAL_ERROR);
@@ -1912,17 +1913,17 @@ static UNS8 clientBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
             {
                 /* Last segment is in this block */
                 data[0] = 0x80 | SeqNo;
-                UNS8 ret = lineToSDO(d, line, nbBytes, data + 1);
+                uint8_t ret = lineToSDO(d, line, nbBytes, data + 1);
                 if (ret)
                 {
                     failedSDO(d, CliServNbr, SDO_CLIENT, index, subIndex, SDOABT_GENERAL_ERROR);
                     return 0xFF;
                 }
-                for (UNS8 i = nbBytes + 1 ; i < 8 ; i++)
+                for (uint8_t i = nbBytes + 1 ; i < 8 ; i++)
                     data[i] = 0;
                 MSG_WAR(0x3AAB, "SDO. Sending last download segment to node id ", nodeId);
                 sendSDO(d, SDO_CLIENT, CliServNbr, data);
-                d->transfers[line].endfield = (UNS8) (7 - nbBytes);
+                d->transfers[line].endfield = (uint8_t) (7 - nbBytes);
                 return 0;
             }
         }
@@ -1948,7 +1949,7 @@ static UNS8 clientBlockDownload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *da
 }
 
 
-static UNS8 clientBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data_field, UNS8 nodeId)
+static uint8_t clientBlockUpload(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint8_t *data_field, uint8_t nodeId)
 {
     if (line >= SDO_MAX_SIMULTANEOUS_TRANSFERS)
     {
@@ -1958,7 +1959,7 @@ static UNS8 clientBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
         return 0xFF;
     }
 
-    UNS8 data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    uint8_t data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
     RestartSDO_TIMER(d, line);
     if (d->transfers[line].rxstep == RXSTEP_INIT)
     {
@@ -1966,12 +1967,12 @@ static UNS8 clientBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
         {
             MSG_WAR(0x3A9C, "Received SDO block upload response from node id ", nodeId);
             d->transfers[line].rxstep = RXSTEP_STARTED;
-            d->transfers[line].peerCRCsupport = (UNS8)(((data_field[0])>>2) & 1);
+            d->transfers[line].peerCRCsupport = (uint8_t)(((data_field[0])>>2) & 1);
             if ((data_field[0]) & 2)    // if data set size is indicated
-                d->transfers[line].objsize = (UNS32)data_field[4] + (UNS32)data_field[5]*256 + (UNS32)data_field[6]*256*256 + (UNS32)data_field[7]*256*256*256;
+                d->transfers[line].objsize = (uint32_t)data_field[4] + (uint32_t)data_field[5]*256 + (uint32_t)data_field[6]*256*256 + (uint32_t)data_field[7]*256*256*256;
 
             data[0] = (5 << 5) | SDO_BCS_START_UPLOAD;
-            for (UNS8 i = 1 ; i < 8 ; i++)
+            for (uint8_t i = 1 ; i < 8 ; i++)
                 data[i] = 0;
             MSG_WAR(0x3AB6, "SDO. Sending block upload start to node id ", nodeId);
             sendSDO(d, SDO_CLIENT, CliServNbr, data);
@@ -1979,7 +1980,7 @@ static UNS8 clientBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
     }
     else if (d->transfers[line].rxstep == RXSTEP_STARTED)
     {
-        UNS8 SeqNo = data_field[0] & 0x7F;
+        uint8_t SeqNo = data_field[0] & 0x7F;
         if (data_field[0] & 0x80) // Last segment ?
         {
             if(SeqNo == (d->transfers[line].seqno + 1))
@@ -2003,7 +2004,7 @@ static UNS8 clientBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
             {
                 d->transfers[line].seqno = SeqNo;
                 // Store the data in the transfer structure.
-                UNS8 ret = SDOtoLine(d, line, 7, data_field + 1);
+                uint8_t ret = SDOtoLine(d, line, 7, data_field + 1);
                 if (ret)
                 {
                     failedSDO(d, CliServNbr, SDO_CLIENT, d->transfers[line].index,  d->transfers[line].subIndex, SDOABT_GENERAL_ERROR);
@@ -2032,17 +2033,17 @@ static UNS8 clientBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
             return 0xFF;
         }
         // Number of bytes that do not contain data in last segment of block transfer
-        UNS8 NbBytesNoData = (UNS8)((data_field[0]>>2) & 0x07);
+        uint8_t NbBytesNoData = (uint8_t)((data_field[0]>>2) & 0x07);
         // Store the data in the transfer structure.
-        UNS8 ret = SDOtoLine(d, line, 7-NbBytesNoData, d->transfers[line].tmpData + 1);
+        uint8_t ret = SDOtoLine(d, line, 7-NbBytesNoData, d->transfers[line].tmpData + 1);
         if (ret)
         {
             failedSDO(d, CliServNbr, SDO_CLIENT, d->transfers[line].index, d->transfers[line].subIndex, SDOABT_GENERAL_ERROR);
             return 0xFF;
         }
-        
+
         if(d->transfers[line].objsize) // If size was indicated in the initiate request
-        { 
+        {
             if (d->transfers[line].objsize != d->transfers[line].offset)
             {
                 MSG_ERR(0x1AAE, "SDO error block download : sizes do not match - from node id ", nodeId);
@@ -2052,7 +2053,7 @@ static UNS8 clientBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
         }
 
         data[0] = (5 << 5) | SDO_BCS_END_UPLOAD_REQUEST;
-        for (UNS8 i = 1; i < 8; i++)
+        for (uint8_t i = 1; i < 8; i++)
             data[i] = 0;
         MSG_WAR(0x3AAF, "SDO. Sending block upload end request to node id ", nodeId);
         sendSDO(d, SDO_CLIENT, CliServNbr, data);
@@ -2069,17 +2070,17 @@ static UNS8 clientBlockUpload(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS8 *data
 }
 
 
-UNS8 proceedSDO(CO_Data *d, Message *m)
+uint8_t proceedSDO(CO_Data *d, Message *m)
 {
-    UNS8 ret = 0;
-    UNS8 cs = 0xFF; // Command Specifier
-    UNS8 line = 0;
-    UNS8 nodeId = 0;      /* The node Id of the server if client otherwise unused */
-    UNS8 CliServNbr = 0;
-    UNS8 whoami = SDO_UNKNOWN;  /* SDO_SERVER or SDO_CLIENT.*/
+    uint8_t ret = 0;
+    uint8_t cs = 0xFF; // Command Specifier
+    uint8_t line = 0;
+    uint8_t nodeId = 0;      /* The node Id of the server if client otherwise unused */
+    uint8_t CliServNbr = 0;
+    uint8_t whoami = SDO_UNKNOWN;  /* SDO_SERVER or SDO_CLIENT.*/
 
-    UNS32 msgCobId = UNS16_LE(m->cob_id);
-    UNS8 commandByte = m->data[0];
+    uint32_t msgCobId = UNS16_LE(m->cob_id);
+    uint8_t commandByte = m->data[0];
     MSG_WAR(0x3A60, "proceedSDO ", 0);
 
     /* Looking for the cobId in the object dictionary. */
@@ -2111,13 +2112,13 @@ UNS8 proceedSDO(CO_Data *d, Message *m)
     ret = getSDOLineOnUse(d, CliServNbr, whoami, &line);
 
     /* Let's find cs value, first it is set as "not valid" */
-    cs = 0xFF; 
+    cs = 0xFF;
     /* Special cases for block transfer : in frames with segment data cs is not spécified */
     if (!ret) // line on use
     {
         if (((whoami == SDO_SERVER) && (d->transfers[line].state == SDO_BLOCK_DOWNLOAD_IN_PROGRESS)) ||
-            ((whoami == SDO_CLIENT) && (d->transfers[line].state == SDO_BLOCK_UPLOAD_IN_PROGRESS))) 
-        {        
+            ((whoami == SDO_CLIENT) && (d->transfers[line].state == SDO_BLOCK_UPLOAD_IN_PROGRESS)))
+        {
             if(commandByte == 0x80)    /* If first byte is 0x80 it is an abort frame (seqno = 0 not allowed) */
                 cs = 4;
             else
@@ -2165,7 +2166,7 @@ UNS8 proceedSDO(CO_Data *d, Message *m)
         else if (cs == 4)
         {
             /* Received SDO abort. */
-            UNS32 abortCode = (UNS32)m->data[4] | ((UNS32)m->data[5] << 8) | ((UNS32)m->data[6] << 16) | ((UNS32)m->data[7] << 24);
+            uint32_t abortCode = (uint32_t)m->data[4] | ((uint32_t)m->data[5] << 8) | ((uint32_t)m->data[6] << 16) | ((uint32_t)m->data[7] << 24);
             (void)abortCode;
             if (line < SDO_MAX_SIMULTANEOUS_TRANSFERS)
             {
@@ -2215,7 +2216,7 @@ UNS8 proceedSDO(CO_Data *d, Message *m)
         else if (cs == 4)
         {
             /* Received SDO abort. */
-            UNS32 abortCode = (UNS32)m->data[4] | ((UNS32)m->data[5] << 8) | ((UNS32)m->data[6] << 16) | ((UNS32)m->data[7] << 24);
+            uint32_t abortCode = (uint32_t)m->data[4] | ((uint32_t)m->data[5] << 8) | ((uint32_t)m->data[6] << 16) | ((uint32_t)m->data[7] << 24);
             if (line < SDO_MAX_SIMULTANEOUS_TRANSFERS)
             {
                 /* The line *must* be released by the core program. */
@@ -2265,13 +2266,13 @@ UNS8 proceedSDO(CO_Data *d, Message *m)
  **     0xFE : Not found
  **     otherwise : SDO client number
  **/
-UNS8 getSDOClientFromNodeId( CO_Data *d, UNS8 nodeId )
+uint8_t getSDOClientFromNodeId( CO_Data *d, uint8_t nodeId )
 {
-    UNS8 SDOfound = 0;
-    UNS8 CliNbr;
-    UNS16 lastIndex;
-    UNS16 offset;
-    UNS8 nodeIdServer;
+    uint8_t SDOfound = 0;
+    uint8_t CliNbr;
+    uint16_t lastIndex;
+    uint16_t offset;
+    uint8_t nodeIdServer;
 
     offset = d->firstIndex->SDO_CLT;
     lastIndex = d->lastIndex->SDO_CLT;
@@ -2317,10 +2318,10 @@ UNS8 getSDOClientFromNodeId( CO_Data *d, UNS8 nodeId )
  ** @param d
  ** @param nodeId
  **/
-void resetClientSDOLineFromNodeId(CO_Data *d, UNS8 nodeId)
+void resetClientSDOLineFromNodeId(CO_Data *d, uint8_t nodeId)
 {
-    UNS8 line;
-    UNS8 CliNbr;
+    uint8_t line;
+    uint8_t CliNbr;
     /* First let's find the corresponding SDO client in our OD  */
     CliNbr = getSDOClientFromNodeId( d, nodeId);
     if(CliNbr >= 0xFE)
@@ -2347,16 +2348,16 @@ void resetClientSDOLineFromNodeId(CO_Data *d, UNS8 nodeId)
  **
  ** @return
  **/
-UNS8 _writeNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index,
-        UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, SDOCallback_t Callback, UNS8 endianize, UNS8 useBlockMode)
+uint8_t _writeNetworkDict (CO_Data *d, uint8_t nodeId, uint16_t index,
+        uint8_t subIndex, uint32_t count, uint8_t dataType, void *data, SDOCallback_t Callback, uint8_t endianize, uint8_t useBlockMode)
 {
     (void)endianize;
-    UNS8 err;
-    UNS8 line;
-    UNS8 CliNbr;
-    UNS32 j;
-    UNS8 i;
-    UNS8 buf[8];
+    uint8_t err;
+    uint8_t line;
+    uint8_t CliNbr;
+    uint32_t j;
+    uint8_t i;
+    uint8_t buf[8];
 
     MSG_WAR(0x3AC0, "Send SDO to write in the dictionary of node : ", nodeId);
     MSG_WAR(0x3AC1, "                                   At index : ", index);
@@ -2412,10 +2413,10 @@ UNS8 _writeNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index,
     d->transfers[line].dataType = dataType;
 #ifdef SDO_DYNAMIC_BUFFER_ALLOCATION
     {
-        UNS8* lineData = d->transfers[line].data;
+        uint8_t* lineData = d->transfers[line].data;
         if (count > SDO_MAX_LENGTH_TRANSFER)
         {
-            d->transfers[line].dynamicData = (UNS8*) malloc(count);
+            d->transfers[line].dynamicData = (uint8_t*) malloc(count);
             d->transfers[line].dynamicDataSize = count;
             if (d->transfers[line].dynamicData == NULL)
             {
@@ -2456,7 +2457,7 @@ UNS8 _writeNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index,
         buf[0] = (6 << 5) | (1 << 1 );   /* CCS = 6 , CC = 0 , S = 1 , CS = 0 */
         for (i = 0 ; i < 4 ; i++)
         {
-            buf[i+4] = (UNS8)((count >> (i<<3))); /* i*8 */
+            buf[i+4] = (uint8_t)((count >> (i<<3))); /* i*8 */
         }
     }
     else
@@ -2464,7 +2465,7 @@ UNS8 _writeNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index,
         /* Send the SDO to the server. Initiate download, cs=1. */
         if (count <= 4) /* Expedited transfer */
         {
-            buf[0] = (UNS8)((1 << 5) | ((4 - count) << 2) | 3);
+            buf[0] = (uint8_t)((1 << 5) | ((4 - count) << 2) | 3);
             for (i = 4 ; i < 8 ; i++)
                 buf[i] = d->transfers[line].data[i - 4];
             d->transfers[line].offset = count;
@@ -2473,11 +2474,11 @@ UNS8 _writeNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index,
         {
             buf[0] = (1 << 5) | 1;
             for (i = 0 ; i < 4 ; i++)
-                buf[i+4] = (UNS8)((count >> (i<<3))); /* i*8 */
+                buf[i+4] = (uint8_t)((count >> (i<<3))); /* i*8 */
         }
     }
-    buf[1] = (UNS8)(index & 0xFF);        /* LSB */
-    buf[2] = (UNS8)((index >> 8) & 0xFF); /* MSB */
+    buf[1] = (uint8_t)(index & 0xFF);        /* LSB */
+    buf[2] = (uint8_t)((index >> 8) & 0xFF); /* MSB */
     buf[3] = subIndex;
 
     d->transfers[line].Callback = Callback;
@@ -2509,8 +2510,8 @@ UNS8 _writeNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index,
  **
  ** @return
  **/
-UNS8 writeNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index,
-        UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, UNS8 useBlockMode)
+uint8_t writeNetworkDict (CO_Data *d, uint8_t nodeId, uint16_t index,
+        uint8_t subIndex, uint32_t count, uint8_t dataType, void *data, uint8_t useBlockMode)
 {
     return _writeNetworkDict (d, nodeId, index, subIndex, count, dataType, data, NULL, 1, useBlockMode);
 }
@@ -2530,20 +2531,20 @@ UNS8 writeNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index,
  **
  ** @return
  **/
-UNS8 writeNetworkDictCallBack (CO_Data *d, UNS8 nodeId, UNS16 index,
-        UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, SDOCallback_t Callback, UNS8 useBlockMode)
+uint8_t writeNetworkDictCallBack (CO_Data *d, uint8_t nodeId, uint16_t index,
+        uint8_t subIndex, uint32_t count, uint8_t dataType, void *data, SDOCallback_t Callback, uint8_t useBlockMode)
 {
     return _writeNetworkDict (d, nodeId, index, subIndex, count, dataType, data, Callback, 1, useBlockMode);
 }
 
-UNS8 writeNetworkDictCallBackAI (CO_Data *d, UNS8 nodeId, UNS16 index,
-        UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, SDOCallback_t Callback, UNS8 endianize, UNS8 useBlockMode)
+uint8_t writeNetworkDictCallBackAI (CO_Data *d, uint8_t nodeId, uint16_t index,
+        uint8_t subIndex, uint32_t count, uint8_t dataType, void *data, SDOCallback_t Callback, uint8_t endianize, uint8_t useBlockMode)
 {
-    UNS8 ret;
-    UNS16 lastIndex;
-    UNS16 offset;
-    UNS8 nodeIdServer;
-    UNS8 i;
+    uint8_t ret;
+    uint16_t lastIndex;
+    uint16_t offset;
+    uint8_t nodeIdServer;
+    uint8_t i;
 
     ret = _writeNetworkDict (d, nodeId, index, subIndex, count, dataType, data, Callback, endianize, useBlockMode);
     if(ret == 0xFE)
@@ -2566,8 +2567,8 @@ UNS8 writeNetworkDictCallBackAI (CO_Data *d, UNS8 nodeId, UNS16 index,
             nodeIdServer = READ_UNS8(d->objdict, offset, 3);
             if(nodeIdServer == 0)
             {
-                WRITE_UNS32(d->objdict, offset, 1, (UNS32)(0x600 + nodeId));
-                WRITE_UNS32(d->objdict, offset, 2, (UNS32)(0x580 + nodeId));
+                WRITE_UNS32(d->objdict, offset, 1, (uint32_t)(0x600 + nodeId));
+                WRITE_UNS32(d->objdict, offset, 2, (uint32_t)(0x580 + nodeId));
                 WRITE_UNS8(d->objdict, offset, 3, nodeId);
                 return _writeNetworkDict (d, nodeId, index, subIndex, count, dataType, data, Callback, endianize, useBlockMode);
             }
@@ -2599,13 +2600,13 @@ UNS8 writeNetworkDictCallBackAI (CO_Data *d, UNS8 nodeId, UNS16 index,
  **
  ** @return
  **/
-UNS8 _readNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8 dataType, SDOCallback_t Callback, UNS8 useBlockMode)
+uint8_t _readNetworkDict (CO_Data *d, uint8_t nodeId, uint16_t index, uint8_t subIndex, uint8_t dataType, SDOCallback_t Callback, uint8_t useBlockMode)
 {
-    UNS8 err;
-    UNS8 i;
-    UNS8 CliNbr;
-    UNS8 line;
-    UNS8 data[8];
+    uint8_t err;
+    uint8_t i;
+    uint8_t CliNbr;
+    uint8_t line;
+    uint8_t data[8];
 
     MSG_WAR(0x3AD5, "Send SDO to read in the dictionary of node : ", nodeId);
     MSG_WAR(0x3AD6, "                                  At index : ", index);
@@ -2617,7 +2618,7 @@ UNS8 _readNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8
     {
         return CliNbr;
     }
-        
+
 
     /* Verify that there is no SDO communication yet. */
     err = getSDOLineOnUse(d, CliNbr, SDO_CLIENT, &line);
@@ -2644,8 +2645,8 @@ UNS8 _readNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8
         /* Send the SDO to the server. Initiate block upload, cs=0. */
         d->transfers[line].dataType = dataType;
         data[0] = (5 << 5) | SDO_BCS_INITIATE_UPLOAD_REQUEST;
-        data[1] = (UNS8)(index & 0xFF);        /* LSB */
-        data[2] = (UNS8)((index >> 8) & 0xFF); /* MSB */
+        data[1] = (uint8_t)(index & 0xFF);        /* LSB */
+        data[2] = (uint8_t)((index >> 8) & 0xFF); /* MSB */
         data[3] = subIndex;
         data[4] = SDO_BLOCK_SIZE;
         for (i = 5 ; i < 8 ; i++)
@@ -2657,8 +2658,8 @@ UNS8 _readNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8
         /* Send the SDO to the server. Initiate upload, cs=2. */
         d->transfers[line].dataType = dataType;
         data[0] = (2 << 5);
-        data[1] = (UNS8)(index & 0xFF);        /* LSB */
-        data[2] = (UNS8)((index >> 8) & 0xFF); /* MSB */
+        data[1] = (uint8_t)(index & 0xFF);        /* LSB */
+        data[2] = (uint8_t)((index >> 8) & 0xFF); /* MSB */
         data[3] = subIndex;
         for (i = 4 ; i < 8 ; i++)
             data[i] = 0;
@@ -2687,7 +2688,7 @@ UNS8 _readNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8
  **
  ** @return
  **/
-UNS8 readNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8 dataType, UNS8 useBlockMode)
+uint8_t readNetworkDict (CO_Data *d, uint8_t nodeId, uint16_t index, uint8_t subIndex, uint8_t dataType, uint8_t useBlockMode)
 {
     return _readNetworkDict (d, nodeId, index, subIndex, dataType, NULL, useBlockMode);
 }
@@ -2705,18 +2706,18 @@ UNS8 readNetworkDict (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8 
  **
  ** @return
  **/
-UNS8 readNetworkDictCallback (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8 dataType, SDOCallback_t Callback, UNS8 useBlockMode)
+uint8_t readNetworkDictCallback (CO_Data *d, uint8_t nodeId, uint16_t index, uint8_t subIndex, uint8_t dataType, SDOCallback_t Callback, uint8_t useBlockMode)
 {
     return _readNetworkDict (d, nodeId, index, subIndex, dataType, Callback, useBlockMode);
 }
 
-UNS8 readNetworkDictCallbackAI (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8 dataType, SDOCallback_t Callback, UNS8 useBlockMode)
+uint8_t readNetworkDictCallbackAI (CO_Data *d, uint8_t nodeId, uint16_t index, uint8_t subIndex, uint8_t dataType, SDOCallback_t Callback, uint8_t useBlockMode)
 {
-    UNS8 ret;
-    UNS16 lastIndex;
-    UNS16 offset;
-    UNS8 nodeIdServer;
-    UNS8 i;
+    uint8_t ret;
+    uint16_t lastIndex;
+    uint16_t offset;
+    uint8_t nodeIdServer;
+    uint8_t i;
 
     ret = _readNetworkDict (d, nodeId, index, subIndex, dataType, Callback, useBlockMode);
     if(ret == 0xFE)
@@ -2739,8 +2740,8 @@ UNS8 readNetworkDictCallbackAI (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIn
             nodeIdServer = READ_UNS8(d->objdict, offset, 3);
             if(nodeIdServer == 0)
             {
-                WRITE_UNS32(d->objdict, offset, 1, (UNS32)(0x600 + nodeId));
-                WRITE_UNS32(d->objdict, offset, 2, (UNS32)(0x580 + nodeId));
+                WRITE_UNS32(d->objdict, offset, 1, (uint32_t)(0x600 + nodeId));
+                WRITE_UNS32(d->objdict, offset, 2, (uint32_t)(0x580 + nodeId));
                 WRITE_UNS8(d->objdict, offset, 3, nodeId);
                 return _readNetworkDict (d, nodeId, index, subIndex, dataType, Callback, useBlockMode);
             }
@@ -2773,13 +2774,13 @@ UNS8 readNetworkDictCallbackAI (CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIn
  **    SDO_PROVIDED_BUFFER_TOO_SMALL if *data is not big enough
  **    or any transmission status value.
  **/
-UNS8 getReadResultNetworkDict (CO_Data *d, UNS8 nodeId, void *data, UNS32 *size,
-        UNS32 *abortCode)
+uint8_t getReadResultNetworkDict (CO_Data *d, uint8_t nodeId, void *data, uint32_t *size,
+        uint32_t *abortCode)
 {
-    UNS32 i;
-    UNS8 err;
-    UNS8 CliNbr;
-    UNS8 line;
+    uint32_t i;
+    uint8_t err;
+    uint8_t CliNbr;
+    uint8_t line;
     * abortCode = 0;
 
     /* First let's find the corresponding SDO client in our OD  */
@@ -2822,14 +2823,14 @@ UNS8 getReadResultNetworkDict (CO_Data *d, UNS8 nodeId, void *data, UNS32 *size,
         *size = 0;
         return SDO_PROVIDED_BUFFER_TOO_SMALL;
     }
-    
+
     /* Give back actual size */
     *size = d->transfers[line].count;
 
     /* Copy payload to data pointer */
 #ifdef SDO_DYNAMIC_BUFFER_ALLOCATION
     {
-        UNS8 *lineData = d->transfers[line].data;
+        uint8_t *lineData = d->transfers[line].data;
 
         if (d->transfers[line].dynamicData && d->transfers[line].dynamicDataSize)
         {
@@ -2873,13 +2874,13 @@ UNS8 getReadResultNetworkDict (CO_Data *d, UNS8 nodeId, void *data, UNS32 *size,
  **
  ** @return
  **/
-UNS8 getWriteResultNetworkDict(CO_Data *d, UNS8 nodeId, UNS32 *abortCode)
+uint8_t getWriteResultNetworkDict(CO_Data *d, uint8_t nodeId, uint32_t *abortCode)
 {
-    UNS8 line = 0;
-    UNS8 err;
-    UNS8 CliNbr;
+    uint8_t line = 0;
+    uint8_t err;
+    uint8_t CliNbr;
     *abortCode = 0;
-    
+
     /* First let's find the corresponding SDO client in our OD  */
     CliNbr = getSDOClientFromNodeId(d, nodeId);
     if(CliNbr >= 0xFE)

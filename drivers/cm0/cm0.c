@@ -1,4 +1,5 @@
 // Includes for the Canfestival driver
+#include <stdint.h>
 #include "canfestival.h"
 #include "timerscfg.h"
 #include "timer.h"

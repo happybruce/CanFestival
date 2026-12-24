@@ -1,6 +1,8 @@
 #ifndef __UNIX_CANFESTIVAL_H__
 #define __UNIX_CANFESTIVAL_H__
 
+#include <stdint.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -29,7 +31,7 @@ typedef void* LIB_HANDLE;
  *       -  0 is returned upon success.
  *       - -1 is returned if the CAN driver interface can't be unloaded.
  */
-UNS8 UnLoadCanDriver(LIB_HANDLE handle);
+uint8_t UnLoadCanDriver(LIB_HANDLE handle);
 
 /**
  * @ingroup can
@@ -47,12 +49,12 @@ LIB_HANDLE LoadCanDriver(const char* driver_name);
  * @param m The CAN message to send
  * @return 0 if succes
  */
-UNS8 canSend(CAN_PORT port, Message *m);
+uint8_t canSend(CAN_PORT port, Message *m);
 
 /**
  * @ingroup can
  * @brief Open a CANOpen device
- * @param board Pointer to the board structure that contains busname and baudrate 
+ * @param board Pointer to the board structure that contains busname and baudrate
  * @param d Pointer to the CAN object data structure
  * @return
  *       - CanFestival file descriptor is returned upon success.
@@ -66,20 +68,20 @@ CAN_PORT canOpen(s_BOARD* board, CO_Data *d);
  * @param d Pointer to the CAN object data structure
  * @return
  *       - 0 is returned upon success.
- *       - errorcode if error. (if implemented)  
+ *       - errorcode if error. (if implemented)
  */
 int canClose(CO_Data *d);
 
 /**
  * @ingroup can
- * @brief Change the CANOpen device baudrate 
- * @param port CanFestival file descriptor 
+ * @brief Change the CANOpen device baudrate
+ * @param port CanFestival file descriptor
  * @param *baud The new baudrate to assign
  * @return
  *       - 0 is returned upon success or if not supported by the CAN driver.
  *       - errorcode from the CAN driver is returned if an error occurs. (if implemented in the CAN driver)
  */
-UNS8 canChangeBaudRate(CAN_PORT port, char* baud);
+uint8_t canChangeBaudRate(CAN_PORT port, char* baud);
 
 
 

@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -23,13 +23,15 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #ifndef __APPLICFG_NONE__
 #define __APPLICFG_NONE__
 
+#include <stdint.h>
+
 #include <string.h>
 #include <sys/types.h>
 
 /*  Define the architecture : little_endian or big_endian
  -----------------------------------------------------
  Test :
- UNS32 v = 0x1234ABCD;
+ uint32_t v = 0x1234ABCD;
  char *data = &v;
 
  Result for a little_endian architecture :
@@ -46,24 +48,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
 /* Integers */
-#define INTEGER8 signed char
-#define INTEGER16 short
-#define INTEGER24 int
-#define INTEGER32 int
-#define INTEGER40 long long
-#define INTEGER48 long long
-#define INTEGER56 long long
-#define INTEGER64 long long
 
 /* Unsigned integers */
-#define UNS8   char
-#define UNS16  unsigned short
-#define UNS32  unsigned int
-#define UNS24  unsigned int
-#define UNS40  unsigned long long
-#define UNS48  unsigned long long
-#define UNS56  unsigned long long
-#define UNS64  unsigned long long
 
 /* Reals */
 #define REAL32	float

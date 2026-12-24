@@ -32,6 +32,7 @@
 **
 */
 
+#include <stdint.h>
 #include "lifegrd.h"
 #include "data.h"
 #include "canfestival.h"
@@ -39,14 +40,14 @@
 #include "sysdep.h"
 #include "config.h"
 
-void ConsumerHeartbeatAlarm(CO_Data *d, UNS32 id);
-void ProducerHeartbeatAlarm(CO_Data *d, UNS32 dummy);
+void ConsumerHeartbeatAlarm(CO_Data *d, uint32_t id);
+void ProducerHeartbeatAlarm(CO_Data *d, uint32_t dummy);
 
-void GuardTimeAlarm(CO_Data *d, UNS32 dummy);
-UNS32 OnNodeGuardUpdate(CO_Data *d, UNS16 unused_indextable, UNS8 unused_bSubindex);
+void GuardTimeAlarm(CO_Data *d, uint32_t dummy);
+uint32_t OnNodeGuardUpdate(CO_Data *d, uint16_t unused_indextable, uint8_t unused_bSubindex);
 
 
-e_nodeState getNodeState (CO_Data *d, UNS8 nodeId)
+e_nodeState getNodeState (CO_Data *d, uint8_t nodeId)
 {
     e_nodeState networkNodeState = Unknown_state;
 #if NMT_MAX_NODE_ID>0
@@ -54,27 +55,27 @@ e_nodeState getNodeState (CO_Data *d, UNS8 nodeId)
     {
         networkNodeState = d->NMTable[nodeId];
     }
-        
+
 #endif
     return networkNodeState;
 }
 
-/*! 
+/*!
 ** The Consumer Timer Callback
 **
 ** @param d
 ** @param id
  * @ingroup heartbeato
 **/
-void ConsumerHeartbeatAlarm(CO_Data *d, UNS32 id)
+void ConsumerHeartbeatAlarm(CO_Data *d, uint32_t id)
 {
-    UNS8 nodeId = (UNS8)(((d->ConsumerHeartbeatEntries[id]) & (UNS32)0x00FF0000) >> (UNS8)16);
+    uint8_t nodeId = (uint8_t)(((d->ConsumerHeartbeatEntries[id]) & (uint32_t)0x00FF0000) >> (uint8_t)16);
     /*MSG_WAR(0x00, "ConsumerHearbeatAlarm", 0x00);*/
 
     /* timer have been notified and is now free (non periodic)*/
     /* -> avoid deleting re-assigned timer if message is received too late*/
     d->ConsumerHeartBeatTimers[id]=TIMER_NONE;
-    
+
     /* set node state */
     d->NMTable[nodeId] = Disconnected;
     /*! call heartbeat error with NodeId */
@@ -83,7 +84,7 @@ void ConsumerHeartbeatAlarm(CO_Data *d, UNS32 id)
 
 void proceedNODE_GUARD(CO_Data *d, Message *m )
 {
-    UNS8 nodeId = (UNS8) GET_NODE_ID((*m));
+    uint8_t nodeId = (uint8_t) GET_NODE_ID((*m));
 
     if(m->rtr == 1)
     /*!
@@ -100,9 +101,9 @@ void proceedNODE_GUARD(CO_Data *d, Message *m )
         if (nodeId == *d->bDeviceNodeId )
         {
             Message msg;
-            UNS16 tmp = *d->bDeviceNodeId + 0x700;
+            uint16_t tmp = *d->bDeviceNodeId + 0x700;
             msg.cob_id = UNS16_LE(tmp);
-            msg.len = (UNS8)0x01;
+            msg.len = (uint8_t)0x01;
             msg.rtr = 0;
             msg.data[0] = d->nodeState;
             if (d->toggle)
@@ -125,7 +126,7 @@ void proceedNODE_GUARD(CO_Data *d, Message *m )
         e_nodeState newNodeState = (e_nodeState) ((*m).data[0] & 0x7F);
 
         MSG_WAR(0x3110, "Received NMT nodeId : ", nodeId);
-        
+
         /*!
         ** Record node response for node guarding service
         */
@@ -153,13 +154,13 @@ void proceedNODE_GUARD(CO_Data *d, Message *m )
 
         if( d->NMTable[nodeId] != Unknown_state )
         {
-            UNS8 index, ConsumerHeartBeat_nodeId ;
-            for( index = (UNS8)0x00; index < *d->ConsumerHeartbeatCount; index++ )
+            uint8_t index, ConsumerHeartBeat_nodeId ;
+            for( index = (uint8_t)0x00; index < *d->ConsumerHeartbeatCount; index++ )
             {
-                ConsumerHeartBeat_nodeId = (UNS8)( ((d->ConsumerHeartbeatEntries[index]) & (UNS32)0x00FF0000) >> (UNS8)16 );
+                ConsumerHeartBeat_nodeId = (uint8_t)( ((d->ConsumerHeartbeatEntries[index]) & (uint32_t)0x00FF0000) >> (uint8_t)16 );
                 if ( nodeId == ConsumerHeartBeat_nodeId )
                 {
-                    TIMEVAL time = ( (d->ConsumerHeartbeatEntries[index]) & (UNS32)0x0000FFFF ) ;
+                    TIMEVAL time = ( (d->ConsumerHeartbeatEntries[index]) & (uint32_t)0x0000FFFF ) ;
                     /* Renew alarm for next heartbeat. */
                     DelAlarm(d->ConsumerHeartBeatTimers[index]);
                     d->ConsumerHeartBeatTimers[index] = SetAlarm(d, index, &ConsumerHeartbeatAlarm, MS_TO_TIMEVAL(time), 0);
@@ -176,7 +177,7 @@ void proceedNODE_GUARD(CO_Data *d, Message *m )
 ** @param id
  * @ingroup heartbeato
 **/
-void ProducerHeartbeatAlarm(CO_Data *d, UNS32 dummy)
+void ProducerHeartbeatAlarm(CO_Data *d, uint32_t dummy)
 {
     (void)dummy;
     if(*d->ProducerHeartBeatTime)
@@ -187,9 +188,9 @@ void ProducerHeartbeatAlarm(CO_Data *d, UNS32 dummy)
         ** (decimal) and additionaly
         ** the node-id of this device.
         */
-        UNS16 tmp = *d->bDeviceNodeId + 0x700;
+        uint16_t tmp = *d->bDeviceNodeId + 0x700;
         msg.cob_id = UNS16_LE(tmp);
-        msg.len = (UNS8)0x01;
+        msg.len = (uint8_t)0x01;
         msg.rtr = 0;
         msg.data[0] = d->nodeState; /* No toggle for heartbeat !*/
         /* send the heartbeat */
@@ -204,29 +205,29 @@ void ProducerHeartbeatAlarm(CO_Data *d, UNS32 dummy)
 
 /**
  * @brief The guardTime - Timer Callback.
- * 
+ *
  * This function is called every GuardTime (OD 0x100C) ms <br>
  * On every call, a NodeGuard-Request is sent to all nodes which have a
  * node-state not equal to "Unknown" (according to NMTable). If the node has
  * not responded within the lifetime, the nodeguardError function is called and
  * the status of this node is set to "Disconnected"
  *
- * @param d 	Pointer on a CAN object data structure 
+ * @param d 	Pointer on a CAN object data structure
  * @param id
  * @ingroup nodeguardo
  */
-void GuardTimeAlarm(CO_Data *d, UNS32 dummy)
+void GuardTimeAlarm(CO_Data *d, uint32_t dummy)
 {
     (void)dummy;
     if (*d->GuardTime)
     {
-        UNS8 i;
+        uint8_t i;
 
         MSG_WAR(0x00, "Producing nodeguard-requests: ", 0);
 
         for (i = 0; i < NMT_MAX_NODE_ID; i++)
         {
-            /** Send node guard request to all nodes except this node, if the 
+            /** Send node guard request to all nodes except this node, if the
              * node state is not "Unknown_state"
              */
             if (d->NMTable[i] != Unknown_state && i != *d->bDeviceNodeId)
@@ -254,8 +255,8 @@ void GuardTimeAlarm(CO_Data *d, UNS32 dummy)
                 masterSendNMTnodeguard(d, i);
             }
         }
-    } 
-    else 
+    }
+    else
     {
         d->GuardTimeTimer = DelAlarm(d->GuardTimeTimer);
     }
@@ -265,12 +266,12 @@ void GuardTimeAlarm(CO_Data *d, UNS32 dummy)
  * This function is called, if index 0x100C or 0x100D is updated to
  * restart the node-guarding service with the new parameters
  *
- * @param d 	Pointer on a CAN object data structure 
+ * @param d 	Pointer on a CAN object data structure
  * @param unused_indextable
  * @param unused_bSubindex
  * @ingroup nodeguardo
  */
-UNS32 OnNodeGuardUpdate(CO_Data *d, UNS16 unused_indextable, UNS8 unused_bSubindex)
+uint32_t OnNodeGuardUpdate(CO_Data *d, uint16_t unused_indextable, uint8_t unused_bSubindex)
 {
     (void)unused_indextable;
     (void)unused_bSubindex;
@@ -290,7 +291,7 @@ UNS32 OnNodeGuardUpdate(CO_Data *d, UNS16 unused_indextable, UNS8 unused_bSubind
 ** @return
  * @ingroup heartbeato
 **/
-UNS32 OnHeartbeatProducerUpdate(CO_Data *d, UNS16 unused_indextable, UNS8 unused_bSubindex)
+uint32_t OnHeartbeatProducerUpdate(CO_Data *d, uint16_t unused_indextable, uint8_t unused_bSubindex)
 {
     (void)unused_indextable;
     (void)unused_bSubindex;
@@ -305,14 +306,14 @@ UNS32 OnHeartbeatProducerUpdate(CO_Data *d, UNS16 unused_indextable, UNS8 unused
 
 void heartbeatInit(CO_Data *d)
 {
-    UNS8 index; /* Index to scan the table of heartbeat consumers */
+    uint8_t index; /* Index to scan the table of heartbeat consumers */
     RegisterSetODentryCallBack(d, 0x1017, 0x00, &OnHeartbeatProducerUpdate);
 
     d->toggle = 0;
 
-    for( index = (UNS8)0x00; index < *d->ConsumerHeartbeatCount; index++ )
+    for( index = (uint8_t)0x00; index < *d->ConsumerHeartbeatCount; index++ )
     {
-        TIMEVAL time = (UNS16) ( (d->ConsumerHeartbeatEntries[index]) & (UNS32)0x0000FFFF ) ;
+        TIMEVAL time = (uint16_t) ( (d->ConsumerHeartbeatEntries[index]) & (uint32_t)0x0000FFFF ) ;
         if (time)
         {
             d->ConsumerHeartBeatTimers[index] = SetAlarm(d, index, &ConsumerHeartbeatAlarm, MS_TO_TIMEVAL(time), 0);
@@ -334,7 +335,7 @@ void nodeguardInit(CO_Data *d)
 
     if (*d->GuardTime && *d->LifeTimeFactor)
     {
-        UNS8 i;
+        uint8_t i;
 
         TIMEVAL time = *d->GuardTime;
         d->GuardTimeTimer = SetAlarm(d, 0, &GuardTimeAlarm, MS_TO_TIMEVAL(time), MS_TO_TIMEVAL(time));
@@ -344,7 +345,7 @@ void nodeguardInit(CO_Data *d)
         {
             /** Set initial value for the nodes */
             if (d->NMTable[i] != Unknown_state && i != *d->bDeviceNodeId)
-            { 
+            {
                 d->nodeGuardStatus[i] = *d->LifeTimeFactor;
             }
         }
@@ -355,8 +356,8 @@ void nodeguardInit(CO_Data *d)
 
 void heartbeatStop(CO_Data *d)
 {
-    UNS8 index;
-    for( index = (UNS8)0x00; index < *d->ConsumerHeartbeatCount; index++ )
+    uint8_t index;
+    for( index = (uint8_t)0x00; index < *d->ConsumerHeartbeatCount; index++ )
     {
         d->ConsumerHeartBeatTimers[index] = DelAlarm(d->ConsumerHeartBeatTimers[index]);
     }
@@ -384,8 +385,8 @@ void lifeGuardStop(CO_Data *d)
 }
 
 
-void dummy_heartbeatError(CO_Data *d, UNS8 heartbeatID) {(void)d;(void)heartbeatID;}
-void dummy_post_SlaveBootup(CO_Data *d, UNS8 SlaveID) {(void)d;(void)SlaveID;}
-void dummy_post_SlaveStateChange(CO_Data *d, UNS8 nodeId, e_nodeState newNodeState) {(void)d;(void)nodeId;(void)newNodeState;}
-void dummy_nodeguardError(CO_Data *d, UNS8 id) {(void)d;(void)id;}
+void dummy_heartbeatError(CO_Data *d, uint8_t heartbeatID) {(void)d;(void)heartbeatID;}
+void dummy_post_SlaveBootup(CO_Data *d, uint8_t SlaveID) {(void)d;(void)SlaveID;}
+void dummy_post_SlaveStateChange(CO_Data *d, uint8_t nodeId, e_nodeState newNodeState) {(void)d;(void)nodeId;(void)newNodeState;}
+void dummy_nodeguardError(CO_Data *d, uint8_t id) {(void)d;(void)id;}
 

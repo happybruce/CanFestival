@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 // DS 401 Digital IO handling according DS 401 V2.1 "Device Profile for Generic I/O Modules"
 
 // Includes for the Canfestival
+#include <stdint.h>
 #include "ds401.h"
 
 unsigned char digital_input_handler(CO_Data* d, unsigned char *newInput, unsigned char size)
@@ -38,7 +39,7 @@ unsigned char digital_input_handler(CO_Data* d, unsigned char *newInput, unsigne
     {
       if (Global_Interrupt_Enable_Digital)
       {
-        if ((Interrupt_Mask_Any_Change_8_Bit[i] & (Read_Inputs_8_Bit[i] ^ input)) 
+        if ((Interrupt_Mask_Any_Change_8_Bit[i] & (Read_Inputs_8_Bit[i] ^ input))
 	 || (Interrupt_Mask_Low_to_High_8_Bit[i] & ~Read_Inputs_8_Bit[i] & input)
 	 || (Interrupt_Mask_High_to_Low_8_Bit[i] & Read_Inputs_8_Bit[i] & ~input))
 	   transmission = 1;
@@ -61,7 +62,7 @@ unsigned char digital_input_handler(CO_Data* d, unsigned char *newInput, unsigne
 unsigned char digital_output_handler(CO_Data* d, unsigned char *newOutput, unsigned char size)
 {
   unsigned char loops, i, error, type;
-  UNS32 varsize = 1;
+  uint32_t varsize = 1;
 
   loops = (sizeof(Write_Outputs_8_Bit) <= size) ? sizeof(Write_Outputs_8_Bit) : size;
 

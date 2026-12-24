@@ -23,6 +23,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #ifndef __APPLICFG_WIN32__
 #define __APPLICFG_WIN32__
 
+#include <stdint.h>
+
 #include <windows.h>
 #include <string.h>
 #include <stdio.h>
@@ -30,7 +32,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 // Define the architecture : little_endian or big_endian
 // -----------------------------------------------------
 // Test :
-// UNS32 v = 0x1234ABCD;
+// uint32_t v = 0x1234ABCD;
 // char *data = &v;
 //
 // Result for a little_endian architecture :
@@ -46,24 +48,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 // data[3] = 0xCD;
 
 // Integers
-#define INTEGER8 char
-#define INTEGER16 short
-#define INTEGER24 long
-#define INTEGER32 long
-#define INTEGER40 long long
-#define INTEGER48 long long
-#define INTEGER56 long long
-#define INTEGER64 long long
 
 // Unsigned integers
-#define UNS8   unsigned char
-#define UNS16  unsigned short
-#define UNS32  unsigned long
-#define UNS24  unsigned long 
-#define UNS40  unsigned long long
-#define UNS48  unsigned long long
-#define UNS56  unsigned long long
-#define UNS64  unsigned long long
 
 // Reals
 #define REAL32 float

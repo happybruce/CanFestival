@@ -19,6 +19,7 @@ You should have received a copy of the GNU Lesser General Public
 License along with this library; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
+#include <stdint.h>
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -64,7 +65,7 @@ CANPort canports[MAX_NB_CAN_PORTS] = {{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0
 #ifndef NOT_USE_DYNAMIC_LOADING
 
 /*UnLoads the dll*/
-UNS8 UnLoadCanDriver(LIB_HANDLE handle)
+uint8_t UnLoadCanDriver(LIB_HANDLE handle)
 {
     if(handle!=NULL)
     {
@@ -93,7 +94,7 @@ LIB_HANDLE LoadCanDriver(const char* driver_name)
         handle = dlopen(driver_name, RTLD_LAZY);
     }
 
-    if (!handle) 
+    if (!handle)
     {
         fprintf (stderr, "%s\n", dlerror());
         return NULL;
@@ -117,11 +118,11 @@ LIB_HANDLE LoadCanDriver(const char* driver_name)
  * @param m CAN message
  * @return success or error
  */
-UNS8 canSend(CAN_PORT port, Message *m)
+uint8_t canSend(CAN_PORT port, Message *m)
 {
     if(port)
     {
-        UNS8 res;
+        uint8_t res;
         //LeaveMutex();
         res = DLL_CALL(canSend)(((CANPort*)port)->fd, m);
         //EnterMutex();
@@ -226,11 +227,11 @@ int canClose(CO_Data *d)
  * @param baud baudrate
  * @return success or error
  */
-UNS8 canChangeBaudRate(CAN_PORT port, char* baud)
+uint8_t canChangeBaudRate(CAN_PORT port, char* baud)
 {
     if(port)
     {
-        UNS8 res;
+        uint8_t res;
         //LeaveMutex();
         res = DLL_CALL(canChangeBaudRate)(((CANPort*)port)->fd, baud);
         //EnterMutex();

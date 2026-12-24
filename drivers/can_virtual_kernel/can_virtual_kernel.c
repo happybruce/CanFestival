@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -27,6 +27,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 	Rewritten from user-space library to kernel-space module with exported symbols
 */
 
+#include <stdint.h>
 #include <linux/module.h>
 #include <linux/err.h>
 #include <linux/kfifo.h>
@@ -54,7 +55,7 @@ CANPipe canpipes[MAX_NB_CAN_PIPES] = {{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0
 
 
 /*********functions which permit to communicate with the board****************/
-UNS8 canReceive_driver(CAN_HANDLE fd0, Message *m)
+uint8_t canReceive_driver(CAN_HANDLE fd0, Message *m)
 {
 	long ret = wait_event_interruptible (((CANPipe*)fd0)->w_queue,
 		kfifo_len (((CANPipe*)fd0)->pipe) >= sizeof(Message));
@@ -68,25 +69,25 @@ UNS8 canReceive_driver(CAN_HANDLE fd0, Message *m)
 		printk(KERN_NOTICE "can_virtual: error receiving data from kernel fifo.\n");
 		return 1;
 	}
-	
+
 	return 0;
 }
 
-UNS8 canSend_driver(CAN_HANDLE fd0, Message const *m)
+uint8_t canSend_driver(CAN_HANDLE fd0, Message const *m)
 {
 	int i;
 
-	printk(KERN_INFO "%x->[ ", (CANPipe*)fd0 - &canpipes[0]); 
+	printk(KERN_INFO "%x->[ ", (CANPipe*)fd0 - &canpipes[0]);
 	for(i=0; i < MAX_NB_CAN_PIPES; i++)
 	{
 		if(canpipes[i].used && &canpipes[i] != (CANPipe*)fd0)
 		{
-			printk("%x ",i);	
+			printk("%x ",i);
 		}
 	}
 	printk(" ]");
 	print_message(m);
-  
+
 	// send to all readers, except myself
 	for(i=0; i < MAX_NB_CAN_PIPES; i++)
 	{
@@ -121,9 +122,9 @@ int TranslateBaudRate(char* optarg){
 	return 0x0000;
 }
 
-UNS8 canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud)
+uint8_t canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud)
 {
-    printk("%x-> changing to baud rate %s[%d]\n", (CANPipe*)fd0 - &canpipes[0],baud,TranslateBaudRate(baud)); 
+    printk("%x-> changing to baud rate %s[%d]\n", (CANPipe*)fd0 - &canpipes[0],baud,TranslateBaudRate(baud));
     return 0;
 }
 
@@ -142,7 +143,7 @@ CAN_HANDLE canOpen_driver(s_BOARD *board)
 		printk (KERN_NOTICE "can_virtual: No free pipes, failed initializing driver.\n");
 		return (CAN_HANDLE)NULL;
 	}
-	
+
 	// initialize CANPipe structure
 	init_waitqueue_head(&canpipes[i].w_queue);
 	canpipes[i].lock = SPIN_LOCK_UNLOCKED;
@@ -153,8 +154,8 @@ CAN_HANDLE canOpen_driver(s_BOARD *board)
 		printk (KERN_NOTICE "can_virtual: error initializing driver.\n");
 		return (CAN_HANDLE)NULL;
 	}
-	
-	canpipes[i].used = 1;	
+
+	canpipes[i].used = 1;
 	return (CAN_HANDLE) &canpipes[i];
 }
 
@@ -162,7 +163,7 @@ int canClose_driver(CAN_HANDLE fd0)
 {
 	((CANPipe*)fd0)->used = 0;
 	kfifo_free (((CANPipe*)fd0)->pipe);
-	
+
 	return 0;
 }
 

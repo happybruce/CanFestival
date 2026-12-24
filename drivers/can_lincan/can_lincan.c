@@ -20,6 +20,7 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
@@ -31,7 +32,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #include "can_driver.h"
 
 /*********functions which permit to communicate with the board****************/
-UNS8 canReceive_driver(CAN_HANDLE fd0, Message *m)
+uint8_t canReceive_driver(CAN_HANDLE fd0, Message *m)
 {
   int res;
   struct canmsg_t canmsg;
@@ -62,7 +63,7 @@ UNS8 canReceive_driver(CAN_HANDLE fd0, Message *m)
 }
 
 /***************************************************************************/
-UNS8 canSend_driver(CAN_HANDLE fd0, Message const *m)
+uint8_t canSend_driver(CAN_HANDLE fd0, Message const *m)
 {
   int res;
   struct canmsg_t canmsg;
@@ -102,7 +103,7 @@ int TranslateBaudeRate(char* optarg){
 }
 
 /***************************************************************************/
-UNS8 canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud)
+uint8_t canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud)
 {
 	struct can_baudparams_t params;
 

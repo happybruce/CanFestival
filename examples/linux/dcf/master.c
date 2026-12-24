@@ -36,7 +36,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 extern subindex masterdic_Index1F22[]; // TODO: need fix, masterdic_Index1F22 is const
 
-UNS8 dcfdatas[DCF_MAX_NODE_ID][DCF_MAX_SIZE];
+uint8_t dcfdatas[DCF_MAX_NODE_ID][DCF_MAX_SIZE];
 
 s_BOARD MasterBoard0 = {"0", ""};
 
@@ -60,24 +60,24 @@ void setup_dcf(void)
 
 void display_usage(char *prog)
 {
-    printf("usage: %s itf\n", prog); 
+    printf("usage: %s itf\n", prog);
     printf("    itf is the can interface\n");
     printf("Ex: %s can0\n", prog);
 }
 
-void slave_bootup_callback(CO_Data *d, UNS8 nodeid)
+void slave_bootup_callback(CO_Data *d, uint8_t nodeid)
 {
     printf("Master : node %u bootup received\n",nodeid);
     check_and_start_node(d, nodeid);
 }
 
-void Exit(CO_Data *d, UNS32 id)
+void Exit(CO_Data *d, uint32_t id)
 {
-    masterSendNMTstateChange(&masterdic_Data, 0x0, NMT_Reset_Node);    
+    masterSendNMTstateChange(&masterdic_Data, 0x0, NMT_Reset_Node);
     setState(&masterdic_Data, Stopped);
 }
 
-void slave_state_change_callback(CO_Data *d, UNS8 nodeId, e_nodeState newNodeState)
+void slave_state_change_callback(CO_Data *d, uint8_t nodeId, e_nodeState newNodeState)
 {
     if(newNodeState == Initialisation)
         printf("Node %u state is now  : Initialisation\n", nodeId);
@@ -101,7 +101,7 @@ void slave_state_change_callback(CO_Data *d, UNS8 nodeId, e_nodeState newNodeSta
     gNewNodeState = newNodeState;
 }
 
-void heartbeatTimeOut(CO_Data *d, UNS8 nodeid)
+void heartbeatTimeOut(CO_Data *d, uint8_t nodeid)
 {
     slave_state_change_callback(d, nodeid, Disconnected);
 }
@@ -116,7 +116,7 @@ int main(int argc,char **argv)
 {
     struct sigaction act;
 
-    // register handler on SIGINT signal 
+    // register handler on SIGINT signal
     act.sa_handler=sortie;
     sigemptyset(&act.sa_mask);
     act.sa_flags=0;
@@ -127,10 +127,10 @@ int main(int argc,char **argv)
         display_usage(argv[0]);
         exit(1);
     }
-    
+
     // Fill DCF entries in the OD with data
     setup_dcf();
-    
+
     MasterBoard0.busname = argv[1];
     printf("Starting on %s with node id = 100\n", MasterBoard0.busname);
 
@@ -156,12 +156,12 @@ int main(int argc,char **argv)
     }
 
     TimerInit();
-    
+
     /* Put the master in Pre_operational mode, this will broadcast a comunication reset */
     setState(&masterdic_Data, Pre_operational);
     /* Now put it in Operational */
     setState(&masterdic_Data, Operational);
-    
+
     printf("Master starting on %s\n", MasterBoard0.busname);
     Run = 1;
     int16_t expectedData = 1000;
@@ -169,7 +169,7 @@ int main(int argc,char **argv)
     {
         bool fReadDone = FALSE;
         bool fWRDone = FALSE;
-        
+
         EnterMutex();
         printf("Slaves : counter 1 = %u, counter 2 = %u, counter 3 = %u\n",counter_1, counter_2, counter_3);
         position_1 += 1;
@@ -181,7 +181,7 @@ int main(int argc,char **argv)
         LeaveMutex();
 
         sleep(3);
-        
+
         if (gNewNodeState == Operational || gNewNodeState == Pre_operational)
         {
             uint8_t ret = writeNetworkDict(&masterdic_Data, 1, 0x4003, 0, 2, int16, &expectedData, 0);
@@ -201,7 +201,7 @@ int main(int argc,char **argv)
         {
             while (TRUE && Run)
             {
-                UNS32 abort_code;
+                uint32_t abort_code;
                 uint8_t ret = getWriteResultNetworkDict(&masterdic_Data, 1, &abort_code);
                 if (ret == SDO_FINISHED)
                 {
@@ -214,7 +214,7 @@ int main(int argc,char **argv)
                 }
             }
 
-        
+
             uint8_t ret = readNetworkDict(&masterdic_Data, 1, 0x4003, 0, int16, 0);
 
             if (ret == 0)
@@ -225,7 +225,7 @@ int main(int argc,char **argv)
             {
                 printf("==> Read Error: 0x%x\n", ret);
             }
-            
+
         }
 
         if (fReadDone)
@@ -233,8 +233,8 @@ int main(int argc,char **argv)
             while (TRUE && Run)
             {
                 int16_t readData = 0;
-                UNS32 size = 2;
-                UNS32 abortCode = 0;
+                uint32_t size = 2;
+                uint32_t abortCode = 0;
                 uint8_t ret = getReadResultNetworkDict(&masterdic_Data, 1, &readData, &size, &abortCode);
                 if (ret == SDO_FINISHED)
                 {

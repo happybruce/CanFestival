@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
@@ -36,6 +36,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 **
 */
 
+#include <stdint.h>
 #include "sync.h"
 #include "data.h"
 #include "canfestival.h"
@@ -44,38 +45,38 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 /* Prototypes for internals functions */
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-** @param id                                                                                       
-**/  
-void SyncAlarm(CO_Data *d, UNS32 dumy);
-UNS32 OnCOB_ID_SyncUpdate(CO_Data *d, UNS16 unsused_indextable,
-                        UNS8 unsused_bSubindex);
+/*!
+**
+**
+** @param d
+** @param id
+**/
+void SyncAlarm(CO_Data *d, uint32_t dumy);
+uint32_t OnCOB_ID_SyncUpdate(CO_Data *d, uint16_t unsused_indextable,
+                        uint8_t unsused_bSubindex);
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-** @param id                                                                                       
-**/   
-void SyncAlarm(CO_Data *d, UNS32 dummy)
+/*!
+**
+**
+** @param d
+** @param id
+**/
+void SyncAlarm(CO_Data *d, uint32_t dummy)
 {
     (void)dummy;
     sendSYNC(d);
 }
 
-/*!                                                                                                
-** This is called when Index 0x1005 is updated.                                                                                                
-**                                                                                                 
-** @param d                                                                                        
-** @param unsused_indextable                                                                       
-** @param unsused_bSubindex                                                                        
-**                                                                                                 
-** @return                                                                                         
-**/  
-UNS32 OnCOB_ID_SyncUpdate(CO_Data *d, UNS16 unsused_indextable, UNS8 unsused_bSubindex)
+/*!
+** This is called when Index 0x1005 is updated.
+**
+** @param d
+** @param unsused_indextable
+** @param unsused_bSubindex
+**
+** @return
+**/
+uint32_t OnCOB_ID_SyncUpdate(CO_Data *d, uint16_t unsused_indextable, uint8_t unsused_bSubindex)
 {
     (void)unsused_indextable;
     (void)unsused_bSubindex;
@@ -83,11 +84,11 @@ UNS32 OnCOB_ID_SyncUpdate(CO_Data *d, UNS16 unsused_indextable, UNS8 unsused_bSu
     return 0;
 }
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-**/ 
+/*!
+**
+**
+** @param d
+**/
 void startSYNC(CO_Data *d)
 {
     if(d->syncTimer != TIMER_NONE)
@@ -104,16 +105,16 @@ void startSYNC(CO_Data *d)
                 d,
                 0 /*No id needed*/,
                 &SyncAlarm,
-                US_TO_TIMEVAL(*d->Sync_Cycle_Period), 
+                US_TO_TIMEVAL(*d->Sync_Cycle_Period),
                 US_TO_TIMEVAL(*d->Sync_Cycle_Period));
     }
 }
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-**/   
+/*!
+**
+**
+** @param d
+**/
 void stopSYNC(CO_Data *d)
 {
     RegisterSetODentryCallBack(d, 0x1005, 0, NULL);
@@ -122,20 +123,20 @@ void stopSYNC(CO_Data *d)
 }
 
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                
-**                                                                                                 
-** @return                                                                                         
-**/  
-UNS8 sendSYNCMessage(CO_Data *d)
+/*!
+**
+**
+** @param d
+**
+** @return
+**/
+uint8_t sendSYNCMessage(CO_Data *d)
 {
     Message m;
 
     MSG_WAR(0x3001, "sendSYNC ", 0);
 
-    m.cob_id = (UNS16)UNS16_LE(*(d->COB_ID_Sync));
+    m.cob_id = (uint16_t)UNS16_LE(*(d->COB_ID_Sync));
     m.rtr = NOT_A_REQUEST;
     m.len = 0;
 
@@ -143,30 +144,30 @@ UNS8 sendSYNCMessage(CO_Data *d)
 }
 
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                  
-**                                                                                                 
-** @return                                                                                         
-**/  
-UNS8 sendSYNC(CO_Data *d)
+/*!
+**
+**
+** @param d
+**
+** @return
+**/
+uint8_t sendSYNC(CO_Data *d)
 {
-    UNS8 res = sendSYNCMessage(d);
+    uint8_t res = sendSYNCMessage(d);
     proceedSYNC(d);
     return res;
 }
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                    
-**                                                                                                 
-** @return                                                                                         
-**/ 
-UNS8 proceedSYNC(CO_Data *d)
+/*!
+**
+**
+** @param d
+**
+** @return
+**/
+uint8_t proceedSYNC(CO_Data *d)
 {
-    UNS8 res;
+    uint8_t res;
 
     MSG_WAR(0x3002, "SYNC received. Proceed. ", 0);
 

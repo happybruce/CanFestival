@@ -25,11 +25,13 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #ifndef __CAN_CANFESTIVAL__
 #define __CAN_CANFESTIVAL__
 
+#include <stdint.h>
+
 #include "applicfg.h"
 
 // ---------  to be called by user app ---------
 void initTimer(void);
-UNS8 canSend(CAN_PORT notused, Message *m);
-UNS8 canChangeBaudRate(CAN_PORT port, char* baud);
+uint8_t canSend(CAN_PORT notused, Message *m);
+uint8_t canChangeBaudRate(CAN_PORT port, char* baud);
 
 #endif

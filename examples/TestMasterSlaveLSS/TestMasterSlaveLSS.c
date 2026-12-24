@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 #if defined(WIN32) && !defined(__CYGWIN__)
+#include <stdint.h>
 #include <windows.h>
 #include "getopt.h"
 void pause(void)
@@ -66,7 +67,7 @@ void help(void)
   printf("*  nodes in the same process. A master and 2 slaves. All     *\n");
   printf("*  communicate together, exchanging periodically NMT, SYNC,  *\n");
   printf("*  SDO and PDO. Master configure heartbeat producer time     *\n");
-  printf("*  at 1000 ms for the slaves by concise DCF.                 *\n");                                  
+  printf("*  at 1000 ms for the slaves by concise DCF.                 *\n");
   printf("*                                                            *\n");
   printf("*   Usage:                                                   *\n");
   printf("*   ./TestMasterSlaveLSS  [OPTIONS]                          *\n");
@@ -90,7 +91,7 @@ void help(void)
 }
 
 /***************************  INIT  *****************************************/
-void InitNodes(CO_Data* d, UNS32 id)
+void InitNodes(CO_Data* d, uint32_t id)
 {
 	/****************************** INITIALISATION SLAVE_A *******************************/
 	if(strcmp(SlaveBoardA.baudrate, "none")) {
@@ -100,7 +101,7 @@ void InitNodes(CO_Data* d, UNS32 id)
 		/* init */
 		setState(&TestSlaveA_Data, Initialisation);
 	}
-	
+
 	/****************************** INITIALISATION SLAVE_B *******************************/
 	if(strcmp(SlaveBoardB.baudrate, "none")) {
 
@@ -113,17 +114,17 @@ void InitNodes(CO_Data* d, UNS32 id)
 
 	/****************************** INITIALISATION MASTER *******************************/
 	if(strcmp(MasterBoard.baudrate, "none")){
-		
+
 		/* Defining the node Id */
 		setNodeId(&TestMaster_Data, 0x01);
 
 		/* init */
-		setState(&TestMaster_Data, Initialisation);		
+		setState(&TestMaster_Data, Initialisation);
 	}
 }
 
 /***************************  EXIT  *****************************************/
-void Exit(CO_Data* d, UNS32 id)
+void Exit(CO_Data* d, uint32_t id)
 {
 	if(strcmp(MasterBoard.baudrate, "none")){
 	eprintf("Finishing.\n");
@@ -222,11 +223,11 @@ int main(int argc,char **argv)
 #ifndef NOT_USE_DYNAMIC_LOADING
 	if (LoadCanDriver(LibraryPath) == NULL)
 	    printf("Unable to load library: %s\n",LibraryPath);
-#endif		
+#endif
 	// Open CAN devices
 
 	if(strcmp(SlaveBoardA.baudrate, "none")){
-		
+
 		TestSlaveA_Data.heartbeatError = TestSlaveA_heartbeatError;
 		TestSlaveA_Data.initialisation = TestSlaveA_initialisation;
 		TestSlaveA_Data.preOperational = TestSlaveA_preOperational;
@@ -245,9 +246,9 @@ int main(int argc,char **argv)
 			goto fail_slaveA;
 		}
 	}
-	
+
 	if(strcmp(SlaveBoardB.baudrate, "none")){
-		
+
 		TestSlaveB_Data.heartbeatError = TestSlaveB_heartbeatError;
 		TestSlaveB_Data.initialisation = TestSlaveB_initialisation;
 		TestSlaveB_Data.preOperational = TestSlaveB_preOperational;
@@ -265,9 +266,9 @@ int main(int argc,char **argv)
 			goto fail_slaveB;
 		}
 	}
-	
+
 	if(strcmp(MasterBoard.baudrate, "none")){
-		
+
 		TestMaster_Data.heartbeatError = TestMaster_heartbeatError;
 		TestMaster_Data.initialisation = TestMaster_initialisation;
 		TestMaster_Data.preOperational = TestMaster_preOperational;
@@ -277,7 +278,7 @@ int main(int argc,char **argv)
 		TestMaster_Data.post_TPDO = TestMaster_post_TPDO;
 		TestMaster_Data.post_emcy = TestMaster_post_emcy;
 		TestMaster_Data.post_SlaveBootup=TestMaster_post_SlaveBootup;
-		
+
 		if(!canOpen(&MasterBoard,&TestMaster_Data)){
 			eprintf("Cannot open Master Board (%s,%s)\n",MasterBoard.busname, MasterBoard.baudrate);
 			goto fail_master;
@@ -288,14 +289,14 @@ int main(int argc,char **argv)
 	StartTimerLoop(&InitNodes);
 
 	// wait Ctrl-C
-	
+
 	pause();
 
 	// Stop timer thread
 	StopTimerLoop(&Exit);
-	
+
 	// Close CAN devices (and can threads)
-	if(strcmp(MasterBoard.baudrate, "none")) canClose(&TestMaster_Data);	
+	if(strcmp(MasterBoard.baudrate, "none")) canClose(&TestMaster_Data);
 fail_master:
 	if(strcmp(SlaveBoardB.baudrate, "none")) canClose(&TestSlaveB_Data);
 fail_slaveB:

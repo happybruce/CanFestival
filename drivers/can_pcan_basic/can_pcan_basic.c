@@ -11,6 +11,7 @@
  *   or the numeric bit rate, e.g. "500000".
  */
 
+#include <stdint.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -238,7 +239,7 @@ static int translate_baudrate(const char *baudrate, TPCANBaudrate *result)
     return 1;
 }
 
-UNS8 LIBAPI canReceive_driver(CAN_HANDLE fd0, Message *m)
+uint8_t LIBAPI canReceive_driver(CAN_HANDLE fd0, Message *m)
 {
     s_PcanBasicContext *context = (s_PcanBasicContext *)fd0;
     TPCANMsg message;
@@ -274,7 +275,7 @@ UNS8 LIBAPI canReceive_driver(CAN_HANDLE fd0, Message *m)
         if (message.MSGTYPE & PCAN_MESSAGE_STATUS)
             continue;
 
-        m->cob_id = (UNS16)(message.ID & 0x1FFFu);
+        m->cob_id = (uint16_t)(message.ID & 0x1FFFu);
         m->rtr = (message.MSGTYPE & PCAN_MESSAGE_RTR) ? 1 : 0;
         m->len = message.LEN > 8 ? 8 : message.LEN;
         memcpy(m->data, message.DATA, m->len);
@@ -287,7 +288,7 @@ UNS8 LIBAPI canReceive_driver(CAN_HANDLE fd0, Message *m)
     }
 }
 
-UNS8 LIBAPI canSend_driver(CAN_HANDLE fd0, Message const *m)
+uint8_t LIBAPI canSend_driver(CAN_HANDLE fd0, Message const *m)
 {
     s_PcanBasicContext *context = (s_PcanBasicContext *)fd0;
     TPCANMsg message;
@@ -337,7 +338,7 @@ UNS8 LIBAPI canSend_driver(CAN_HANDLE fd0, Message const *m)
     return 1;
 }
 
-UNS8 LIBAPI canChangeBaudRate_driver(CAN_HANDLE fd, char *baud)
+uint8_t LIBAPI canChangeBaudRate_driver(CAN_HANDLE fd, char *baud)
 {
     s_PcanBasicContext *context = (s_PcanBasicContext *)fd;
     TPCANBaudrate baudrate;

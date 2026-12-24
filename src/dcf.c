@@ -33,27 +33,28 @@
 **
 */
 
+#include <stdint.h>
 #include "dcf.h"
 #include "nmtMaster.h"
 #include "sysdep.h"
 #include "objaccessinternal.h"
 
 typedef struct {
-    UNS16 Index;
-    UNS8 Subindex;
-    UNS32 Size;
-    UNS8 *Data;
+    uint16_t Index;
+    uint8_t Subindex;
+    uint32_t Size;
+    uint8_t *Data;
 } dcf_entry_t;
 
-void SaveNode(CO_Data *d, UNS8 nodeId);
-static UNS8 read_consise_dcf_next_entry(CO_Data *d, UNS8 nodeId);
-static UNS8 write_consise_dcf_next_entry(CO_Data *d, UNS8 nodeId);
-UNS8 init_consise_dcf(CO_Data *d, UNS8 nodeId);
+void SaveNode(CO_Data *d, uint8_t nodeId);
+static uint8_t read_consise_dcf_next_entry(CO_Data *d, uint8_t nodeId);
+static uint8_t write_consise_dcf_next_entry(CO_Data *d, uint8_t nodeId);
+uint8_t init_consise_dcf(CO_Data *d, uint8_t nodeId);
 
 
 
 
-void start_node(CO_Data *d, UNS8 nodeId)
+void start_node(CO_Data *d, uint8_t nodeId)
 {
     /* Ask slave node to go in operational mode */
     masterSendNMTstateChange(d, nodeId, NMT_Start_Node);
@@ -66,27 +67,27 @@ void start_node(CO_Data *d, UNS8 nodeId)
 ** @param d
 ** @param nodeId
 */
-UNS8 check_and_start_node(CO_Data *d, UNS8 nodeId)
-{   
+uint8_t check_and_start_node(CO_Data *d, uint8_t nodeId)
+{
     if(d->dcf_status != DCF_STATUS_INIT)
     {
         return 0;
     }
-    
+
     /* Search whether nodeId is already in a valid SDO client range */
-    UNS16 offset = d->firstIndex->SDO_CLT;
-    UNS16 lastIndex = d->lastIndex->SDO_CLT;
-    UNS8 CliNbr = 0;
-    UNS8 SDOfound = 0;
-    while (offset <= lastIndex) 
+    uint16_t offset = d->firstIndex->SDO_CLT;
+    uint16_t lastIndex = d->lastIndex->SDO_CLT;
+    uint8_t CliNbr = 0;
+    uint8_t SDOfound = 0;
+    while (offset <= lastIndex)
     {
-        if (d->objdict[offset].bSubCount <= 3) 
+        if (d->objdict[offset].bSubCount <= 3)
         {
             MSG_ERR(0x1A00, "Subindex 3 not found at index ", 0x1280 + CliNbr);
             return 3;
         }
         /* looking for the server nodeId */
-        UNS8 nodeIdServer = READ_UNS8(d->objdict, offset, 3);
+        uint8_t nodeIdServer = READ_UNS8(d->objdict, offset, 3);
 
         if(nodeIdServer == nodeId)
         {
@@ -110,31 +111,31 @@ UNS8 check_and_start_node(CO_Data *d, UNS8 nodeId)
             return 3;
         }
     }
-    
+
     if((init_consise_dcf(d, nodeId) == 0) || (read_consise_dcf_next_entry(d, nodeId) == 0))
     {
         start_node(d, nodeId);
         return 1;
     }
-    
+
     d->dcf_status = DCF_STATUS_READ_CHECK;
     return 2;
 }
 
 /**
-** @brief Start the nodeId slave and look for other nodes waiting to be started 
+** @brief Start the nodeId slave and look for other nodes waiting to be started
 **        If nodeId is 0 the start node is not done
 ** @param d
 ** @param nodeId
 */
-void start_and_seek_node(CO_Data *d, UNS8 nodeId)
+void start_and_seek_node(CO_Data *d, uint8_t nodeId)
 {
-    UNS8 node;
+    uint8_t node;
     if(nodeId)
     {
         start_node(d,nodeId);
     }
-    
+
     for(node = 0 ; node < NMT_MAX_NODE_ID ; node++)
     {
         if(d->NMTable[node] != Initialisation)
@@ -156,11 +157,11 @@ void start_and_seek_node(CO_Data *d, UNS8 nodeId)
 ** @param d
 ** @param nodeId
 */
-static void CheckSDOAndContinue(CO_Data *d, UNS8 nodeId)
+static void CheckSDOAndContinue(CO_Data *d, uint8_t nodeId)
 {
-    UNS32 abortCode = 0;
-    UNS8 buf[4], match = 0;
-    UNS32 size=4;
+    uint32_t abortCode = 0;
+    uint8_t buf[4], match = 0;
+    uint32_t size=4;
     if(d->dcf_status == DCF_STATUS_READ_CHECK)
     {
         if(getReadResultNetworkDict(d, nodeId, buf, &size, &abortCode) != SDO_FINISHED)
@@ -189,7 +190,7 @@ static void CheckSDOAndContinue(CO_Data *d, UNS8 nodeId)
         else
         { /* Data received does not match : start rewriting all */
             if((init_consise_dcf(d, nodeId) == 0) || (write_consise_dcf_next_entry(d, nodeId) == 0))
-                goto dcferror;                
+                goto dcferror;
 
             d->dcf_status = DCF_STATUS_WRITE;
         }
@@ -238,21 +239,21 @@ dcferror:
 **
 ** @return
 */
-UNS8 init_consise_dcf(CO_Data *d, UNS8 nodeId)
+uint8_t init_consise_dcf(CO_Data *d, uint8_t nodeId)
 {
     /* Fetch DCF OD entry */
-    UNS32 errorCode;
+    uint32_t errorCode;
     ODCallback_t *Callback;
     d->dcf_odentry = (*d->scanIndexOD)(0x1F22, &errorCode, &Callback);
-    
+
     /* If DCF entry do not exist... Nothing to do.*/
     if (errorCode != OD_SUCCESSFUL) goto DCF_finish;
     /* Fix DCF table overflow */
     if(nodeId > d->dcf_odentry->bSubCount) goto DCF_finish;
     /* If DCF empty... Nothing to do */
     if(! d->dcf_odentry->pSubindex[nodeId].size) goto DCF_finish;
-    
-    d->dcf_cursor = ((UNS8*)d->dcf_odentry->pSubindex[nodeId].pObject) + 4;
+
+    d->dcf_cursor = ((uint8_t*)d->dcf_odentry->pSubindex[nodeId].pObject) + 4;
     d->dcf_entries_count = 0;
     d->dcf_status = DCF_STATUS_INIT;
     return 1;
@@ -261,61 +262,61 @@ DCF_finish:
     return 0;
 }
 
-UNS8 get_next_DCF_data(CO_Data *d, dcf_entry_t *dcf_entry, UNS8 nodeId)
+uint8_t get_next_DCF_data(CO_Data *d, dcf_entry_t *dcf_entry, uint8_t nodeId)
 {
-    UNS8* dcfend;
-    UNS32 dcf_header;
-    UNS32 nb_entries;
-    UNS32 szData;
-    UNS8* dcf;
+    uint8_t* dcfend;
+    uint32_t dcf_header;
+    uint32_t nb_entries;
+    uint32_t szData;
+    uint8_t* dcf;
 
     if(!d->dcf_odentry)
     {
         return 0;
     }
-        
+
     if(nodeId > d->dcf_odentry->bSubCount)
     {
         return 0;
     }
-        
+
     szData = d->dcf_odentry->pSubindex[nodeId].size;
-    if (szData < sizeof(UNS32))
+    if (szData < sizeof(uint32_t))
     {
         return 0;
     }
 
-    dcf = (UNS8*)d->dcf_odentry->pSubindex[nodeId].pObject;
-    memcpy(&dcf_header, dcf, sizeof(UNS32));
+    dcf = (uint8_t*)d->dcf_odentry->pSubindex[nodeId].pObject;
+    memcpy(&dcf_header, dcf, sizeof(uint32_t));
     nb_entries = UNS32_LE(dcf_header);
     dcfend = dcf + szData;
-    if((UNS8*)d->dcf_cursor + 7 < (UNS8*)dcfend && d->dcf_entries_count < nb_entries)
+    if((uint8_t*)d->dcf_cursor + 7 < (uint8_t*)dcfend && d->dcf_entries_count < nb_entries)
     {
-    /* DCF data may not be 32/16b aligned, 
-    * we cannot directly dereference d->dcf_cursor 
-    * as UNS16 or UNS32 
+    /* DCF data may not be 32/16b aligned,
+    * we cannot directly dereference d->dcf_cursor
+    * as uint16_t or uint32_t
     * Do it byte per byte taking care on endianess*/
 #ifdef CANOPEN_BIG_ENDIAN
-        dcf_entry->Index = *(d->dcf_cursor++) << 8 | 
-     	                   *(d->dcf_cursor++);
+        dcf_entry->Index = *(d->dcf_cursor++) << 8 |
+	                   *(d->dcf_cursor++);
 #else
         memcpy(&dcf_entry->Index, d->dcf_cursor,2);
             d->dcf_cursor+=2;
 #endif
-        
+
         dcf_entry->Subindex = *(d->dcf_cursor++);
 
 #ifdef CANOPEN_BIG_ENDIAN
-        dcf_entry->Size = *(d->dcf_cursor++) << 24 | 
-                          *(d->dcf_cursor++) << 16 | 
-                          *(d->dcf_cursor++) << 8 | 
+        dcf_entry->Size = *(d->dcf_cursor++) << 24 |
+                          *(d->dcf_cursor++) << 16 |
+                          *(d->dcf_cursor++) << 8 |
                           *(d->dcf_cursor++);
 #else
         memcpy(&dcf_entry->Size, d->dcf_cursor,4);
         d->dcf_cursor+=4;
 #endif
 
-    // if ((UNS32)(dcfend - d->dcf_cursor) < dcf_entry->Size)
+    // if ((uint32_t)(dcfend - d->dcf_cursor) < dcf_entry->Size)
     // {
     //     return 0;
     // }
@@ -329,21 +330,21 @@ UNS8 get_next_DCF_data(CO_Data *d, dcf_entry_t *dcf_entry, UNS8 nodeId)
     return 0;
 }
 
-static UNS8 write_consise_dcf_next_entry(CO_Data *d, UNS8 nodeId)
+static uint8_t write_consise_dcf_next_entry(CO_Data *d, uint8_t nodeId)
 {
-    UNS8 Ret;
+    uint8_t Ret;
     dcf_entry_t dcf_entry;
     if(!get_next_DCF_data(d, &dcf_entry, nodeId))
     {
         return 0;
     }
-        
+
     Ret = writeNetworkDictCallBackAI(d, /* CO_Data *d*/
-                    nodeId, /* UNS8 nodeId*/
-                    dcf_entry.Index, /* UNS16 index*/
-                    dcf_entry.Subindex, /* UNS8 subindex*/
-                    dcf_entry.Size, /* UNS32 count*/
-                    0, /* UNS8 dataType*/
+                    nodeId, /* uint8_t nodeId*/
+                    dcf_entry.Index, /* uint16_t index*/
+                    dcf_entry.Subindex, /* uint8_t subindex*/
+                    dcf_entry.Size, /* uint32_t count*/
+                    0, /* uint8_t dataType*/
                     dcf_entry.Data,/* void *data*/
                     CheckSDOAndContinue,/* Callback*/
                     0,   /* no endianize*/
@@ -355,17 +356,17 @@ static UNS8 write_consise_dcf_next_entry(CO_Data *d, UNS8 nodeId)
     return 1;
 }
 
-static UNS8 read_consise_dcf_next_entry(CO_Data *d, UNS8 nodeId)
+static uint8_t read_consise_dcf_next_entry(CO_Data *d, uint8_t nodeId)
 {
-    UNS8 Ret;
+    uint8_t Ret;
     dcf_entry_t dcf_entry;
     if(!get_next_DCF_data(d, &dcf_entry, nodeId))
         return 0;
     Ret = readNetworkDictCallbackAI(d, /* CO_Data *d*/
-                   nodeId, /* UNS8 nodeId*/
-                   dcf_entry.Index, /* UNS16 index*/
-                   dcf_entry.Subindex, /* UNS8 subindex*/
-                   0, /* UNS8 dataType*/
+                   nodeId, /* uint8_t nodeId*/
+                   dcf_entry.Index, /* uint16_t index*/
+                   dcf_entry.Subindex, /* uint8_t subindex*/
+                   0, /* uint8_t dataType*/
                    CheckSDOAndContinue,/* Callback*/
                    0); /* no block mode */
     if(Ret)
@@ -375,16 +376,16 @@ static UNS8 read_consise_dcf_next_entry(CO_Data *d, UNS8 nodeId)
     return 1;
 }
 
-void SaveNode(CO_Data *d, UNS8 nodeId)
+void SaveNode(CO_Data *d, uint8_t nodeId)
 {
-    UNS8 Ret;
-    UNS32 data=0x65766173;
+    uint8_t Ret;
+    uint32_t data=0x65766173;
     Ret = writeNetworkDictCallBackAI(d, /* CO_Data *d*/
-                    nodeId, /* UNS8 nodeId*/
-                    0x1010, /* UNS16 index*/
-                    1, /* UNS8 subindex*/
-                    4, /* UNS8 count*/
-                    0, /* UNS8 dataType*/
+                    nodeId, /* uint8_t nodeId*/
+                    0x1010, /* uint16_t index*/
+                    1, /* uint8_t subindex*/
+                    4, /* uint8_t count*/
+                    0, /* uint8_t dataType*/
                     (void *)&data,/* void *data*/
                     CheckSDOAndContinue,/* Callback*/
                     0,   /* no endianize*/

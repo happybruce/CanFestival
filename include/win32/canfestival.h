@@ -23,6 +23,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #ifndef CANFESTIVAL_H_
 #define CANFESTIVAL_H_
 
+#include <stdint.h>
+
 #include "timerscfg.h"
 #include "can_driver.h"
 #include "timers_driver.h"
@@ -31,11 +33,11 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 typedef HINSTANCE LIB_HANDLE;
 struct CO_Data;
 
-UNS8 UnLoadCanDriver(LIB_HANDLE handle);
+uint8_t UnLoadCanDriver(LIB_HANDLE handle);
 LIB_HANDLE LoadCanDriver(LPCSTR driver_name);
-UNS8 canSend(CAN_PORT port, Message *m);
+uint8_t canSend(CAN_PORT port, Message *m);
 CAN_PORT canOpen(s_BOARD *board, CO_Data * d);
 int canClose(CO_Data * d);
-UNS8 canChangeBaudRate(CAN_PORT port, char* baud);
+uint8_t canChangeBaudRate(CAN_PORT port, char* baud);
 
 #endif /*CANFESTIVAL_H_*/

@@ -30,6 +30,7 @@
 **
 **
 */
+#include <stdint.h>
 #include "nmtMaster.h"
 #include "sysdep.h"
 #include "def.h"
@@ -46,7 +47,7 @@
 **
 ** @return
 **/
-UNS8 masterSendNMTstateChange(CO_Data *d, UNS8 nodeId, UNS8 cs)
+uint8_t masterSendNMTstateChange(CO_Data *d, uint8_t nodeId, uint8_t cs)
 {
     Message m;
 
@@ -71,12 +72,12 @@ UNS8 masterSendNMTstateChange(CO_Data *d, UNS8 nodeId, UNS8 cs)
 **
 ** @return
 **/
-UNS8 masterSendNMTnodeguard(CO_Data *d, UNS8 nodeId)
+uint8_t masterSendNMTnodeguard(CO_Data *d, uint8_t nodeId)
 {
     Message m;
 
     /* message configuration */
-    UNS16 tmp = nodeId | (NODE_GUARD << 7); 
+    uint16_t tmp = nodeId | (NODE_GUARD << 7);
     m.cob_id = UNS16_LE(tmp);
     m.rtr = REQUEST;
     m.len = 0;
@@ -94,7 +95,7 @@ UNS8 masterSendNMTnodeguard(CO_Data *d, UNS8 nodeId)
 **
 ** @return
 **/
-UNS8 masterRequestNodeState(CO_Data *d, UNS8 nodeId)
+uint8_t masterRequestNodeState(CO_Data *d, uint8_t nodeId)
 {
     /* FIXME: should warn for bad toggle bit. */
 
@@ -105,9 +106,9 @@ UNS8 masterRequestNodeState(CO_Data *d, UNS8 nodeId)
                                         */
 
     if (nodeId == 0) /* NMT broadcast */
-    { 
-        UNS8 i = 0;
-        for (i = 0 ; i < NMT_MAX_NODE_ID ; i++) 
+    {
+        uint8_t i = 0;
+        for (i = 0 ; i < NMT_MAX_NODE_ID ; i++)
         {
             d->NMTable[i] = Unknown_state;
         }

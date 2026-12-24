@@ -25,17 +25,18 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #define eprintf(...) printf (__VA_ARGS__)
 #endif
 
+#include <stdint.h>
 #include "canfestival.h"
 
 void help(void);
-void StartNode(UNS8);
-void StopNode(UNS8);
-void ResetNode(UNS8);
+void StartNode(uint8_t);
+void StopNode(uint8_t);
+void ResetNode(uint8_t);
 void DiscoverNodes(void);
-void CheckReadInfoSDO(CO_Data*, UNS8);
-void GetSlaveNodeInfo(UNS8);
-void CheckReadSDO(CO_Data*, UNS8);
-void CheckWriteSDO(CO_Data*, UNS8);
+void CheckReadInfoSDO(CO_Data*, uint8_t);
+void GetSlaveNodeInfo(uint8_t);
+void CheckReadSDO(CO_Data*, uint8_t);
+void CheckWriteSDO(CO_Data*, uint8_t);
 void ReadDeviceEntry(char*);
 void WriteDeviceEntry(char*);
 void SleepFunction(int);

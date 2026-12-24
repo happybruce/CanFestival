@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -35,9 +35,11 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *  @brief The Object Dictionary is the heart of each CANopen device containing all communication and application objects.
  *  @ingroup userapi
  */
- 
+
 #ifndef __OBJ_ACCESS_H__
 #define __OBJ_ACCESS_H__
+
+#include <stdint.h>
 
 #include "applicfg.h"
 #include "declaration.h"
@@ -48,15 +50,15 @@ extern "C" {
 #endif
 
 // Function pointer type
-typedef UNS32 (*valueRangeTest_t)(UNS8 typeValue, void* Value);
-typedef UNS32 (*storeODSubIndex_t)(CO_Data *d, UNS16 wIndex, UNS8 bSubindex);
-typedef UNS32 (*onWrDomainInd_t)(CO_Data *d, UNS16 wIndex, UNS8 bSubindex, UNS32 offset, UNS32 nbBytes, UNS8 *data);
+typedef uint32_t (*valueRangeTest_t)(uint8_t typeValue, void* Value);
+typedef uint32_t (*storeODSubIndex_t)(CO_Data *d, uint16_t wIndex, uint8_t bSubindex);
+typedef uint32_t (*onWrDomainInd_t)(CO_Data *d, uint16_t wIndex, uint8_t bSubindex, uint32_t offset, uint32_t nbBytes, uint8_t *data);
 
-UNS32 dummy_storeODSubIndex(CO_Data *d, UNS16 wIndex, UNS8 bSubindex);
+uint32_t dummy_storeODSubIndex(CO_Data *d, uint16_t wIndex, uint8_t bSubindex);
 
 /**
  * @brief Print MSG_WAR logs if an object dictionary access error occurs.
- * 
+ *
  * You must uncomment the lines in the file objaccess.c :\n
  * //\#define DEBUG_CAN\n
  * //\#define DEBUG_WAR_CONSOLE_ON\n
@@ -70,30 +72,30 @@ UNS32 dummy_storeODSubIndex(CO_Data *d, UNS16 wIndex, UNS8 bSubindex);
  * @param sizeDataGiven Size of data provided by the user.
  * @param code error code to print. (SDO abort code. See file def.h)
  * @return
- */ 
-UNS8 accessDictionaryError(UNS16 index, UNS8 subIndex, 
-              UNS32 sizeDataDict, UNS32 sizeDataGiven, UNS32 code);
+ */
+uint8_t accessDictionaryError(uint16_t index, uint8_t subIndex,
+              uint32_t sizeDataDict, uint32_t sizeDataGiven, uint32_t code);
 
 
 /**
  * @brief _getODentry() reads an entry from the object dictionary.\n
- * 
+ *
  *    use getODentry() macro to read from object and endianize
- *    use readLocalDict() macro to read from object and not endianize   
+ *    use readLocalDict() macro to read from object and not endianize
  *
  * @code
  * // Example usage:
- * UNS8  *pbData;
- * UNS8 length;
- * UNS32 returnValue;
+ * uint8_t  *pbData;
+ * uint8_t length;
+ * uint32_t returnValue;
  *
- * returnValue = getODentry( (UNS16)0x100B, (UNS8)1, 
- * (void * *)&pbData, (UNS8 *)&length );
+ * returnValue = getODentry( (uint16_t)0x100B, (uint8_t)1,
+ * (void * *)&pbData, (uint8_t *)&length );
  * if( returnValue != SUCCESSFUL )
  * {
  *     // error handling
  * }
- * @endcode 
+ * @endcode
  * @param *d Pointer to a CAN object data structure
  * @param wIndex The index in the object dictionary where you want to read
  *               an entry
@@ -110,21 +112,21 @@ UNS8 accessDictionaryError(UNS16 index, UNS8 subIndex,
  *                    [Not used today. Put always 0].
  * @param Endianize  When not 0, data is endianized into network byte order
  *                   when 0, data is not endianized and copied in machine native
- *                   endianness 
- * @return 
- * - OD_SUCCESSFUL is returned upon success. 
+ *                   endianness
+ * @return
+ * - OD_SUCCESSFUL is returned upon success.
  * - SDO abort code is returned if error occurs . (See file def.h)
  */
-UNS32 _getODentry(CO_Data *d,
-              UNS16 wIndex,
-              UNS8 bSubindex,
+uint32_t _getODentry(CO_Data *d,
+              uint16_t wIndex,
+              uint8_t bSubindex,
               void *pDestData,
-              UNS32 *pExpectedSize,
-              UNS8 *pDataType,
-              UNS8 checkAccess,
-              UNS8 endianize);
+              uint32_t *pExpectedSize,
+              uint8_t *pDataType,
+              uint8_t checkAccess,
+              uint8_t endianize);
 
-/** 
+/**
  * @ingroup od
  * @brief getODentry() to read from object and endianize
  * @param OD Pointer to a CAN object data structure
@@ -141,7 +143,7 @@ UNS32 _getODentry(CO_Data *d,
  * @param pDataType Pointer to the type of the data. See objdictdef.h
  * @param checkAccess Flag that indicates whether access rights must be checked (0: no, non-zero: yes)
  * @return
- * - OD_SUCCESSFUL is returned upon success. 
+ * - OD_SUCCESSFUL is returned upon success.
  * - SDO abort code is returned if error occurs . (See file def.h)
  */
 #ifndef getODentry
@@ -151,11 +153,11 @@ UNS32 _getODentry(CO_Data *d,
                      pDataType, checkAccess, 1)
 #endif
 
-/** 
+/**
  * @ingroup od
  * @brief readLocalDict() reads an entry from the object dictionary, but in
  * contrast to getODentry(), readLocalDict() doesn't endianize entry and reads
- * entry in machine native endianness. 
+ * entry in machine native endianness.
  * @param OD Pointer to a CAN object data structure
  * @param wIndex The index in the object dictionary where you want to read
  *                an entry
@@ -170,8 +172,8 @@ UNS32 _getODentry(CO_Data *d,
  * @param pDataType Pointer to the type of the data. See objdictdef.h
  * @param checkAccess if non-zero, do not read if the data is Write Only
  *                    [Not used today. Put always 0].
- * @return 
- * - OD_SUCCESSFUL is returned upon success. 
+ * @return
+ * - OD_SUCCESSFUL is returned upon success.
  * - SDO abort code is returned if error occurs . (See file def.h)
  */
 #ifndef readLocalDict
@@ -194,28 +196,28 @@ UNS32 _getODentry(CO_Data *d,
  *                     be copied into the object dictionary
  * @param pExpectedSize The size of the value (in Byte).
  * @param checkAccess Flag that indicates whether access rights must be checked (0: no, non-zero: yes)
- * @return 
- * - OD_SUCCESSFUL is returned upon success. 
+ * @return
+ * - OD_SUCCESSFUL is returned upon success.
  * - SDO abort code is returned if error occurs . (See file def.h)
  */
-UNS32 _setODentry(CO_Data *d,
-              UNS16 wIndex,
-              UNS8 bSubindex,
+uint32_t _setODentry(CO_Data *d,
+              uint16_t wIndex,
+              uint8_t bSubindex,
               void *pSourceData,
-              UNS32 *pExpectedSize,
-              UNS8 checkAccess,
-              UNS8 endianize);
+              uint32_t *pExpectedSize,
+              uint8_t checkAccess,
+              uint8_t endianize);
 
 /**
  * @ingroup od
- * @brief setODentry converts SourceData from network byte order to machine native 
+ * @brief setODentry converts SourceData from network byte order to machine native
  * format, and writes that to OD.
  * @code
  * // Example usage:
- * UNS8 B;
+ * uint8_t B;
  * B = 0xFF; // set transmission type
  *
- * retcode = setODentry( (UNS16)0x1800, (UNS8)2, &B, sizeof(UNS8), 1 );
+ * retcode = setODentry( (uint16_t)0x1800, (uint8_t)2, &B, sizeof(uint8_t), 1 );
  * @endcode
  * @param d Pointer to a CAN object data structure
  * @param wIndex The index in the object dictionary where you want to write
@@ -228,8 +230,8 @@ UNS32 _setODentry(CO_Data *d,
  *                     be copied into the object dictionary
  * @param pExpectedSize The size of the value (in Byte).
  * @param checkAccess Flag that indicates whether access rights must be checked (0: no, non-zero: yes)
- * @return 
- * - OD_SUCCESSFUL is returned upon success. 
+ * @return
+ * - OD_SUCCESSFUL is returned upon success.
  * - SDO abort code is returned if error occurs . (See file def.h)
  */
 #ifndef setODentry
@@ -239,7 +241,7 @@ UNS32 _setODentry(CO_Data *d,
                   checkAccess, 1)
 #endif
 
-/** @fn UNS32 writeLocalDict(d, wIndex, bSubindex, pSourceData, pExpectedSize, checkAccess)
+/** @fn uint32_t writeLocalDict(d, wIndex, bSubindex, pSourceData, pExpectedSize, checkAccess)
  * @ingroup od
  * @hideinitializer
  * @brief Writes machine native SourceData to OD.
@@ -254,16 +256,16 @@ UNS32 _setODentry(CO_Data *d,
  *                     be copied into the object dictionary
  * @param pExpectedSize The size of the value (in Byte).
  * @param checkAccess Flag that indicates whether access rights must be checked (0: no, non-zero: yes)
- * @return 
- * - OD_SUCCESSFUL is returned upon success. 
+ * @return
+ * - OD_SUCCESSFUL is returned upon success.
  * - SDO abort code is returned if error occurs . (See file def.h)
  * \n\n
  * @code
  * // Example usage:
- * UNS8 B;
+ * uint8_t B;
  * B = 0xFF; // set transmission type
  *
- * retcode = writeLocalDict( (UNS16)0x1800, (UNS8)2, &B, sizeof(UNS8), 1 );
+ * retcode = writeLocalDict( (uint16_t)0x1800, (uint8_t)2, &B, sizeof(uint8_t), 1 );
  * @endcode
  */
 #ifndef writeLocalDict
@@ -272,7 +274,7 @@ UNS32 _setODentry(CO_Data *d,
 #endif
 
 
-UNS32 RegisterSetODentryCallBack(CO_Data *d, UNS16 wIndex, UNS8 bSubindex, ODCallback_t Callback);
+uint32_t RegisterSetODentryCallBack(CO_Data *d, uint16_t wIndex, uint8_t bSubindex, ODCallback_t Callback);
 
 #ifdef __cplusplus
 }

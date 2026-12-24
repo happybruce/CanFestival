@@ -23,6 +23,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #ifndef __CANFESTIVAL_TIMER_H__
 #define __CANFESTIVAL_TIMER_H__
 
+#include <stdint.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -32,7 +34,7 @@ extern "C" {
 #include "declaration.h"
 
 
-#define TIMER_HANDLE INTEGER16
+#define TIMER_HANDLE int16_t
 
 /* --------- types and constants definitions --------- */
 #define TIMER_FREE   0
@@ -42,13 +44,13 @@ extern "C" {
 
 #define TIMER_NONE -1
 
-typedef void (*TimerCallback_t)(CO_Data *d, UNS32 id);
+typedef void (*TimerCallback_t)(CO_Data *d, uint32_t id);
 
 struct struct_s_timer_entry {
-    UNS8 state;
+    uint8_t state;
     CO_Data *d;
     TimerCallback_t callback; /* The callback func. */
-    UNS32 id; /* The callback func. */
+    uint32_t id; /* The callback func. */
     TIMEVAL val;
     TIMEVAL interval; /* Periodicity */
 };
@@ -67,7 +69,7 @@ typedef struct struct_s_timer_entry s_timer_entry;
  * @param period Call periodically the callback function
  * @return handle The timer handle
  */
-TIMER_HANDLE SetAlarm(CO_Data *d, UNS32 id, TimerCallback_t callback, TIMEVAL value, TIMEVAL period);
+TIMER_HANDLE SetAlarm(CO_Data *d, uint32_t id, TimerCallback_t callback, TIMEVAL value, TIMEVAL period);
 
 /**
  * @ingroup timer

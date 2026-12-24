@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #define DEBUG_WAR_CONSOLE_ON
 #define DEBUG_ERR_CONSOLE_ON
 
+#include <stdint.h>
 #include <stddef.h> /* for NULL */
 
 #include "../include/hcs12/asm-m68hc12/portsaccess.h"
@@ -42,15 +43,15 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 
 
-volatile static Message stackMsgRcv[NB_LINE_CAN][MAX_STACK_MSG_RCV]; 
+volatile static Message stackMsgRcv[NB_LINE_CAN][MAX_STACK_MSG_RCV];
 volatile static t_pointerStack ptrMsgRcv[NB_LINE_CAN];
- 
+
 volatile static TIMEVAL last_time_set = TIMEVAL_MAX;
-static UNS8 timer_is_set = 0;
+static uint8_t timer_is_set = 0;
 
 /* Prototypes */
-UNS8 f_can_receive(UNS8 notused, Message *m);
-UNS8 canSend(UNS8 notused, Message *m);
+uint8_t f_can_receive(uint8_t notused, Message *m);
+uint8_t canSend(uint8_t notused, Message *m);
 void __attribute__((interrupt)) timer4Hdl (void);
 
 #define max(a,b) a>b?a:b
@@ -59,7 +60,7 @@ void __attribute__((interrupt)) timer4Hdl (void);
 void setTimer(TIMEVAL value)
 {
   IO_PORTS_16(TC4H) += value;
-  timer_is_set = 1; 
+  timer_is_set = 1;
 }
 
 /******************************************************************************/
@@ -79,12 +80,12 @@ void resetTimer(void)
 void initTimer(void)
 {
   lock();   // Inhibition of interruptions
- 
+
   // Configure the timer channel 4
   IO_PORTS_8(TIOS) |= 0x10; // Canal 4 in output
   IO_PORTS_8(TCTL1) &= ~(0x01 + 0x02); // Canal 4 unconnected to pin output
   IO_PORTS_8(TIE) |= 0x10; // allow interruption channel 4
-  IO_PORTS_8(TSCR2) |= 0X05; // Pre-scaler = 32 
+  IO_PORTS_8(TSCR2) |= 0X05; // Pre-scaler = 32
                              // If this value is changed, change must be done also
                              // in void __attribute__((interrupt)) timer4Hdl (void)
 
@@ -99,7 +100,7 @@ void __attribute__((interrupt)) timer4Hdl (void)
   last_time_set = IO_PORTS_16(TC4H);
   IO_PORTS_8(TFLG1) = 0x10; // RAZ flag interruption timer channel 4
   // Compute the next event : When the timer reach the value of TC4, an interrupt is
-  // started 
+  // started
   //IO_PORTS_16(TC4H) += 250; // To have an interruption every 1 ms
   //timerInterrupt(0);
   //MSG_WAR(0xFFFF, "timer4 IT", 0);
@@ -114,8 +115,8 @@ void __attribute__((interrupt)) timer4Hdl (void)
 /******************************************************************************/
 void initSCI_0(void)
 {
-  IO_PORTS_16(SCI0 + SCIBDH) = 
-    ((1000000 / SERIAL_SCI0_BAUD_RATE) * BUS_CLOCK) >> 4 ;  
+  IO_PORTS_16(SCI0 + SCIBDH) =
+    ((1000000 / SERIAL_SCI0_BAUD_RATE) * BUS_CLOCK) >> 4 ;
   IO_PORTS_8(SCI0  + SCICR1) = 0;    // format 8N1
   IO_PORTS_8(SCI0  + SCICR2) = 0x08; // Transmit enable only
 }
@@ -123,8 +124,8 @@ void initSCI_0(void)
 /******************************************************************************/
 void initSCI_1(void)
 {
-  IO_PORTS_16(SCI1 + SCIBDH) = 
-    ((1000000 / SERIAL_SCI1_BAUD_RATE) * BUS_CLOCK) >> 4 ;  
+  IO_PORTS_16(SCI1 + SCIBDH) =
+    ((1000000 / SERIAL_SCI1_BAUD_RATE) * BUS_CLOCK) >> 4 ;
   IO_PORTS_8(SCI1  + SCICR1) = 0;    // format 8N1
   IO_PORTS_8(SCI1  + SCICR2) = 0x08; // Transmit enable only
 }
@@ -159,14 +160,14 @@ hex_convert (char *buf, unsigned long value, char lastCar)
 }
 
 /******************************************************************************/
-void printSCI_str(char sci, const char * str) 
+void printSCI_str(char sci, const char * str)
 {
   char i = 0;
-  
+
   while ((*(str + i) != 0) && (i < 0xFF)) {
     if (*(str + i) == '\n')
       {
-	while ((IO_PORTS_8(sci + SCISR1) & 0X80) == 0); // wait if buffer not empty	
+	while ((IO_PORTS_8(sci + SCISR1) & 0X80) == 0); // wait if buffer not empty
 	IO_PORTS_8(sci + SCIDRL) = 13; // return to start of line
       }
     while ((IO_PORTS_8(sci + SCISR1) & 0X80) == 0); // wait if buffer not empty
@@ -176,7 +177,7 @@ void printSCI_str(char sci, const char * str)
 }
 
 /******************************************************************************/
-void printSCI_nbr(char sci, unsigned long nbr, char lastCar) 
+void printSCI_nbr(char sci, unsigned long nbr, char lastCar)
 {
   char strNbr[12];
   hex_convert(strNbr, nbr, lastCar);
@@ -207,17 +208,17 @@ void initHCS12(void)
 }
 
 /***************************************************************************/
-char canAddIdToFilter(UNS16 adrCAN, UNS8 nFilter, UNS16 id)
+char canAddIdToFilter(uint16_t adrCAN, uint8_t nFilter, uint16_t id)
 {
-  UNS8 fiMsb;
-  UNS8 fiLsb;
-  UNS8 idMsb = (UNS8) (id >> 3);
-  UNS8 idLsb = (UNS8) (id << 5);
+  uint8_t fiMsb;
+  uint8_t fiLsb;
+  uint8_t idMsb = (uint8_t) (id >> 3);
+  uint8_t idLsb = (uint8_t) (id << 5);
 
   if (! canTestInitMode(adrCAN)) {
     /* Error because not init mode */
     MSG_WAR(0X2600, "Not in init mode ", 0);
-    return 1;   
+    return 1;
   }
   switch (nFilter) {
     case 0:
@@ -230,7 +231,7 @@ char canAddIdToFilter(UNS16 adrCAN, UNS8 nFilter, UNS16 id)
       nFilter = CANIDAR4; /* Second bank */
       break;
     case 3:
-      nFilter = CANIDAR6; /* Second bank */   
+      nFilter = CANIDAR6; /* Second bank */
   }
   if (! IO_PORTS_16(adrCAN + nFilter)) {
     /* if CANIDARx = 0 */
@@ -247,12 +248,12 @@ char canAddIdToFilter(UNS16 adrCAN, UNS8 nFilter, UNS16 id)
 }
 
 /***************************************************************************/
-char canChangeFilter(UNS16 adrCAN, canBusFilterInit fi)
+char canChangeFilter(uint16_t adrCAN, canBusFilterInit fi)
 {
   /* If not in init mode, go to sleep before going in init mode*/
   if (! canTestInitMode(adrCAN)) {
     canSleepMode(adrCAN);
-    canInitMode(adrCAN); 
+    canInitMode(adrCAN);
   }
   //update the filters configuration
   canInitFilter(adrCAN, fi);
@@ -263,7 +264,7 @@ char canChangeFilter(UNS16 adrCAN, canBusFilterInit fi)
 }
 
 /***************************************************************************/
-char canEnable(UNS16 adrCAN)
+char canEnable(uint16_t adrCAN)
 {
   /* Register CANCTL1
   bit 7 : 1 MSCAN enabled
@@ -274,23 +275,23 @@ char canEnable(UNS16 adrCAN)
 }
 
 /***************************************************************************/
-char canInit(UNS16 adrCAN, canBusInit bi)
+char canInit(uint16_t adrCAN, canBusInit bi)
 {
   /* If not in init mode, go to sleep before going in init mode*/
   if (! canTestInitMode(adrCAN)) {
     canSleepMode(adrCAN);
-    canInitMode(adrCAN); 
+    canInitMode(adrCAN);
   }
-  
+
   canEnable(adrCAN);                  /* Does nothing if already enable */
      /* The most secure way to go in init mode : put before MSCAN in sleep mode */
       //canSleepMode(adrCAN);
-     /* Put MSCAN in Init mode */ 
+     /* Put MSCAN in Init mode */
      //canInitMode(adrCAN);
-  canInitClock(adrCAN, bi.clk); 
+  canInitClock(adrCAN, bi.clk);
   /* Init CANCTL1 register. Must be in init mode */
   IO_PORTS_8(adrCAN + CANCTL1) &=0xC4;// 0xCB; /* Clr the bits that may be modified */
-  IO_PORTS_8(adrCAN + CANCTL1) = (bi.cane << 7) | (bi.loopb << 5 ) | 
+  IO_PORTS_8(adrCAN + CANCTL1) = (bi.cane << 7) | (bi.loopb << 5 ) |
     (bi.listen << 4) | (bi.wupm << 2);
   /* Initialize the filters for received msgs */
   /* We should decide to accept all the msgs  */
@@ -299,23 +300,23 @@ char canInit(UNS16 adrCAN, canBusInit bi)
   canInitModeQ(adrCAN);
   /* Init CANCTL0 register. MSCAN must not be in init mode */
   /* Do not change the value of wupe (should be 0) and slprq (should be 1) */
-  /* Do not change the value of initrq (should be 0) */	
+  /* Do not change the value of initrq (should be 0) */
   /* rxfrm is cleared, mupe also (should be before)*/
     IO_PORTS_8(adrCAN + CANCTL0) &= 0x53; /* Clr the bits that may be modified */
     IO_PORTS_8(adrCAN + CANCTL0) = (bi.cswai << 5) | (bi.time << 3);
     canSetInterrupt(adrCAN);
     canInitModeQ(adrCAN); /* Leave the init mode */
-    canSleepModeQ(adrCAN); /* Leave the sleep mode */    
+    canSleepModeQ(adrCAN); /* Leave the sleep mode */
   return 0;
 }
 
 /***************************************************************************/
-char canInitClock(UNS16 adrCAN, canBusTime clk)
+char canInitClock(uint16_t adrCAN, canBusTime clk)
 {
   if (! canTestInitMode(adrCAN)) {
     /* Not in Init mode */
     MSG_WAR(0X2601, "not in init mode ", 0);
-    return 1;   
+    return 1;
   }
   /* Set or reset CLKSRC (register CANCTL1). Does not change the other bits*/
   clk.clksrc = clk.clksrc << 6;
@@ -326,23 +327,23 @@ char canInitClock(UNS16 adrCAN, canBusTime clk)
   IO_PORTS_8(adrCAN + CANBTR0) = (clk.sjw << 6) | (clk.brp);
   /* Build the CANBTR1 register */
   IO_PORTS_8(adrCAN + CANBTR1) = 0x00;        /* Clear before changes */
-  IO_PORTS_8(adrCAN + CANBTR1) = (clk.samp << 7) | (clk.tseg2 << 4) | 
-    (clk.tseg1);  
+  IO_PORTS_8(adrCAN + CANBTR1) = (clk.samp << 7) | (clk.tseg2 << 4) |
+    (clk.tseg1);
   return 0;
 }
 
 /***************************************************************************/
-char canInit1Filter(UNS16 adrCAN, UNS8 nFilter, UNS16 ar, UNS16 mr)
+char canInit1Filter(uint16_t adrCAN, uint8_t nFilter, uint16_t ar, uint16_t mr)
 {
   if (! canTestInitMode(adrCAN)) {
     /* Error because not init mode */
     MSG_WAR(0X2602, "not in init mode ", 0);
-    return 1;   
+    return 1;
   }
   switch (nFilter) {
     case 0:
       nFilter = CANIDAR0; /* First  bank */
-      break; 
+      break;
     case 1:
       nFilter = CANIDAR2; /* First  bank */
       break;
@@ -350,23 +351,23 @@ char canInit1Filter(UNS16 adrCAN, UNS8 nFilter, UNS16 ar, UNS16 mr)
       nFilter = CANIDAR4; /* Second bank */
       break;
     case 3:
-      nFilter = CANIDAR6; /* Second bank */   
+      nFilter = CANIDAR6; /* Second bank */
   }
   /* address of CANIDARx */
-  IO_PORTS_8(adrCAN + nFilter)     = (UNS8) (ar >> 8);
-  IO_PORTS_8(adrCAN + nFilter + 1) = (UNS8) (ar);
-  IO_PORTS_8(adrCAN + nFilter + 4) = (UNS8) (mr >> 8);
-  IO_PORTS_8(adrCAN + nFilter + 5) = (UNS8) (mr);
+  IO_PORTS_8(adrCAN + nFilter)     = (uint8_t) (ar >> 8);
+  IO_PORTS_8(adrCAN + nFilter + 1) = (uint8_t) (ar);
+  IO_PORTS_8(adrCAN + nFilter + 4) = (uint8_t) (mr >> 8);
+  IO_PORTS_8(adrCAN + nFilter + 5) = (uint8_t) (mr);
   return 0;
 }
 
 /***************************************************************************/
-char canInitFilter(UNS16 adrCAN, canBusFilterInit fi)
+char canInitFilter(uint16_t adrCAN, canBusFilterInit fi)
 {
 if (! canTestInitMode(adrCAN)) {
     /* Error because not init mode */
     MSG_WAR(0X2603, "not in init mode ", 0);
-    return 1;   
+    return 1;
   }
   IO_PORTS_8(adrCAN + CANIDAC)  = fi.idam << 4;
   IO_PORTS_8(adrCAN + CANIDAR0) = fi.canidar0;
@@ -389,29 +390,29 @@ if (! canTestInitMode(adrCAN)) {
 }
 
 /***************************************************************************/
-char canInitMode(UNS16 adrCAN)
+char canInitMode(uint16_t adrCAN)
 {
-  IO_PORTS_8(adrCAN + CANCTL0) |= 0x01; /* Set the bit INITRQ */ 
+  IO_PORTS_8(adrCAN + CANCTL0) |= 0x01; /* Set the bit INITRQ */
   while (! canTestInitMode(adrCAN)) {
   }
   return 0;
 }
 
 /***************************************************************************/
-char canInitModeQ(UNS16 adrCAN)
+char canInitModeQ(uint16_t adrCAN)
 {
-  IO_PORTS_8(adrCAN + CANCTL0) &= 0xFE; /* Clear the bit INITRQ */ 
+  IO_PORTS_8(adrCAN + CANCTL0) &= 0xFE; /* Clear the bit INITRQ */
   while (canTestInitMode(adrCAN)) {
   }
   return 0;
 }
 
 /***************************************************************************/
-char canMsgTransmit(UNS16 adrCAN, Message msg)
+char canMsgTransmit(uint16_t adrCAN, Message msg)
 {
   /* Remind : only CAN A msg implemented. ie id on 11 bits, not 29 */
-  UNS8 cantflg;
-  UNS8 i;
+  uint8_t cantflg;
+  uint8_t i;
   /* Looking for a free buffer */
   cantflg = IO_PORTS_8(adrCAN + CANTFLG);
   if ( cantflg == 0) { /* all the TXEx are set */
@@ -422,40 +423,40 @@ char canMsgTransmit(UNS16 adrCAN, Message msg)
     /* Selecting a buffer */
     IO_PORTS_8(adrCAN + CANTBSEL) = cantflg;
     /* We put ide = 0 because id is on 11 bits only */
-     IO_PORTS_8(adrCAN + CANTRSID) = (UNS8)(msg.cob_id >> 3);
-    IO_PORTS_8(adrCAN + CANTRSID + 1) = (UNS8)((msg.cob_id << 5)|
+     IO_PORTS_8(adrCAN + CANTRSID) = (uint8_t)(msg.cob_id >> 3);
+    IO_PORTS_8(adrCAN + CANTRSID + 1) = (uint8_t)((msg.cob_id << 5)|
     (msg.rtr << 4));
-   
+
     IO_PORTS_8(adrCAN + CANTRSLEN) = msg.len & 0X0F;
     /* For the priority, we put the highter bits of the cob_id */
     IO_PORTS_8(adrCAN + CANTRSPRI) = IO_PORTS_8(adrCAN + CANTRSID);
     for (i = 0 ; i < msg.len ; i++) {
       IO_PORTS_8(adrCAN + CANTRSDTA + i) = msg.data[i];
-    } 
-    /* Transmitting the message */ 
+    }
+    /* Transmitting the message */
     cantflg = IO_PORTS_8(adrCAN + CANTBSEL);/* to know which buf is selected */
-    IO_PORTS_8(adrCAN + CANTBSEL) = 0x00;  
-    IO_PORTS_8(adrCAN + CANTFLG) = cantflg;  /* Ready to transmit ! */  
-  
+    IO_PORTS_8(adrCAN + CANTBSEL) = 0x00;
+    IO_PORTS_8(adrCAN + CANTFLG) = cantflg;  /* Ready to transmit ! */
+
  }
   return 0;
 }
 
 /***************************************************************************/
-char canSetInterrupt(UNS16 adrCAN) 
+char canSetInterrupt(uint16_t adrCAN)
 {
   IO_PORTS_8(adrCAN + CANRIER) = 0X01; /* Allow interruptions on receive */
   IO_PORTS_8(adrCAN + CANTIER) = 0X00; /* disallow  interruptions on transmit */
-  return 0;  
+  return 0;
 }
 /***************************************************************************/
-char canSleepMode(UNS16 adrCAN)
+char canSleepMode(uint16_t adrCAN)
 {
-  IO_PORTS_8(adrCAN + CANCTL0) &= 0xFB;   /* clr the bit WUPE  to avoid a wake-up*/ 
-  IO_PORTS_8(adrCAN + CANCTL0) |= 0x02;   /* Set the bit SLPRQ. go to Sleep !*/ 
+  IO_PORTS_8(adrCAN + CANCTL0) &= 0xFB;   /* clr the bit WUPE  to avoid a wake-up*/
+  IO_PORTS_8(adrCAN + CANCTL0) |= 0x02;   /* Set the bit SLPRQ. go to Sleep !*/
 
    // IO_PORTS_8(adrCAN + CANCTL1) |= 0x04;
-   // IO_PORTS_8(adrCAN + CANCTL0) |= 0x02;   /* Set the bit SLPRQ */ 
+   // IO_PORTS_8(adrCAN + CANCTL0) |= 0x02;   /* Set the bit SLPRQ */
    while ( ! canTestSleepMode(adrCAN)) {
      }
 
@@ -463,59 +464,59 @@ char canSleepMode(UNS16 adrCAN)
 }
 
 /***************************************************************************/
-char canSleepModeQ(UNS16 adrCAN)
+char canSleepModeQ(uint16_t adrCAN)
 {
   if (canTestInitMode(adrCAN)) {
     /* Error because in init mode */
     MSG_WAR(0X2606, "not in init mode ", 0);
-    return 1;   
+    return 1;
   }
-  IO_PORTS_8(adrCAN + CANCTL0) &= 0xFD;   /* clr the bit SLPRQ */ 
+  IO_PORTS_8(adrCAN + CANCTL0) &= 0xFD;   /* clr the bit SLPRQ */
     while ( canTestSleepMode(adrCAN)) {
     }
   return 0;
 }
- 
+
 /***************************************************************************/
-char canSleepWupMode(UNS16 adrCAN)
+char canSleepWupMode(uint16_t adrCAN)
 {
   if (canTestInitMode(adrCAN)) {
     MSG_WAR(0X2607, "not in init mode ", 0);
-    return 1;   
+    return 1;
   }
-  IO_PORTS_8(adrCAN + CANCTL0) |= 0x06;   /* Set the bits WUPE & SLPRQ */ 
+  IO_PORTS_8(adrCAN + CANCTL0) |= 0x06;   /* Set the bits WUPE & SLPRQ */
   while ( ! canTestSleepMode(adrCAN)) {
   }
   return 0;
 }
 
 /***************************************************************************/
-char canTestInitMode(UNS16 adrCAN)
+char canTestInitMode(uint16_t adrCAN)
 {
   return IO_PORTS_8(adrCAN + CANCTL1) & 0x01; /* Test the bit INITAK */
 }
 
 /***************************************************************************/
-char canTestSleepMode(UNS16 adrCAN)
+char canTestSleepMode(uint16_t adrCAN)
 {
   return IO_PORTS_8(adrCAN + CANCTL1) & 0x02; /* Test the bit SLPAK */
 }
 
 /***************************************************************************/
-UNS8 canSend(UNS8 notused, Message *m)
+uint8_t canSend(uint8_t notused, Message *m)
 {
   canMsgTransmit(CANOPEN_LINE_NUMBER_USED, *m);
   return 0;
 }
 
-UNS8 canChangeBaudRate_driver( CAN_HANDLE fd, char* baud)
+uint8_t canChangeBaudRate_driver( CAN_HANDLE fd, char* baud)
 {
     return 0;
 }
 /**************************************************************************/
-UNS8 f_can_receive(UNS8 notused, Message *msgRcv)
-{ 
-  UNS8 i, j;
+uint8_t f_can_receive(uint8_t notused, Message *msgRcv)
+{
+  uint8_t i, j;
 
   switch (CANOPEN_LINE_NUMBER_USED) {
   case CAN0 : j = 0; break;
@@ -530,7 +531,7 @@ UNS8 f_can_receive(UNS8 notused, Message *msgRcv)
     return 0x0; // No new message
 
   /* Increment the reading pointer of the stack */
-  if (ptrMsgRcv[j].r == (MAX_STACK_MSG_RCV - 1)) 
+  if (ptrMsgRcv[j].r == (MAX_STACK_MSG_RCV - 1))
      ptrMsgRcv[j].r = 0;
   else
     ptrMsgRcv[j].r ++;
@@ -550,22 +551,22 @@ UNS8 f_can_receive(UNS8 notused, Message *msgRcv)
 
 void __attribute__((interrupt)) can0HdlTra (void)
 {
- 
+
 }
 
 void __attribute__((interrupt)) can0HdlRcv (void)
-{ 
-  UNS8 i;
+{
+  uint8_t i;
   lock();
   IO_PORTS_8(PORTB) &= ~ 0x40; // led 6 port B : ON
-  UNS8 NewPtrW; 
+  uint8_t NewPtrW;
   /* We are obliged to save the message while the interruption is pending */
   /* Increment the writing stack pointer before writing the msg */
-  if (ptrMsgRcv[0].w == (MAX_STACK_MSG_RCV - 1)) 
+  if (ptrMsgRcv[0].w == (MAX_STACK_MSG_RCV - 1))
     NewPtrW = 0;
   else
     NewPtrW = ptrMsgRcv[0].w + 1;
-  
+
   if (NewPtrW == ptrMsgRcv[0].r) {
     /* The stack is full. The last msg received before this one is lost */
     MSG_WAR(0X1620, "Stack for received msg is full", 0);
@@ -573,14 +574,14 @@ void __attribute__((interrupt)) can0HdlRcv (void)
   }
   else
     ptrMsgRcv[0].w = NewPtrW;
-  
+
   /* Store the message */
   stackMsgRcv[0][ptrMsgRcv[0].w].cob_id = IO_PORTS_16(CAN0 + CANRCVID) >> 5;
   stackMsgRcv[0][ptrMsgRcv[0].w].len = IO_PORTS_8(CAN0 + CANRCVLEN) & 0x0F;
   stackMsgRcv[0][ptrMsgRcv[0].w].rtr = (IO_PORTS_8(CAN0 + CANRCVID + 1) >> 4) & 0x01;
   for (i = 0 ; i < stackMsgRcv[0][ptrMsgRcv[0].w].len ; i++)
     stackMsgRcv[0][ptrMsgRcv[0].w].data[i] = IO_PORTS_8(CAN0 + CANRCVDTA + i);
-  
+
   // The message is stored , so
   // we can now release the receive foreground buffer
   // and acknowledge the interruption
@@ -603,35 +604,35 @@ void __attribute__((interrupt)) can0HdlErr (void)
 
 void __attribute__((interrupt)) can1HdlTra (void)
 {
- 
+
 }
 
 void __attribute__((interrupt)) can1HdlRcv (void)
 {
-  UNS8 i;
+  uint8_t i;
   lock();
-  UNS8 NewPtrW; 
+  uint8_t NewPtrW;
   /* We are obliged to save the message while the interruption is pending */
   /* Increment the writing stack pointer before writing the msg */
-  if (ptrMsgRcv[1].w == (MAX_STACK_MSG_RCV - 1)) 
+  if (ptrMsgRcv[1].w == (MAX_STACK_MSG_RCV - 1))
     NewPtrW = 0;
   else
     NewPtrW = ptrMsgRcv[1].w + 1;
-  
+
   if (NewPtrW == ptrMsgRcv[1].r) {
     /* The stack is full. The last msg received before this one is lost */
     MSG_WAR(0X2620, "Stack for received msg is full", 0);
   }
   else
     ptrMsgRcv[1].w = NewPtrW;
-  
+
   /* Store the message */
   stackMsgRcv[1][ptrMsgRcv[1].w].cob_id = IO_PORTS_16(CAN1 + CANRCVID) >> 5;
   stackMsgRcv[1][ptrMsgRcv[1].w].len = IO_PORTS_8(CAN1 + CANRCVLEN) & 0x0F;
   stackMsgRcv[0][ptrMsgRcv[0].w].rtr = (IO_PORTS_8(CAN1 + CANRCVID + 1) >> 4) & 0x01;
   for (i = 0 ; i < stackMsgRcv[1][ptrMsgRcv[1].w].len ; i++)
     stackMsgRcv[1][ptrMsgRcv[1].w].data[i] = IO_PORTS_8(CAN1 + CANRCVDTA + i);
-  
+
   // The message is stored , so
   // we can now release the receive foreground buffer
   // and acknowledge the interruption

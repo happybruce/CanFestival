@@ -20,6 +20,7 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
+#include <stdint.h>
 #include <cstdio>
 #include <stdlib.h>
 #include <unistd.h>
@@ -37,7 +38,7 @@ static char Run;
 
 void display_usage(char *prog)
 {
-    printf("usage: %s itf nodeid\n", prog); 
+    printf("usage: %s itf nodeid\n", prog);
     printf("    itf is the can interface\n");
     printf("    nodeid is the canopen node id from 1 to 127\n");
     printf("Ex: %s can0 12\n", prog);
@@ -67,16 +68,16 @@ void state_change(CO_Data *d)
         printf("Error : unexpected node state\n");
 }
 
-void Exit(CO_Data *d, UNS32 id)
+void Exit(CO_Data *d, uint32_t id)
 {
     setState(pObjData, Stopped);
     printf("Program terminating\n");
 }
 
-UNS32 userOnWrDomainInd(CO_Data *d, UNS16 wIndex, UNS8 bSubindex, UNS32 offset, UNS32 nbBytes, UNS8* data)
+uint32_t userOnWrDomainInd(CO_Data *d, uint16_t wIndex, uint8_t bSubindex, uint32_t offset, uint32_t nbBytes, uint8_t* data)
 {
     printf("offset: %d\n", offset);
-    for (UNS32 i = 0; i < nbBytes; ++i)
+    for (uint32_t i = 0; i < nbBytes; ++i)
     {
         printf("%d ", data[i]);
     }
@@ -94,7 +95,7 @@ void stopHandler(int sig)
 
 int main(int argc,char **argv)
 {
-    // register handler on SIGINT signal 
+    // register handler on SIGINT signal
     signal(SIGINT, stopHandler);
     signal(SIGTERM, stopHandler);
 
@@ -109,7 +110,7 @@ int main(int argc,char **argv)
     pObjData->onWrDomainInd = userOnWrDomainInd;
 
     // get command line parameters
-    UNS8 nodeid = strtoul(argv[2], NULL, 10);
+    uint8_t nodeid = strtoul(argv[2], NULL, 10);
     SlaveBoard0.busname = argv[1];
     printf("Starting on %s with node id = %u\n", SlaveBoard0.busname, nodeid);
 

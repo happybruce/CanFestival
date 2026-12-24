@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -19,6 +19,7 @@ You should have received a copy of the GNU Lesser General Public
 License along with this library; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
+#include <stdint.h>
 #include <wx/wxprec.h>
 #include <wx/wx.h>
 #include <wx/textctrl.h>
@@ -36,7 +37,7 @@ extern wxTextCtrl *textLog;
 
 /*****************************************************************************/
 void
-Call_heartbeatError (CO_Data * d, UNS8 heartbeatID)
+Call_heartbeatError (CO_Data * d, uint8_t heartbeatID)
 {
   //*textLog << wxT("HeartbeatError\n");
 }
@@ -87,7 +88,7 @@ Call_post_TPDO (CO_Data * d)
 }
 
 unsigned
-Call_storeODSubIndex (CO_Data * d, UNS16 wIndex, UNS8 bSubindex)
+Call_storeODSubIndex (CO_Data * d, uint16_t wIndex, uint8_t bSubindex)
 {
   /*printf ("StoreODSubIndex : %4.4x %2.2x\n", wIndex, bSubindex);*/
   //*textLog << wxT("StoreODSubIndex :\n");

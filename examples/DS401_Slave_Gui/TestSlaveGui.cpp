@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 #if defined(WIN32) && !defined(__CYGWIN__)
+#include <stdint.h>
 #include <windows.h>
 #include "getopt.h"
 #else
@@ -54,7 +55,7 @@ extern int node_id_ext;
 
 //***************************  INIT  *****************************************
 void
-InitNodes (CO_Data * d, UNS32 id)
+InitNodes (CO_Data * d, uint32_t id)
 {
   //****************************** INITIALISATION SLAVE *******************************
   /* Defining the node Id */
@@ -64,9 +65,9 @@ InitNodes (CO_Data * d, UNS32 id)
 }
 
 /***************************  EXIT  *****************************************/
-void Exit(CO_Data* d, UNS32 id)
+void Exit(CO_Data* d, uint32_t id)
 {
-  	setState (&ObjDict_Data, Stopped);
+	setState (&ObjDict_Data, Stopped);
 	canClose (&ObjDict_Data);
 }
 //****************************************************************************
@@ -77,7 +78,7 @@ main_can (s_BOARD SlaveBoard, char *LibraryPath)
 {
 #if !defined(WIN32) && !defined(__CYGWIN__)
 	//TimerInit();
-#endif	
+#endif
 	TimerInit();
 	printf ("Bus name: %s        Freq: %s       Driver: %s\n",
 	  SlaveBoard.busname, SlaveBoard.baudrate, LibraryPath);

@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 
 Copyright (C): Jorge Berzosa
@@ -36,6 +36,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 **
 */
 
+#include <stdint.h>
 #include "lss.h"
 #include "data.h"
 #include "canfestival.h"
@@ -48,7 +49,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 //#define LSS_FS_TIMEOUT_MS    (TIMEVAL)100  /* ms */
 
 /* Returns the LSS ident field from a Message struct */
-#define getLSSIdent(msg) (((UNS32)msg->data[4] << 24) | ((UNS32)msg->data[3] << 16) | (msg->data[2] << 8) | (msg->data[1]))
+#define getLSSIdent(msg) (((uint32_t)msg->data[4] << 24) | ((uint32_t)msg->data[3] << 16) | (msg->data[2] << 8) | (msg->data[1]))
 
 
 /* Returns the LSS switch delay field from a Message struct */
@@ -64,9 +65,9 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #define getLSSNext(msg) msg->data[7]
 
 /* Prototypes for internals functions */
-UNS8 sendMasterLSSMessage(CO_Data *d, UNS8 command,void *dat1,void *dat2);
-void LssAlarmMSG(CO_Data *d, UNS32 dummy);
-void LssAlarmSDELAY(CO_Data *d, UNS32 dummy);
+uint8_t sendMasterLSSMessage(CO_Data *d, uint8_t command,void *dat1,void *dat2);
+void LssAlarmMSG(CO_Data *d, uint32_t dummy);
+void LssAlarmSDELAY(CO_Data *d, uint32_t dummy);
 
 
 #define StopLSS_MSG_TIMER(){\
@@ -76,7 +77,7 @@ void LssAlarmSDELAY(CO_Data *d, UNS32 dummy);
 #define StartLSS_MSG_TIMER(){\
  MSG_WAR(0x3D02, "StartLSS_MSG_TIMER",0);\
  d->lss_transfer.timerMSG = SetAlarm(d,0,&LssAlarmMSG,MS_TO_TIMEVAL(LSS_TIMEOUT_MS),0);}
- 
+
 #define StopLSS_SDELAY_TIMER(){\
  MSG_WAR(0x3D03, "StopLSS_SDELAY_TIMER", 0);\
  d->lss_transfer.timerSDELAY = DelAlarm(d->lss_transfer.timerSDELAY);}
@@ -88,7 +89,7 @@ void LssAlarmSDELAY(CO_Data *d, UNS32 dummy);
 
 #ifdef CO_ENABLE_LSS_FS
 /* Prototypes for internals functions */
-void LssAlarmFS(CO_Data *d, UNS32 dummy);
+void LssAlarmFS(CO_Data *d, uint32_t dummy);
 
 #define StopLSS_FS_TIMER(){\
  MSG_WAR(0x3D05, "StopLSS_FS_TIMER", id);\
@@ -100,8 +101,8 @@ void LssAlarmFS(CO_Data *d, UNS32 dummy);
 #endif
 
 
-void LssAlarmMSG(CO_Data *d, UNS32 dummy)
-{    
+void LssAlarmMSG(CO_Data *d, uint32_t dummy)
+{
     (void)dummy;
     StopLSS_MSG_TIMER();
 #ifdef CO_ENABLE_LSS_FS
@@ -112,10 +113,10 @@ void LssAlarmMSG(CO_Data *d, UNS32 dummy)
             /* if at least one node had answered before the timer expired, start the FastScan protocol*/
             if(d->lss_transfer.LSSanswer != 0)
             {
-                UNS32 Mask = 0xFFFFFFFF;
+                uint32_t Mask = 0xFFFFFFFF;
                 d->lss_transfer.LSSanswer = 0;
                 d->lss_transfer.BitChecked = d->lss_transfer.lss_fs_transfer.FS_BitChecked[0];
-                Mask = (UNS32)((UNS64)Mask<<(d->lss_transfer.BitChecked+1));
+                Mask = (uint32_t)((uint64_t)Mask<<(d->lss_transfer.BitChecked+1));
                 d->lss_transfer.IDNumber = d->lss_transfer.lss_fs_transfer.FS_LSS_ID[0] & Mask;
                 d->lss_transfer.FastScan_SM = LSS_FS_PROCESSING;
                 //printf("BitChecked=%d, IDNumber=%x MASK=%x\n",d->lss_transfer.BitChecked,d->lss_transfer.IDNumber,Mask);
@@ -124,8 +125,8 @@ void LssAlarmMSG(CO_Data *d, UNS32 dummy)
                 return;
             }
             else
-            { 
-            
+            {
+
                 d->lss_transfer.state = LSS_FINISHED;
                 /* Inform the application that there aren't not configured nodes in the net  */
                 d->lss_transfer.dat1 = 1;
@@ -157,7 +158,7 @@ void LssAlarmMSG(CO_Data *d, UNS32 dummy)
         d->lss_transfer.FastScan_SM = LSS_FS_RESET;
 #endif
     }
-        
+
     /* Call the user function to inform of the problem.*/
     if(d->lss_transfer.Callback)
     {
@@ -165,18 +166,18 @@ void LssAlarmMSG(CO_Data *d, UNS32 dummy)
         (*d->lss_transfer.Callback)(d, d->lss_transfer.command);
     }
 }
-    
-    
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-** @param id                                                                                       
-**/   
-void LssAlarmSDELAY(CO_Data *d, UNS32 dummy)
-{    
+
+
+/*!
+**
+**
+** @param d
+** @param id
+**/
+void LssAlarmSDELAY(CO_Data *d, uint32_t dummy)
+{
     (void)dummy;
-    /* The first switch_delay period expired. Store the node state, change it 
+    /* The first switch_delay period expired. Store the node state, change it
       * so no CAN messages will be sent or received, call the ChangeBaudRate function*/
     if(d->lss_transfer.switchDelayState == SDELAY_FIRST)
 	{
@@ -190,7 +191,7 @@ void LssAlarmSDELAY(CO_Data *d, UNS32 dummy)
         MSG_WAR(0x3D0C, "LSS switch delay second period expired", 0);
         d->lss_transfer.switchDelayState = SDELAY_OFF;
         StopLSS_SDELAY_TIMER();
-            
+
         if (*(d->iam_a_slave))
         {
             d->canHandle = d->lss_transfer.canHandle_t;
@@ -206,19 +207,19 @@ void LssAlarmSDELAY(CO_Data *d, UNS32 dummy)
             }
         }
     }
-} 
+}
 
 #ifdef CO_ENABLE_LSS_FS
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-** @param id                                                                                       
-**/   
-void LssAlarmFS(CO_Data *d, UNS32 dummy)
-{    
+/*!
+**
+**
+** @param d
+** @param id
+**/
+void LssAlarmFS(CO_Data *d, uint32_t dummy)
+{
     StopLSS_FS_TIMER();
-        
+
     switch(d->lss_transfer.FastScan_SM)
     {
     case LSS_FS_RESET:
@@ -233,11 +234,11 @@ void LssAlarmFS(CO_Data *d, UNS32 dummy)
         /* If there isn't any answer, set the bit */
         if(d->lss_transfer.LSSanswer == 0)
         {
-            UNS32 Mask = 0x1;
+            uint32_t Mask = 0x1;
             Mask <<= d->lss_transfer.BitChecked;
             d->lss_transfer.IDNumber |= Mask;
         }
-        
+
         if(d->lss_transfer.BitChecked == 0)
         {
             /* We finished with the current LSS-ID[sub], confirm it */
@@ -261,7 +262,7 @@ void LssAlarmFS(CO_Data *d, UNS32 dummy)
         if(d->lss_transfer.LSSanswer != 0)
         {
             d->lss_transfer.LSSanswer = 0;
-            
+
             if(d->lss_transfer.LSSSub == 3)
             {
                 /* The LSS FastScan protocol finished correctly. Restore the parameters */
@@ -270,18 +271,18 @@ void LssAlarmFS(CO_Data *d, UNS32 dummy)
                 d->lss_transfer.LSSSub = 0;
                 d->lss_transfer.LSSNext = 0;
                 d->lss_transfer.IDNumber = 0;
-                
+
                 /* Inform the application that the FastScan finished correctly */
                 d->lss_transfer.state = LSS_FINISHED;
                 d->lss_transfer.dat1 = 0;
             }
             else
             {
-                UNS32 Mask=0xFFFFFFFF;
+                uint32_t Mask=0xFFFFFFFF;
                 /* Start with the next LSS-ID[sub] */
                 d->lss_transfer.LSSSub++;
                 d->lss_transfer.BitChecked = d->lss_transfer.lss_fs_transfer.FS_BitChecked[d->lss_transfer.LSSSub];
-                Mask=(UNS32)((UNS64)Mask<<(d->lss_transfer.BitChecked+1));
+                Mask=(uint32_t)((uint64_t)Mask<<(d->lss_transfer.BitChecked+1));
                 d->lss_transfer.IDNumber = d->lss_transfer.lss_fs_transfer.FS_LSS_ID[d->lss_transfer.LSSSub] & Mask;
                 d->lss_transfer.FastScan_SM = LSS_FS_PROCESSING;
                 //printf("BitChecked=%d, IDNumber=%x MASK=%x\n",d->lss_transfer.BitChecked,d->lss_transfer.IDNumber,Mask);
@@ -313,48 +314,48 @@ void LssAlarmFS(CO_Data *d, UNS32 dummy)
 }
 #endif
 
-    
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-**/ 
+
+/*!
+**
+**
+** @param d
+**/
 void startLSS(CO_Data *d)
 {
     (void)d;
     /*MSG_WAR(0x3D09, "LSS services started",0);*/
 }
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-**/   
+/*!
+**
+**
+** @param d
+**/
 void stopLSS(CO_Data *d)
 {
     (void)d;
     /*MSG_WAR(0x3D09, "LSS services stopped",0);*/
 }
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-** @param cob_id                                                                                   
-**                                                                                                 
-** @return                                                                                         
-**/  
-UNS8 sendSlaveLSSMessage(CO_Data *d, UNS8 command,void *dat1,void *dat2)
+/*!
+**
+**
+** @param d
+** @param cob_id
+**
+** @return
+**/
+uint8_t sendSlaveLSSMessage(CO_Data *d, uint8_t command,void *dat1,void *dat2)
 {
     Message m;
-    UNS8 i;
-    
+    uint8_t i;
+
     if (!d->CurrentCommunicationState.csLSS)
     {
         MSG_WAR(0x2D17, "unable to send the LSS message, not in the proper state =>", d->nodeState);
         return 0xFF;
     }
-   
+
     for(i=1; i<8; i++)
     {
         m.data[i]=0;
@@ -363,46 +364,46 @@ UNS8 sendSlaveLSSMessage(CO_Data *d, UNS8 command,void *dat1,void *dat2)
     m.rtr = NOT_A_REQUEST;
     m.data[0] = command;
     m.cob_id = UNS16_LE(SLSS_ADRESS);
-  
+
     /* Tha data sent with the msg depends on the command */
     switch(command)
     {
     case LSS_INQ_NODE_ID: /* Inquire Node-ID */
-        m.data[1] = *(UNS8 *)dat1;
+        m.data[1] = *(uint8_t *)dat1;
         break;
 
     case LSS_CONF_NODE_ID: /* Configure Node-ID */
     case LSS_CONF_BIT_TIMING: /* Configure Bit Timing Parameters */
     case LSS_CONF_STORE: /* Store Configured Parameters */
-        m.data[1] = *(UNS8 *)dat1;
-        m.data[2] = *(UNS8 *)dat2;
+        m.data[1] = *(uint8_t *)dat1;
+        m.data[2] = *(uint8_t *)dat2;
         break;
 
     case LSS_INQ_VENDOR_ID: /* Inquire Identity Vendor-ID */
     case LSS_INQ_PRODUCT_CODE: /* Inquire Identity Product-Code */
     case LSS_INQ_REV_NUMBER: /* Inquire Identity Revision-Number */
     case LSS_INQ_SERIAL_NUMBER: /* Inquire Identity Serial-Number */
-        m.data[1] = (UNS8)(*(UNS32*)dat1 & 0xFF);
-        m.data[2] = (UNS8)(*(UNS32*)dat1>>8 & 0xFF);
-        m.data[3] = (UNS8)(*(UNS32*)dat1>>16 & 0xFF);
-        m.data[4] = (UNS8)(*(UNS32*)dat1>>24 & 0xFF);
+        m.data[1] = (uint8_t)(*(uint32_t*)dat1 & 0xFF);
+        m.data[2] = (uint8_t)(*(uint32_t*)dat1>>8 & 0xFF);
+        m.data[3] = (uint8_t)(*(uint32_t*)dat1>>16 & 0xFF);
+        m.data[4] = (uint8_t)(*(uint32_t*)dat1>>24 & 0xFF);
         break;
 
     case LSS_SM_SELECTIVE_RESP: /* Switch Mode Selective response*/
     case LSS_IDENT_SLAVE: /* LSS Identify Slave */
     case LSS_IDENT_NON_CONF_SLAVE: /* LSS identify non-configured remote slave */
         break;
-        
+
     default:
         MSG_ERR(0x1D18, "send Slave LSS command not implemented", command);
         return 0xFF;
     }
-  
+
     return canSend(d->canHandle, &m);
 }
-            
+
 /* If a baud rate is not supported just comment the line. */
-static UNS8 CO_TranslateBaudRate(char *optarg)
+static uint8_t CO_TranslateBaudRate(char *optarg)
 {
     if(!strcmp( optarg, "1M")) return 0x00;
     if(!strcmp( optarg, "800K")) return 0x01;
@@ -416,22 +417,22 @@ static UNS8 CO_TranslateBaudRate(char *optarg)
     return 0xFF;
 }
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-** @param cob_id                                                                                   
-**                                                                                                 
-** @return                                                                                         
-**/  
-UNS8 sendMasterLSSMessage(CO_Data *d, UNS8 command,void *dat1,void *dat2)
+/*!
+**
+**
+** @param d
+** @param cob_id
+**
+** @return
+**/
+uint8_t sendMasterLSSMessage(CO_Data *d, uint8_t command,void *dat1,void *dat2)
 {
     Message m;
-    UNS8 i;
-    UNS8 res;
-    UNS8 hasResponse=0;
-    
-    for(i=1; i<8; i++) 
+    uint8_t i;
+    uint8_t res;
+    uint8_t hasResponse=0;
+
+    for(i=1; i<8; i++)
     {
         m.data[i] = 0;
     }
@@ -439,52 +440,52 @@ UNS8 sendMasterLSSMessage(CO_Data *d, UNS8 command,void *dat1,void *dat2)
     m.rtr = NOT_A_REQUEST;
     m.data[0] = command;
     m.cob_id = UNS16_LE(MLSS_ADRESS);
-  
-    /* Tha data sent with the msg depends on the command */    
+
+    /* Tha data sent with the msg depends on the command */
     switch(command)
     {
     case LSS_CONF_NODE_ID: /* Configure Node-ID */
         hasResponse=1;
     case LSS_SM_GLOBAL: /* Switch Mode Global */
-        m.data[1]=*(UNS8 *)dat1;
+        m.data[1]=*(uint8_t *)dat1;
         break;
 
     case LSS_CONF_BIT_TIMING: /* Configure Bit Timing Parameters */
-        
-        m.data[1]=*(UNS8 *)dat1;
+
+        m.data[1]=*(uint8_t *)dat1;
         d->lss_transfer.baudRate=*(char **)dat2;
-        
+
         if((m.data[2]=CO_TranslateBaudRate(d->lss_transfer.baudRate))!=0xFF)
         {
             hasResponse=1;
             break;
         }
-            
+
         MSG_ERR(0x1D19, "Master-> Baud rate not supported",0);
         d->lss_transfer.dat1=0xFF;
-    
+
         /* if bit timing is not supported comment the previous code and uncomment the following one*/
         /*{
             MSG_ERR(0x1D1A, "Master-> Bit timing not supported",0);
             d->lss_transfer.dat1=0x01;
         }*/
-        
+
         d->lss_transfer.dat2=0;
         /* If there is a callback, it is responsible of the error */
         if(d->lss_transfer.Callback)
         {
             (*d->lss_transfer.Callback)(d, d->lss_transfer.command);
         }
-    
+
         return 0xFF;
         //break;
 
     case LSS_CONF_ACT_BIT_TIMING: /* Activate Bit Timing Parameters */
-        m.data[1]=(UNS8)(*(UNS32*)dat1 & 0xFF);
-        m.data[2]=(UNS8)(*(UNS32*)dat1>>8 & 0xFF);
+        m.data[1]=(uint8_t)(*(uint32_t*)dat1 & 0xFF);
+        m.data[2]=(uint8_t)(*(uint32_t*)dat1>>8 & 0xFF);
         if(strcmp(d->lss_transfer.baudRate,"none"))
         {
-            d->lss_transfer.switchDelay = (UNS16)(*(UNS32*)dat1 & 0xFFFF);
+            d->lss_transfer.switchDelay = (uint16_t)(*(uint32_t*)dat1 & 0xFFFF);
             d->lss_transfer.switchDelayState = SDELAY_FIRST;
             d->lss_transfer.canHandle_t = d->canHandle;
             res=canSend(d->canHandle, &m);
@@ -493,7 +494,7 @@ UNS8 sendMasterLSSMessage(CO_Data *d, UNS8 command,void *dat1,void *dat2)
                 StartLSS_SDELAY_TIMER();
                 d->lss_transfer.state = LSS_TRANS_IN_PROGRESS;
             }
-            return res;    
+            return res;
         }
         else
         {
@@ -519,12 +520,12 @@ UNS8 sendMasterLSSMessage(CO_Data *d, UNS8 command,void *dat1,void *dat2)
     case LSS_IDENT_REMOTE_REV_LOW:
     case LSS_IDENT_REMOTE_REV_HIGH:
     case LSS_IDENT_REMOTE_SERIAL_LOW:
-        m.data[1] = (UNS8)(*(UNS32*)dat1 & 0xFF);
-        m.data[2] = (UNS8)(*(UNS32*)dat1>>8 & 0xFF);
-        m.data[3] = (UNS8)(*(UNS32*)dat1>>16 & 0xFF);
-        m.data[4] = (UNS8)(*(UNS32*)dat1>>24 & 0xFF);
+        m.data[1] = (uint8_t)(*(uint32_t*)dat1 & 0xFF);
+        m.data[2] = (uint8_t)(*(uint32_t*)dat1>>8 & 0xFF);
+        m.data[3] = (uint8_t)(*(uint32_t*)dat1>>16 & 0xFF);
+        m.data[4] = (uint8_t)(*(uint32_t*)dat1>>24 & 0xFF);
         break;
-    
+
     case LSS_CONF_STORE: /* Store Configured Parameters */
     case LSS_IDENT_REMOTE_NON_CONF: /* LSS identify non-configured remote slave */
     case LSS_INQ_VENDOR_ID: /* Inquire Identity Vendor-ID */
@@ -539,7 +540,7 @@ UNS8 sendMasterLSSMessage(CO_Data *d, UNS8 command,void *dat1,void *dat2)
     case LSS_IDENT_FASTSCAN:
         if(d->lss_transfer.FastScan_SM == LSS_FS_RESET)
         {
-            UNS8 i;
+            uint8_t i;
             /* Initialize the lss_fs_transfer FastScan parameters */
             for(i=0; i<4; i++)
             {
@@ -548,19 +549,19 @@ UNS8 sendMasterLSSMessage(CO_Data *d, UNS8 command,void *dat1,void *dat2)
                 /* Adjust BitChecked from 32-1 to 31-0 */
                 if(d->lss_transfer.lss_fs_transfer.FS_BitChecked[i]>0) {(d->lss_transfer.lss_fs_transfer.FS_BitChecked[i])--;}
             }
-            
+
             d->lss_transfer.IDNumber = 0;
             d->lss_transfer.BitChecked = 128;
             d->lss_transfer.LSSSub = 0;
             d->lss_transfer.LSSNext = 0;
-                    
+
             /* it will generate a response only if it is the start of the FastScan protocol*/
             hasResponse = 1;
         }
-        m.data[1] = (UNS8)(d->lss_transfer.IDNumber & 0xFF);
-        m.data[2] = (UNS8)(d->lss_transfer.IDNumber>>8 & 0xFF);
-        m.data[3] = (UNS8)(d->lss_transfer.IDNumber>>16 & 0xFF);
-        m.data[4] = (UNS8)(d->lss_transfer.IDNumber>>24 & 0xFF);
+        m.data[1] = (uint8_t)(d->lss_transfer.IDNumber & 0xFF);
+        m.data[2] = (uint8_t)(d->lss_transfer.IDNumber>>8 & 0xFF);
+        m.data[3] = (uint8_t)(d->lss_transfer.IDNumber>>16 & 0xFF);
+        m.data[4] = (uint8_t)(d->lss_transfer.IDNumber>>24 & 0xFF);
         m.data[5] = d->lss_transfer.BitChecked;
         m.data[6] = d->lss_transfer.LSSSub;
         m.data[7] = d->lss_transfer.LSSNext;
@@ -570,7 +571,7 @@ UNS8 sendMasterLSSMessage(CO_Data *d, UNS8 command,void *dat1,void *dat2)
         MSG_ERR(0x1D1C, "send Master LSS command not implemented", command);
         return 0xFF;
   }
-    
+
     res = canSend(d->canHandle,&m);
     if(res == 0 && hasResponse == 1)
     {
@@ -580,21 +581,21 @@ UNS8 sendMasterLSSMessage(CO_Data *d, UNS8 command,void *dat1,void *dat2)
     return res;
 }
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-** @param cob_id                                                                                   
-**                                                                                                 
-** @return                                                                                         
-**/  
-UNS8 sendLSS(CO_Data *d, UNS8 command,void *dat1,void *dat2)
+/*!
+**
+**
+** @param d
+** @param cob_id
+**
+** @return
+**/
+uint8_t sendLSS(CO_Data *d, uint8_t command,void *dat1,void *dat2)
 {
-    UNS8 res = 1;
-    
+    uint8_t res = 1;
+
     /* Tha data sent with the msg depends on the command and if the sender is a master or a slave */
     if (*(d->iam_a_slave))
-    { 
+    {
         res = sendSlaveLSSMessage(d, command, dat1, dat2);
     }
     else /* It is a Master */
@@ -605,29 +606,29 @@ UNS8 sendLSS(CO_Data *d, UNS8 command,void *dat1,void *dat2)
 }
 
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-** @param m                                                                                        
-**                                                                                                 
-** @return                                                                                         
-**/ 
-UNS8 proceedLSS_Master(CO_Data *d, Message *m )
-{ 
-    UNS8 msg_cs;
-    UNS32 Dat1 = 0;
-    UNS8 Dat2 = 0;
-    
+/*!
+**
+**
+** @param d
+** @param m
+**
+** @return
+**/
+uint8_t proceedLSS_Master(CO_Data *d, Message *m )
+{
+    uint8_t msg_cs;
+    uint32_t Dat1 = 0;
+    uint8_t Dat2 = 0;
+
     if(d->lss_transfer.state != LSS_TRANS_IN_PROGRESS)
     {
         //MSG_WAR(0x3D0D, "MasterLSS proceedLSS; unexpected message arrived;command ", m->data[0]);
         //return 0;
         goto ErrorProcessMaster;
     }
-    
+
     MSG_WAR(0x3D1E, "MasterLSS proceedLSS; command ", m->data[0]);
-    
+
     switch(msg_cs = m->data[0])
     {
         case LSS_INQ_NODE_ID: /* Inquire Node-ID */
@@ -685,10 +686,10 @@ UNS8 proceedLSS_Master(CO_Data *d, Message *m )
             MSG_ERR(0x1D1F, "Master LSS command not implemented", msg_cs);
             return 0xFF;
        }
-    
+
     StopLSS_MSG_TIMER();
     d->lss_transfer.state = LSS_FINISHED;
-        
+
     d->lss_transfer.dat1 = Dat1;
     d->lss_transfer.dat2 = Dat2;
      /* If there is a callback, it is responsible of the received response */
@@ -696,27 +697,27 @@ UNS8 proceedLSS_Master(CO_Data *d, Message *m )
     {
         (*d->lss_transfer.Callback)(d, d->lss_transfer.command);
     }
-                
+
    return 0;
-   
+
 ErrorProcessMaster:
     MSG_WAR(0x3D20, "MasterLSS proceedLSS; unexpected message arrived;command ", m->data[0]);
     return 0xFF;
-        
+
 }
 
-/*!                                                                                                
-**                                                                                                 
-**                                                                                                 
-** @param d                                                                                        
-** @param m                                                                                        
-**                                                                                                 
-** @return                                                                                         
-**/ 
-UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
-{  
+/*!
+**
+**
+** @param d
+** @param m
+**
+** @return
+**/
+uint8_t proceedLSS_Slave(CO_Data *d, Message *m )
+{
     MSG_WAR(0x3D21, "SlaveLSS proceedLSS; command ", m->data[0]);
-    UNS8 msg_cs = m->data[0];
+    uint8_t msg_cs = m->data[0];
     switch(msg_cs)
     {
     case LSS_SM_GLOBAL:        /* Switch Mode Global */
@@ -726,7 +727,7 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
             MSG_WAR(0x3D22, "SlaveLSS already in the mode ", m->data[1]);
             break;
         }
-        
+
         if(m->data[1] == LSS_CONFIGURATION_MODE)
         {
             MSG_WAR(0x3D23, "SlaveLSS switching to configuration mode ", 0);
@@ -737,7 +738,7 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
         else if(m->data[1] == LSS_WAITING_MODE)
         {
             MSG_WAR(0x3D24, "SlaveLSS switching to operational mode ", 0);
-            
+
             /* If the nodeID has changed update it and put the node state to Initialisation. */
             if(d->lss_transfer.nodeID != getNodeId(d))
             {
@@ -756,10 +757,10 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
     break;
 
     case LSS_CONF_NODE_ID: /* Configure Node-ID */
-    { 
-        UNS8 error_code = 0;
-        UNS8 spec_error = 0;
-            
+    {
+        uint8_t error_code = 0;
+        uint8_t spec_error = 0;
+
         if(d->lss_transfer.mode == LSS_CONFIGURATION_MODE)
         {
             if(m->data[1] > 127 && m->data[1] != 0xFF)
@@ -779,14 +780,14 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
             break;
         }
         sendSlaveLSSMessage(d, msg_cs, &error_code, &spec_error);
-    }    
+    }
     break;
 
     case LSS_CONF_BIT_TIMING: /* Configure Bit Timing Parameters */
     {
-        UNS8 error_code = 0;
-        UNS8 spec_error = 0;
-            
+        uint8_t error_code = 0;
+        uint8_t spec_error = 0;
+
         if(d->lss_transfer.mode == LSS_CONFIGURATION_MODE)
         {
             /* If a baud rate is not supported just comment the line. */
@@ -804,7 +805,7 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
             default:
                 MSG_ERR(0x1D28, "Baud rate not supported",0);
                 error_code=0xFF; /* Baud rate not supported*/
-                break;         
+                break;
             }
         }
         else
@@ -813,25 +814,25 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
             //error_code=0xFF;
             break;
         }
-        
+
         /* if bit timing is not supported comment the previous code and uncomment the following */
         /*{
             MSG_ERR(0x1D29, "Bit timing not supported",0);
-            error_code=0x01; // bit timing not supported 
+            error_code=0x01; // bit timing not supported
         }*/
-            
+
         sendSlaveLSSMessage(d, msg_cs, &error_code, &spec_error);
     }
     break;
 
     case LSS_CONF_ACT_BIT_TIMING: /* Activate Bit Timing Parameters */
-        
+
         if(d->lss_transfer.mode != LSS_CONFIGURATION_MODE)
         {
             MSG_ERR(0x3D2B, "SlaveLSS not in configuration mode",0);
             break;
         }
-        
+
         if(strcmp(d->lss_transfer.baudRate, "none"))
         {
             d->lss_transfer.switchDelay = getLSSDelay(m);
@@ -847,11 +848,11 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
 
     case LSS_CONF_STORE: /* Store Configured Parameters */
     {
-        UNS8 error_code = 0;
-        UNS8 spec_error = 0;
-        
+        uint8_t error_code = 0;
+        uint8_t spec_error = 0;
+
         if(d->lss_transfer.mode == LSS_CONFIGURATION_MODE)
-        { 
+        {
             if(d->lss_StoreConfiguration)
             {
                  /* call lss_StoreConfiguration with NodeId */
@@ -861,7 +862,7 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
             {
                 MSG_ERR(0x1D2E, "Store configuration not supported", 0);
                 error_code = 1; /* store configuration is not supported */
-            }    
+            }
         }
         else
         {
@@ -878,19 +879,19 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
     case LSS_SM_SELECTIVE_REVISION:
     case LSS_SM_SELECTIVE_SERIAL:
     {
-        UNS32 errorCode;
+        uint32_t errorCode;
         const indextable *ptrTable;
         ODCallback_t *Callback;
-        UNS32 _SpecificNodeInfo;
+        uint32_t _SpecificNodeInfo;
 
         if(d->lss_transfer.mode == LSS_CONFIGURATION_MODE)
         {
             MSG_ERR(0x1D30, "Switch Mode Selective only supported in operational mode",0);
             break;
         }
-              
+
         _SpecificNodeInfo = getLSSIdent(m);
-                
+
         ptrTable = (*d->scanIndexOD)(0x1018, &errorCode, &Callback);
         if(_SpecificNodeInfo==READ_UNS32(ptrTable, 0, msg_cs-(LSS_SM_SELECTIVE_VENDOR-1)))
         {
@@ -905,13 +906,13 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
 
                 sendSlaveLSSMessage(d, LSS_SM_SELECTIVE_RESP, 0, 0);
             }
-        }    
+        }
         else
         {
             MSG_WAR(0x3D32, "LSS identity field doesn't match ", _SpecificNodeInfo);
             d->lss_transfer.addr_sel_match = 0;
-        }    
-    }    
+        }
+    }
     break;
 
     case LSS_IDENT_REMOTE_VENDOR: /* LSS Identify Remote Slaves */
@@ -921,15 +922,15 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
     case LSS_IDENT_REMOTE_SERIAL_LOW:
     case LSS_IDENT_REMOTE_SERIAL_HIGH:
     {
-        UNS32 errorCode;
+        uint32_t errorCode;
         const indextable *ptrTable;
         ODCallback_t *Callback;
-        UNS32 _SpecificNodeInfo;
-          
+        uint32_t _SpecificNodeInfo;
+
         _SpecificNodeInfo=getLSSIdent(m);
-        
+
         ptrTable = (*d->scanIndexOD)(0x1018, &errorCode, &Callback);
-            
+
         /* Check if the data match the identity object. */
         switch(msg_cs)
         {
@@ -957,7 +958,7 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
     case LSS_IDENT_REMOTE_NON_CONF: /* LSS identify non-configured remote slave */
     {
         if(getNodeId(d) == 0xFF)
-        {        
+        {
             MSG_WAR(0x3D35, "SlaveLSS non-configured ", 0);
             sendSlaveLSSMessage(d,LSS_IDENT_NON_CONF_SLAVE, 0, 0);
         }
@@ -974,16 +975,16 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
     case LSS_INQ_SERIAL_NUMBER: /* Inquire Identity Serial-Number */
     if(d->lss_transfer.mode == LSS_CONFIGURATION_MODE)
     {
-    
-        UNS32 errorCode;
+
+        uint32_t errorCode;
         const indextable *ptrTable;
         ODCallback_t *Callback;
-        UNS32 _SpecificNodeInfo;
+        uint32_t _SpecificNodeInfo;
 
         ptrTable = (*d->scanIndexOD)(0x1018, &errorCode, &Callback);
         _SpecificNodeInfo = READ_UNS32(ptrTable, 0, msg_cs-(LSS_INQ_VENDOR_ID-1));
         MSG_WAR(0x3D37, "SlaveLSS identity field inquired ", _SpecificNodeInfo);
-            
+
         sendSlaveLSSMessage(d, msg_cs, &_SpecificNodeInfo, 0);
     }
     break;
@@ -991,7 +992,7 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
     case LSS_INQ_NODE_ID: /* Inquire Node-ID */
         if(d->lss_transfer.mode == LSS_CONFIGURATION_MODE)
         {
-            UNS8 NodeID = getNodeId(d);
+            uint8_t NodeID = getNodeId(d);
             MSG_WAR(0x3D38, "SlaveLSS Node ID inquired ", NodeID);
             sendSlaveLSSMessage(d, msg_cs, &NodeID, 0);
         }
@@ -1000,29 +1001,29 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
             MSG_WAR(0x3D39, "SlaveLSS not in configuration mode",0);
         }
     break;
-    
+
 #ifdef CO_ENABLE_LSS_FS
     case LSS_IDENT_FASTSCAN:
     {
         /* If the nodeID isn't 0xFF the slave shall not participate  */
         if(getNodeId(d) != 0xFF) { break; }
         if(getLSSBitCheck(m) == 128) { d->lss_transfer.FastScan_SM=LSS_FS_RESET; }
-        
+
         switch(d->lss_transfer.FastScan_SM)
         {
         case LSS_FS_RESET:
         {
-            UNS32 errorCode;
+            uint32_t errorCode;
             const indextable *ptrTable;
             ODCallback_t *Callback;
-                
+
             MSG_WAR(0x3D3A, "SlaveLSS Reseting LSSPos", 0);
             d->lss_transfer.LSSPos=0;
             d->lss_transfer.FastScan_SM=LSS_FS_PROCESSING;
-            
+
             ptrTable = (*d->scanIndexOD)(0x1018, &errorCode, &Callback);
             d->lss_transfer.IDNumber = READ_UNS32(ptrTable, 0, d->lss_transfer.LSSPos+1);
-            
+
             sendSlaveLSSMessage(d, LSS_IDENT_SLAVE, 0, 0);
         }
         break;
@@ -1030,17 +1031,17 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
         case LSS_FS_PROCESSING:/*if(getLSSBitCheck(m)<32)*/
         if(d->lss_transfer.LSSPos == getLSSSub(m))
         {
-            UNS32 Mask = 0xFFFFFFFF<<getLSSBitCheck(m);
-            
+            uint32_t Mask = 0xFFFFFFFF<<getLSSBitCheck(m);
+
             MSG_WAR(0x3D3B, "SlaveLSS FastScan IDNumber", getLSSIdent(m));
             MSG_WAR(0x3D3C, "SlaveLSS FastScan BitMask ", Mask);
             MSG_WAR(0x3D3D, "SlaveLSS FastScan LSS-ID  ", d->lss_transfer.IDNumber);
-            
+
             if((getLSSIdent(m) & Mask) == (d->lss_transfer.IDNumber & Mask))
             {
                 sendSlaveLSSMessage(d, LSS_IDENT_SLAVE, 0, 0);
             }
-            
+
             if(getLSSBitCheck(m) == 0)
             {
                 d->lss_transfer.FastScan_SM = LSS_FS_CONFIRMATION;
@@ -1063,18 +1064,18 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
                         d->lss_transfer.mode = LSS_CONFIGURATION_MODE;
                         d->lss_transfer.FastScan_SM = LSS_FS_RESET;
                         d->lss_transfer.LSSPos = 0xFF;
-                    }        
+                    }
                     else
                     {
                         /* Switch to the next LSS-ID[sub] */
-                        UNS32 errorCode;
+                        uint32_t errorCode;
                         const indextable *ptrTable;
                         ODCallback_t *Callback;
-        
+
                         d->lss_transfer.LSSPos = getLSSNext(m);
                         ptrTable = (*d->scanIndexOD)(0x1018, &errorCode, &Callback);
                         d->lss_transfer.IDNumber = READ_UNS32(ptrTable, 0, d->lss_transfer.LSSPos+1);
-                        d->lss_transfer.FastScan_SM = LSS_FS_PROCESSING;                        
+                        d->lss_transfer.FastScan_SM = LSS_FS_PROCESSING;
                     }
                     sendSlaveLSSMessage(d, LSS_IDENT_SLAVE, 0, 0);
                 }
@@ -1082,42 +1083,42 @@ UNS8 proceedLSS_Slave(CO_Data *d, Message *m )
         break;
 
         }
-    }    
+    }
     break;
 #endif
     default:
         MSG_ERR(0x1D40, "SlaveLSS command not implemented", msg_cs);
         return 0xFF;
     }
-   
+
     return 0;
 }
 
-/*UNS8 configNetworkNode(CO_Data *d, UNS8 command, void *dat1, void* dat2)
+/*uint8_t configNetworkNode(CO_Data *d, uint8_t command, void *dat1, void* dat2)
 {
     return sendMasterLSSMessage(d,command,dat1,dat2);
 }*/
 
-UNS8 configNetworkNode (CO_Data *d, UNS8 command, void *dat1, void *dat2, LSSCallback_t Callback)
+uint8_t configNetworkNode (CO_Data *d, uint8_t command, void *dat1, void *dat2, LSSCallback_t Callback)
 {
     //d->lss_transfer.state=LSS_TRANS_IN_PROGRESS;
     d->lss_transfer.Callback = Callback;
     d->lss_transfer.command = command;
-    
+
     StopLSS_MSG_TIMER();
       //StartLSS_MSG_TIMER();
-      
+
     return sendMasterLSSMessage(d, command, dat1, dat2);
 }
 
-UNS8 getConfigResultNetworkNode (CO_Data *d, UNS8 command, UNS32 *dat1, UNS8 *dat2)
-{ 
+uint8_t getConfigResultNetworkNode (CO_Data *d, uint8_t command, uint32_t *dat1, uint8_t *dat2)
+{
     (void)command;
     *dat1 = d->lss_transfer.dat1;
     *dat2 = d->lss_transfer.dat2;
     return d->lss_transfer.state;
 }
 
-//void _lss_StoreConfiguration(UNS8 *error, UNS8 *spec_error){printf("_lss_StoreConfiguration\n");}
+//void _lss_StoreConfiguration(uint8_t *error, uint8_t *spec_error){printf("_lss_StoreConfiguration\n");}
 
 #endif

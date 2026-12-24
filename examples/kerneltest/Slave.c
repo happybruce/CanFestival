@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -20,6 +20,7 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
+#include <stdint.h>
 #include "Slave.h"
 #include "Master.h"
 #include "TestMasterSlave.h"
@@ -27,7 +28,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 extern s_BOARD SlaveBoard;
 /*****************************************************************************/
-void TestSlave_heartbeatError(CO_Data* d, UNS8 heartbeatID)
+void TestSlave_heartbeatError(CO_Data* d, uint8_t heartbeatID)
 {
 	eprintf("TestSlave_heartbeatError %d\n", heartbeatID);
 }
@@ -55,7 +56,7 @@ void TestSlave_stopped(CO_Data* d)
 void TestSlave_post_sync(CO_Data* d)
 {
       eprintf("TestSlave_post_sync\n");
-      
+
       SlaveMap1=1;
       SlaveMap2=1;
       SlaveMap3=0;
@@ -69,26 +70,26 @@ void TestSlave_post_sync(CO_Data* d)
       SlaveMap11 = 0xabcd;
       SlaveMap12 += SlaveMap12 > 0x80 ? 0 : 1;
       eprintf("Slave: %d %d %d %d %d %d %d %d %d %x %x %d %d \n",
-      	SlaveMap1, 
-      	SlaveMap2, 
-      	SlaveMap3, 
-      	SlaveMap4, 
-      	SlaveMap5, 
-      	SlaveMap6, 
-      	SlaveMap7, 
-      	SlaveMap8, 
-      	SlaveMap9, 
-      	SlaveMap10,
-      	SlaveMap11, 
-      	SlaveMap12,
-      	SlaveMap13);
+	SlaveMap1,
+	SlaveMap2,
+	SlaveMap3,
+	SlaveMap4,
+	SlaveMap5,
+	SlaveMap6,
+	SlaveMap7,
+	SlaveMap8,
+	SlaveMap9,
+	SlaveMap10,
+	SlaveMap11,
+	SlaveMap12,
+	SlaveMap13);
 }
 
 void TestSlave_post_TPDO(CO_Data* d)
 {
         SlaveMap13 += 1;
 	eprintf("TestSlave_post_TPDO\n");
-	
+
 	/* send an error and recover inmediately every 12 cycles */
 	if(SlaveMap13 % 12 == 0)
 	{
@@ -97,21 +98,21 @@ void TestSlave_post_TPDO(CO_Data* d)
 	}
 }
 
-void TestSlave_storeODSubIndex(CO_Data* d, UNS16 wIndex, UNS8 bSubindex)
+void TestSlave_storeODSubIndex(CO_Data* d, uint16_t wIndex, uint8_t bSubindex)
 {
-	/*TODO : 
-	 * - call getODEntry for index and subindex, 
+	/*TODO :
+	 * - call getODEntry for index and subindex,
 	 * - save content to file, database, flash, nvram, ...
-	 * 
+	 *
 	 * To ease flash organisation, index of variable to store
 	 * can be established by scanning d->objdict[d->ObjdictSize]
 	 * for variables to store.
-	 * 
+	 *
 	 * */
 	eprintf("TestSlave_storeODSubIndex : %4.4x %2.2x\n", wIndex,  bSubindex);
 }
 
-void TestSlave_post_emcy(CO_Data* d, UNS8 nodeID, UNS16 errCode, UNS8 errReg, const UNS8 errSpec[5])
+void TestSlave_post_emcy(CO_Data* d, uint8_t nodeID, uint16_t errCode, uint8_t errReg, const uint8_t errSpec[5])
 {
 	eprintf("Slave received EMCY message. Node: %2.2x  ErrorCode: %4.4x  ErrorRegister: %2.2x\n", nodeID, errCode, errReg);
 }

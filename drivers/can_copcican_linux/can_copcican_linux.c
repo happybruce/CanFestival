@@ -26,6 +26,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 	CAN driver interface for CO-PCICAN card.
 */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <unistd.h>
 #include <fcntl.h>
@@ -189,10 +190,10 @@ int co_pcican_configure_selected_channel( const int fd, s_BOARD *board, const un
 }
 
 /*********functions which permit to communicate with the board****************/
-UNS8 canReceive_driver( CAN_HANDLE fd0, Message *m )
+uint8_t canReceive_driver( CAN_HANDLE fd0, Message *m )
 {
   co_pcican_message_t canmsg;
-  UNS8 ret = 0;
+  uint8_t ret = 0;
   int *pfd = (int*)fd0;
 
   if( pfd == NULL )
@@ -250,10 +251,10 @@ UNS8 canReceive_driver( CAN_HANDLE fd0, Message *m )
 }
 
 /***************************************************************************/
-UNS8 canSend_driver( CAN_HANDLE fd0, Message *m )
+uint8_t canSend_driver( CAN_HANDLE fd0, Message *m )
 {
   co_pcican_message_t canmsg;
-  UNS8 ret = 0;
+  uint8_t ret = 0;
   int *pfd = (int*)fd0;
 
   if( pfd == NULL )
@@ -377,10 +378,10 @@ int canClose_driver( CAN_HANDLE fd0 )
 }
 
 /***************************************************************************/
-UNS8 canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud )
+uint8_t canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud )
 {
   s_BOARD board;
-  UNS8 ret = 0;
+  uint8_t ret = 0;
   int *pfd = (int*)fd0;
 
   if( pfd == NULL )

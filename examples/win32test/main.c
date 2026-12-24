@@ -26,7 +26,7 @@ CanFestival3 win32 port example
 
 This sample demonstrates CanFestival usage with Win32
 
-Program implements master node. It starts CANOpen slave node, modifies OD, 
+Program implements master node. It starts CANOpen slave node, modifies OD,
 performs SDO reads and prints some slave node information.
 
 Usage:
@@ -42,8 +42,9 @@ You should have CanFestival-3.dll can driver dll in the search path to run this 
 Sample can work on other platdorms as well.
 ***************************************************************************/
 
+#include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h> 
+#include <stdlib.h>
 #include "win32test.h"
 #include "canfestival.h"
 
@@ -51,56 +52,56 @@ Sample can work on other platdorms as well.
 #define sleep_proc(ms) Sleep(ms)
 #define uptime_ms_proc() GetTickCount()
 #else
-#include <time.h> 
+#include <time.h>
 #define sleep_proc(ms)
 #define uptime_ms_proc (1000*(time()%86400))  // TOD
 #endif
 
-UNS8 GetChangeStateResults(UNS8 node_id, UNS8 expected_state, unsigned long timeout_ms)
+uint8_t GetChangeStateResults(uint8_t node_id, uint8_t expected_state, unsigned long timeout_ms)
    {
    unsigned long start_time = 0;
-   
+
    // reset nodes state
    win32test_Data.NMTable[node_id] = Unknown_state;
 
    // request node state
    masterRequestNodeState(&win32test_Data, node_id);
-   
+
    start_time = uptime_ms_proc();
    while(uptime_ms_proc() - start_time < timeout_ms)
       {
       if (getNodeState(&win32test_Data, node_id) == expected_state)
          return 0;
-      sleep_proc(1);   
+      sleep_proc(1);
       }
    return 0xFF;
    }
 
-UNS8 ReadSDO(UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8 dataType, void* data, UNS32* size)
+uint8_t ReadSDO(uint8_t nodeId, uint16_t index, uint8_t subIndex, uint8_t dataType, void* data, uint32_t* size)
    {
-   UNS32 abortCode = 0;
-   UNS8 res = SDO_UPLOAD_IN_PROGRESS;
+   uint32_t abortCode = 0;
+   uint8_t res = SDO_UPLOAD_IN_PROGRESS;
    // Read SDO
-   UNS8 err = readNetworkDict (&win32test_Data, nodeId, index, subIndex, dataType, 0);
+   uint8_t err = readNetworkDict (&win32test_Data, nodeId, index, subIndex, dataType, 0);
    if (err)
       return 0xFF;
    for(;;)
       {
       res = getReadResultNetworkDict (&win32test_Data, nodeId, data, size, &abortCode);
       if (res != SDO_UPLOAD_IN_PROGRESS)
-         break;   
+         break;
       sleep_proc(1);
       continue;
       }
    closeSDOTransfer(&win32test_Data, nodeId, SDO_CLIENT);
    if (res == SDO_FINISHED)
       return 0;
-   return 0xFF;   
+   return 0xFF;
    }
 
 int main(int argc, char *argv[])
   {
-   UNS8 node_id = 0;
+   uint8_t node_id = 0;
    s_BOARD MasterBoard = {"1", "125K"};
    char* dll_file_name;
 
@@ -111,7 +112,7 @@ int main(int argc, char *argv[])
       return 1;
       }
 
-   node_id = (UNS8)atoi(argv[1]);
+   node_id = (uint8_t)atoi(argv[1]);
    if (node_id < 2 || node_id > 127)
       {
       printf("ERROR: node_id shoule be >=2 and <= 127\n");
@@ -135,7 +136,7 @@ int main(int argc, char *argv[])
       printf("ERROR: could not load diver %s\n", dll_file_name);
       return 1;
       }
-   
+
 	TimerInit();
 
    if (canOpen(&MasterBoard,&win32test_Data))
@@ -154,30 +155,30 @@ int main(int argc, char *argv[])
       masterSendNMTstateChange (&win32test_Data, 0, NMT_Start_Node);
 
       printf("\nStarting node %d (%xh) ...\n",(int)node_id,(int)node_id);
-      
+
       /* wait untill mode will switch to operational state*/
       if (GetChangeStateResults(node_id, Operational, 3000) != 0xFF)
          {
          /* modify Client SDO 1 Parameter */
-         UNS32 COB_ID_Client_to_Server_Transmit_SDO = 0x600 + node_id;
-         UNS32 COB_ID_Server_to_Client_Receive_SDO  = 0x580 + node_id;
-         UNS8 Node_ID_of_the_SDO_Server = node_id;
-         UNS32 ExpectedSize = sizeof(UNS32);
-         UNS32 ExpectedSizeNodeId = sizeof (UNS8);
+         uint32_t COB_ID_Client_to_Server_Transmit_SDO = 0x600 + node_id;
+         uint32_t COB_ID_Server_to_Client_Receive_SDO  = 0x580 + node_id;
+         uint8_t Node_ID_of_the_SDO_Server = node_id;
+         uint32_t ExpectedSize = sizeof(uint32_t);
+         uint32_t ExpectedSizeNodeId = sizeof (uint8_t);
 
-         if (OD_SUCCESSFUL ==  writeLocalDict(&win32test_Data, 0x1280, 1, &COB_ID_Client_to_Server_Transmit_SDO, &ExpectedSize, RW) 
-              && OD_SUCCESSFUL ==  writeLocalDict(&win32test_Data, 0x1280, 2, &COB_ID_Server_to_Client_Receive_SDO, &ExpectedSize, RW) 
+         if (OD_SUCCESSFUL ==  writeLocalDict(&win32test_Data, 0x1280, 1, &COB_ID_Client_to_Server_Transmit_SDO, &ExpectedSize, RW)
+              && OD_SUCCESSFUL ==  writeLocalDict(&win32test_Data, 0x1280, 2, &COB_ID_Server_to_Client_Receive_SDO, &ExpectedSize, RW)
               && OD_SUCCESSFUL ==  writeLocalDict(&win32test_Data, 0x1280, 3, &Node_ID_of_the_SDO_Server, &ExpectedSizeNodeId, RW))
             {
-            UNS32 dev_type = 0;
+            uint32_t dev_type = 0;
             char device_name[64]="";
             char hw_ver[64]="";
-            char sw_ver[64]="";   
-            UNS32 vendor_id = 0;            
-            UNS32 prod_code = 0;
-            UNS32 ser_num = 0;
-            UNS32 size;
-            UNS8 res;
+            char sw_ver[64]="";
+            uint32_t vendor_id = 0;
+            uint32_t prod_code = 0;
+            uint32_t ser_num = 0;
+            uint32_t size;
+            uint8_t res;
 
             printf("\nnode_id: %d (%xh) info\n",(int)node_id,(int)node_id);
             printf("********************************************\n");
@@ -185,7 +186,7 @@ int main(int argc, char *argv[])
             size = sizeof (dev_type);
             res = ReadSDO(node_id, 0x1000, 0, uint32, &dev_type, &size);
             printf("device type: %d\n",dev_type & 0xFFFF);
-           
+
             size = sizeof (device_name);
             res = ReadSDO(node_id, 0x1008, 0, visible_string, device_name, &size);
             printf("device name: %s\n",device_name);
@@ -196,8 +197,8 @@ int main(int argc, char *argv[])
 
             size = sizeof (sw_ver);
             res = ReadSDO(node_id, 0x100A, 0, visible_string, sw_ver, &size);
-            printf("SW version: %s\n",sw_ver);            
-            
+            printf("SW version: %s\n",sw_ver);
+
             size = sizeof (vendor_id);
             res = ReadSDO(node_id, 0x1018, 1, uint32, &vendor_id, &size);
             printf("vendor id: %d\n",vendor_id);
@@ -209,9 +210,9 @@ int main(int argc, char *argv[])
             size = sizeof (ser_num);
             res = ReadSDO(node_id, 0x1018, 4, uint32, &ser_num, &size);
             printf("serial number: %d\n",ser_num);
-            
+
             printf("********************************************\n");
-            } 
+            }
          else
             {
             printf("ERROR: Object dictionary access failed\n");
@@ -221,14 +222,13 @@ int main(int argc, char *argv[])
          {
          printf("ERROR: node_id %d (%xh) is not responding\n",(int)node_id,(int)node_id);
          }
-         
+
       masterSendNMTstateChange (&win32test_Data, 0x02, NMT_Stop_Node);
 
       setState(&win32test_Data, Stopped);
-      
+
       canClose(&win32test_Data);
       }
    return 0;
   }
-  
-  
+

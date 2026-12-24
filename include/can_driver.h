@@ -23,6 +23,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #ifndef __CAN_DRIVER_H__
 #define __CAN_DRIVER_H__
 
+#include <stdint.h>
+
 struct struct_s_BOARD;
 
 typedef struct struct_s_BOARD s_BOARD;
@@ -68,11 +70,11 @@ struct struct_s_BOARD {
 #endif
 
 
-UNS8 DLL_CALL(canReceive)(CAN_HANDLE, Message *)FCT_PTR_INIT;
-UNS8 DLL_CALL(canSend)(CAN_HANDLE, Message const *)FCT_PTR_INIT;
+uint8_t DLL_CALL(canReceive)(CAN_HANDLE, Message *)FCT_PTR_INIT;
+uint8_t DLL_CALL(canSend)(CAN_HANDLE, Message const *)FCT_PTR_INIT;
 CAN_HANDLE DLL_CALL(canOpen)(s_BOARD *)FCT_PTR_INIT;
 int DLL_CALL(canClose)(CAN_HANDLE)FCT_PTR_INIT;
-UNS8 DLL_CALL(canChangeBaudRate)(CAN_HANDLE, char *)FCT_PTR_INIT;
+uint8_t DLL_CALL(canChangeBaudRate)(CAN_HANDLE, char *)FCT_PTR_INIT;
 
 #ifdef __cplusplus
 }
@@ -86,8 +88,8 @@ UNS8 DLL_CALL(canChangeBaudRate)(CAN_HANDLE, char *)FCT_PTR_INIT;
 static inline void print_message(Message const *m)
 {
     int i;
-    UNS8 fc;
-    UNS8 len;
+    uint8_t fc;
+    uint8_t len;
 
     if (!m) { return; }
 
@@ -153,9 +155,9 @@ static inline void print_message(Message const *m)
     MSG(" rtr:%d", m->rtr);
     MSG(" len:%d", m->len);
     len = m->len;
-    if (len > (UNS8)sizeof(m->data))
+    if (len > (uint8_t)sizeof(m->data))
     {
-        len = (UNS8)sizeof(m->data);
+        len = (uint8_t)sizeof(m->data);
     }
 
     for (i = 0 ; i < len ; i++)

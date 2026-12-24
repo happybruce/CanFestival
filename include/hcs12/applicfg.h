@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -23,6 +23,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #ifndef __APPLICFG_HC12__
 #define __APPLICFG_HC12__
 
+#include <stdint.h>
+
 #include <string.h>
 #include <stdio.h>
 
@@ -35,7 +37,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 /// Define the architecture : little_endian or big_endian
 // -----------------------------------------------------
 // Test :
-// UNS32 v = 0x1234ABCD;
+// uint32_t v = 0x1234ABCD;
 // char *data = &v;
 //
 // Result for a little_endian architecture :
@@ -61,12 +63,12 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 #ifdef USE_PLL
 #  define BUS_CLOCK 24 // If the quartz on the board is 16 MHz. If different, change this value
-#else 
+#else
 #  define BUS_CLOCK 8  // If the quartz on the board is 16 MHz. If different, change this value
 #endif
 
 /// Configuration of the serials port SCI0 and SCI1
-// Tested : 
+// Tested :
 //   SERIAL_SCI0_BAUD_RATE 9600      BUS_CLOCK 8   Send OK      Receive not tested
 //   SERIAL_SCI0_BAUD_RATE 19200     BUS_CLOCK 8   Send OK      Receive not tested
 //   SERIAL_SCI0_BAUD_RATE 38400     BUS_CLOCK 8   Send OK      Receive not tested
@@ -110,15 +112,15 @@ extern void initSCI_1 (void);
 extern char *
 hex_convert (char *buf, unsigned long value, char lastCar);
 
-/// Print the string to the serial port sci 
+/// Print the string to the serial port sci
 /// (sci takes the values SCI0 or SCI1)
-extern void printSCI_str (char sci, const char * str); 
+extern void printSCI_str (char sci, const char * str);
 
-/// Print the number in hexadecimal  to the serial port sci 
+/// Print the number in hexadecimal  to the serial port sci
 /// (sci takes the values SCI0 or SCI1)
 extern void printSCI_nbr (char sci, unsigned long nbr, char lastCar);
 
-/// to start using the PLL. Bus clock becomes 24 MHz if the quartz 
+/// to start using the PLL. Bus clock becomes 24 MHz if the quartz
 /// on the board is at 16 MHz
 extern void initPLL (void);
 
@@ -126,30 +128,14 @@ extern void initPLL (void);
 extern void initHCS12 (void);
 
 // Integers
-#define INTEGER8 signed char
-#define INTEGER16 short
-#define INTEGER24
-#define INTEGER32 long
-#define INTEGER40
-#define INTEGER48
-#define INTEGER56
-#define INTEGER64
- 
-// Unsigned integers
-#define UNS8   unsigned char
-#define UNS16  unsigned short
-#define UNS32  unsigned long
-/*
-#define UNS24
-#define UNS40
-#define UNS48
-#define UNS56
-#define UNS64
-*/ 
 
-// Whatever your microcontroller, the timer wont work if 
+// Unsigned integers
+/*
+*/
+
+// Whatever your microcontroller, the timer wont work if
 // TIMEVAL is not at least on 32 bits
-#define TIMEVAL UNS32 
+#define TIMEVAL uint32_t
 
 // The timer of the hcs12 counts from 0000 to 0xFFFF
 #define TIMEVAL_MAX 0xFFFF
@@ -174,7 +160,7 @@ extern void initHCS12 (void);
           printSCI_nbr(SCI0, num, ' ');       \
           /* large printing on console  */    \
           printSCI_str(SCI0, str);            \
-          printSCI_nbr(SCI0, val, '\n');      
+          printSCI_nbr(SCI0, val, '\n');
 #else
 #    define MSG_ERR(num, str, val)
 #endif
@@ -187,7 +173,7 @@ extern void initHCS12 (void);
         printSCI_nbr(SCI0, num, ' ');       \
         /* large printing on console  */    \
         printSCI_str(SCI0, str);            \
-        printSCI_nbr(SCI0, val, '\n');      
+        printSCI_nbr(SCI0, val, '\n');
 #else
 #    define MSG_WAR(num, str, val)
 #endif

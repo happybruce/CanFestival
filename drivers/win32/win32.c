@@ -26,6 +26,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  CAN driver interface.
 */
 
+#include <stdint.h>
 #include <windows.h>
 
 #ifdef __cplusplus
@@ -49,11 +50,11 @@ extern "C" {
 
 #define MAX_NB_CAN_PORTS 16
 
-typedef UNS8 (CALLBACK* CANRECEIVE_DRIVER_PROC)(void* inst, Message *m);
-typedef UNS8 (CALLBACK* CANSEND_DRIVER_PROC)(void* inst, const Message *m);
+typedef uint8_t (CALLBACK* CANRECEIVE_DRIVER_PROC)(void* inst, Message *m);
+typedef uint8_t (CALLBACK* CANSEND_DRIVER_PROC)(void* inst, const Message *m);
 typedef void* (CALLBACK* CANOPEN_DRIVER_PROC)(s_BOARD *board);
 typedef int (CALLBACK* CANCLOSE_DRIVER_PROC)(void* inst);
-typedef UNS8 (CALLBACK* CANCHANGEBAUDRATE_DRIVER_PROC)(void* fd, char* baud);
+typedef uint8_t (CALLBACK* CANCHANGEBAUDRATE_DRIVER_PROC)(void* fd, char* baud);
 
 CANRECEIVE_DRIVER_PROC m_canReceive;
 CANSEND_DRIVER_PROC m_canSend;
@@ -74,7 +75,7 @@ CANPort canports[MAX_NB_CAN_PORTS] = {{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0
 
 
 /***************************************************************************/
-UNS8 UnLoadCanDriver(LIB_HANDLE handle)
+uint8_t UnLoadCanDriver(LIB_HANDLE handle)
 {
 #ifndef NOT_USE_DYNAMIC_LOADING
 	if(handle != NULL)
@@ -144,13 +145,13 @@ LIB_HANDLE LoadCanDriver(LPCSTR driver_name)
 }
 
 /***************************************************************************/
-UNS8 canSend(CAN_PORT port, Message *m)
+uint8_t canSend(CAN_PORT port, Message *m)
 {
 	if (port && (m_canSend != NULL))
 	{
 		return m_canSend(((CANPort*)port)->fd, m);
 	}
-	return 1; /* NOT OK */	
+	return 1; /* NOT OK */
 }
 
 /***************************************************************************/
@@ -159,7 +160,7 @@ DWORD canReceiveLoop(CAN_PORT port)
 	Message m;
 	while(((CANPort*)port)->used)
 	{
-		if(m_canReceive(((CANPort*)port)->fd, &m) != 0) 
+		if(m_canReceive(((CANPort*)port)->fd, &m) != 0)
             break;
 		EnterMutex();
 		canDispatch(((CANPort*)port)->d, &m);
@@ -189,15 +190,15 @@ CAN_HANDLE canOpen(s_BOARD *board, CO_Data * d)
 
 	if(i==MAX_NB_CAN_PORTS)
 	{
-        	fprintf(stderr,"CanOpen : Can Driver no free can ports\n");
+	fprintf(stderr,"CanOpen : Can Driver no free can ports\n");
 		return NULL;
 	}
 
 	#ifndef NOT_USE_DYNAMIC_LOADING
 	if (m_canOpen == NULL)
 	{
-	   	fprintf(stderr,"CanOpen : Can Driver dll not loaded\n");
-	   	return NULL;
+		fprintf(stderr,"CanOpen : Can Driver dll not loaded\n");
+		return NULL;
 	}
 	#endif
 
@@ -237,10 +238,10 @@ int canClose(CO_Data * d)
     return res;
 }
 
-UNS8 canChangeBaudRate(CAN_PORT port, char* baud)
+uint8_t canChangeBaudRate(CAN_PORT port, char* baud)
 {
    if(port){
-		UNS8 res;
+		uint8_t res;
 	    //LeaveMutex();
 		res = m_canChangeBaudRate(((CANPort*)port)->fd, baud);
 		//EnterMutex();

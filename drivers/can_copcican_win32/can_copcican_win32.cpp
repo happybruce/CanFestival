@@ -2,6 +2,7 @@
 //
 
 
+#include <stdint.h>
 #include "stdafx.h"
 
 /*
@@ -132,7 +133,7 @@ int co_pcican_configure_selected_channel( const int fd, s_BOARD *board, const un
 
 /*********functions which permit to communicate with the board****************/
 
-UNS8 __stdcall canReceive_driver( CAN_HANDLE fd0, Message *m )
+uint8_t __stdcall canReceive_driver( CAN_HANDLE fd0, Message *m )
 {
   cosateq::devices::can::co_can_packet_t p;
   int ret = 0;
@@ -156,16 +157,16 @@ UNS8 __stdcall canReceive_driver( CAN_HANDLE fd0, Message *m )
   m->cob_id = p.id;
   m->len = p.size;
   m->rtr = p.type & MSG_RTR;
-  
+
   return 0;
 }
 
 /***************************************************************************/
 
-UNS8 __stdcall canSend_driver( CAN_HANDLE fd0, Message *m )
+uint8_t __stdcall canSend_driver( CAN_HANDLE fd0, Message *m )
 {
   cosateq::devices::can::co_can_packet_t p;
-  
+
   if ( !m )
 	  return 0;
   memset(&p,0,sizeof(cosateq::devices::can::co_can_packet_t));
@@ -183,9 +184,9 @@ UNS8 __stdcall canSend_driver( CAN_HANDLE fd0, Message *m )
 
 /***************************************************************************/
 
-UNS8 __stdcall canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud )
+uint8_t __stdcall canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud )
 {
-  UNS8 ret = 0;
+  uint8_t ret = 0;
 
   ret = can_enterCfgMode(unmaskDevID(fd0),0);
   if ( ret != 0)
@@ -236,9 +237,9 @@ CAN_HANDLE __stdcall canOpen_driver( s_BOARD *board )
 	ret = can_open(devId);
 	if ( ret < 0 )
 		return (CAN_HANDLE)NULL;
-	
+
 	canChangeBaudRate_driver( maskDevID(devId),board->baudrate );
-	
+
 	return maskDevID(devId);
 }
 

@@ -4,16 +4,18 @@
 #ifndef SLAVEDIC_H
 #define SLAVEDIC_H
 
+#include <stdint.h>
+
 #include "data.h"
 
 /* Prototypes of function provided by object dictionnary */
-UNS32 slavedic_valueRangeTest (UNS8 typeValue, void * value);
-const  indextable * slavedic_scanIndexOD (UNS16 wIndex, UNS32 * errorCode, ODCallback_t **callbacks);
+uint32_t slavedic_valueRangeTest (uint8_t typeValue, void * value);
+const  indextable * slavedic_scanIndexOD (uint16_t wIndex, uint32_t * errorCode, ODCallback_t **callbacks);
 
 /* Master node data struct */
 extern CO_Data slavedic_Data;
-extern UNS32 counter;		/* Mapped at index 0x2000, subindex 0x00*/
-extern INTEGER16 position;		/* Mapped at index 0x2001, subindex 0x00*/
-extern INTEGER16 hehe;		/* Mapped at index 0x4003, subindex 0x00*/
+extern uint32_t counter;		/* Mapped at index 0x2000, subindex 0x00*/
+extern int16_t position;		/* Mapped at index 0x2001, subindex 0x00*/
+extern int16_t hehe;		/* Mapped at index 0x4003, subindex 0x00*/
 
 #endif // SLAVEDIC_H

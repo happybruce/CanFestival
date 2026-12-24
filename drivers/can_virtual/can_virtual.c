@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -24,6 +24,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 	Virtual CAN driver.
 */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <unistd.h>
 
@@ -41,7 +42,7 @@ typedef struct {
 CANPipe canpipes[MAX_NB_CAN_PIPES] = {{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0,},{0,},};
 
 /*********functions which permit to communicate with the board****************/
-UNS8 canReceive_driver(CAN_HANDLE fd0, Message *m)
+uint8_t canReceive_driver(CAN_HANDLE fd0, Message *m)
 {
 	if(read(((CANPipe*)fd0)->pipe[0], m, sizeof(Message)) != (ssize_t)sizeof(Message))
 	{
@@ -51,31 +52,31 @@ UNS8 canReceive_driver(CAN_HANDLE fd0, Message *m)
 }
 
 /***************************************************************************/
-UNS8 canSend_driver(CAN_HANDLE fd0, Message const *m)
+uint8_t canSend_driver(CAN_HANDLE fd0, Message const *m)
 {
   int i;
   ssize_t writeOk;
   int canSendFail = 0;
-  
-  printf("%lx->[ ", (CANPipe*)fd0 - &canpipes[0]); 
+
+  printf("%lx->[ ", (CANPipe*)fd0 - &canpipes[0]);
   for(i=0; i < MAX_NB_CAN_PIPES; i++)
   {
-  	if(canpipes[i].used && &canpipes[i] != (CANPipe*)fd0)
-  	{
-		printf("%x ",i);	
-  	}
+	if(canpipes[i].used && &canpipes[i] != (CANPipe*)fd0)
+	{
+		printf("%x ",i);
+	}
   }
-  printf(" ]");	
+  printf(" ]");
   print_message(m);
-  
+
   // Send to all readers, except myself
   for(i=0; i < MAX_NB_CAN_PIPES; i++)
   {
-  	if(canpipes[i].used && &canpipes[i] != (CANPipe*)fd0)
-  	{
+	if(canpipes[i].used && &canpipes[i] != (CANPipe*)fd0)
+	{
 		writeOk = write(canpipes[i].pipe[1], m, sizeof(Message));
-		canSendFail |= writeOk == -1; 
-  	}
+		canSendFail |= writeOk == -1;
+	}
   }
   return canSendFail;
 }
@@ -95,9 +96,9 @@ int TranslateBaudRate(char* optarg){
 	return 0x0000;
 }
 
-UNS8 canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud)
+uint8_t canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud)
 {
-    printf("%lx-> changing to baud rate %s[%d]\n", (CANPipe*)fd0 - &canpipes[0],baud,TranslateBaudRate(baud)); 
+    printf("%lx-> changing to baud rate %s[%d]\n", (CANPipe*)fd0 - &canpipes[0],baud,TranslateBaudRate(baud));
     return 0;
 }
 
@@ -105,11 +106,11 @@ UNS8 canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud)
 CAN_HANDLE canOpen_driver(s_BOARD *board)
 {
   (void)board;
-  int i;  
+  int i;
   for(i=0; i < MAX_NB_CAN_PIPES; i++)
   {
-  	if(!canpipes[i].used)
-	  	break;
+	if(!canpipes[i].used)
+		break;
   }
 
   /* Create the pipe.  */

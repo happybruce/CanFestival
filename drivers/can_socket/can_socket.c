@@ -20,6 +20,7 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -67,7 +68,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #include "can_driver.h"
 
 /*********functions which permit to communicate with the board****************/
-UNS8 canReceive_driver(CAN_HANDLE fd0, Message* m)
+uint8_t canReceive_driver(CAN_HANDLE fd0, Message* m)
 {
     int res;
     struct can_frame frame;
@@ -96,7 +97,7 @@ UNS8 canReceive_driver(CAN_HANDLE fd0, Message* m)
 
 
 /***************************************************************************/
-UNS8 canSend_driver(CAN_HANDLE fd0, Message const* m)
+uint8_t canSend_driver(CAN_HANDLE fd0, Message const* m)
 {
     int res;
     struct can_frame frame;
@@ -157,7 +158,7 @@ int TranslateBaudRate (const char *optarg)
 }
 #endif
 
-UNS8 canChangeBaudRate_driver( CAN_HANDLE fd, char* baud)
+uint8_t canChangeBaudRate_driver( CAN_HANDLE fd, char* baud)
 {
 	printf("canChangeBaudRate not yet supported by this driver\n");
 	return 0;
@@ -199,7 +200,7 @@ CAN_HANDLE canOpen_driver (s_BOARD * board)
             ifr.ifr_name, strerror (CAN_ERRNO (err)));
         goto error_close;
     }
-  
+
     {
         int loopback = 1;
         err = CAN_SETSOCKOPT(*(int *)fd0, SOL_CAN_RAW, CAN_RAW_LOOPBACK,
@@ -209,7 +210,7 @@ CAN_HANDLE canOpen_driver (s_BOARD * board)
             goto error_close;
         }
     }
-  
+
 #ifndef RTCAN_SOCKET /*CAN_RAW_RECV_OWN_MSGS not supported in rtsocketcan*/
     {
         int recv_own_msgs = 0; /* 0 = disabled (default), 1 = enabled */
@@ -221,7 +222,7 @@ CAN_HANDLE canOpen_driver (s_BOARD * board)
         }
     }
 #endif
-  
+
     addr.can_family = AF_CAN;
     addr.can_ifindex = ifr.ifr_ifindex;
     err = CAN_BIND (*(int *) fd0, (struct sockaddr *) &addr, sizeof (addr));

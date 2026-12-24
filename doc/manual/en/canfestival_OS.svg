@@ -747,7 +747,7 @@
          sodipodi:role="line"
          x="466.21942"
          y="307.3688"
-         id="tspan5389">void InitNode(CO_Data* d, UNS32 id)</tspan><tspan
+         id="tspan5389">void InitNode(CO_Data* d, uint32_t id)</tspan><tspan
          sodipodi:role="line"
          x="466.21942"
          y="322.62872"
@@ -771,7 +771,7 @@
          sodipodi:role="line"
          x="466.21942"
          y="398.92847"
-         id="tspan2420">void Exit(CO_Data*d, UNS32 id){}</tspan><tspan
+         id="tspan2420">void Exit(CO_Data*d, uint32_t id){}</tspan><tspan
          sodipodi:role="line"
          x="466.21942"
          y="414.18842"
