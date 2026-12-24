@@ -148,8 +148,43 @@ else()
     set(CANFESTIVAL_DRIVER_TARGET canfestival_can_socket)
 endif()
 
+# C++ wrapper with a python-canopen-like API
+option(BUILD_CPP_WRAPPER "Build the C++ wrapper library" ON)
+if(BUILD_CPP_WRAPPER)
+    find_package(Threads REQUIRED)
+    add_library(canfestival_cpp STATIC cpp/canopen.cpp)
+    target_include_directories(canfestival_cpp PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        ${CANFESTIVAL_PLATFORM_INCLUDE_DIRS}
+    )
+    target_compile_features(canfestival_cpp PUBLIC cxx_std_11)
+    target_compile_options(canfestival_cpp PRIVATE ${CANFESTIVAL_C_FLAGS})
+    target_link_libraries(canfestival_cpp PUBLIC
+        canfestival ${CANFESTIVAL_DRIVER_TARGET} Threads::Threads)
+
+    install(TARGETS canfestival_cpp
+        ARCHIVE DESTINATION lib
+        LIBRARY DESTINATION lib
+        RUNTIME DESTINATION bin
+    )
+endif()
+
 # Examples
 if(BUILD_EXAMPLES)
+    if(BUILD_CPP_WRAPPER)
+        if(WIN32)
+            set(CPP_MASTER_OD_SRC examples/win32test/win32test.c)
+            set(CPP_MASTER_OD_INC ${CMAKE_CURRENT_SOURCE_DIR}/examples/win32test)
+        else()
+            set(CPP_MASTER_OD_SRC examples/linux/dcf/od/masterdic.c)
+            set(CPP_MASTER_OD_INC ${CMAKE_CURRENT_SOURCE_DIR}/examples/linux/dcf/od)
+        endif()
+        add_executable(cpp_master examples/cpp/master.cpp ${CPP_MASTER_OD_SRC})
+        target_include_directories(cpp_master PRIVATE ${CPP_MASTER_OD_INC})
+        target_link_libraries(cpp_master PRIVATE canfestival_cpp)
+        install(TARGETS cpp_master RUNTIME DESTINATION bin)
+    endif()
+
     if(WIN32)
         add_executable(win32test
             examples/win32test/main.c

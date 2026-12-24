@@ -115,6 +115,10 @@ void dummy_stopped(CO_Data *d);
  */
 void canDispatch(CO_Data *d, Message *m);
 
+/** Optional hook invoked for every received CAN frame before stack dispatch. */
+typedef void (*can_message_hook_t)(void *user_data, const Message *m);
+void setCanMessageHook(can_message_hook_t hook, void *user_data);
+
 /**
  * @ingroup statemachine
  * @brief Returns the state of the node

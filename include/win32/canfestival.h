@@ -23,6 +23,10 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #ifndef CANFESTIVAL_H_
 #define CANFESTIVAL_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 #include "timerscfg.h"
@@ -39,5 +43,9 @@ uint8_t canSend(CAN_PORT port, Message *m);
 CAN_PORT canOpen(s_BOARD *board, CO_Data * d);
 int canClose(CO_Data * d);
 uint8_t canChangeBaudRate(CAN_PORT port, char* baud);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /*CANFESTIVAL_H_*/

@@ -65,9 +65,21 @@ e_nodeState getState(CO_Data *d)
 ** @param d
 ** @param m
 **/
+static can_message_hook_t g_can_message_hook = NULL;
+static void *g_can_message_hook_user_data = NULL;
+
+void setCanMessageHook(can_message_hook_t hook, void *user_data)
+{
+    g_can_message_hook = hook;
+    g_can_message_hook_user_data = user_data;
+}
+
 void canDispatch(CO_Data *d, Message *m)
 {
     uint16_t cob_id = UNS16_LE(m->cob_id);
+
+    if (g_can_message_hook != NULL)
+        g_can_message_hook(g_can_message_hook_user_data, m);
     switch(cob_id >> 7)
     {
         case SYNC:        /* can be a SYNC or a EMCY message */
