@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
@@ -47,7 +48,7 @@ void AnaGateReceiveCallBack (int nIdentifier, const char* pcBuffer, int nBufferL
 {
    int i;
    struct SAnaGatePort *pAnaGatePort = pFistAnaGatePort;
-   
+
    while (pAnaGatePort->hHandle != hHandle )
    {
       pAnaGatePort = pAnaGatePort->pNext;
@@ -75,21 +76,21 @@ void AnaGateReceiveCallBack (int nIdentifier, const char* pcBuffer, int nBufferL
    }
 
    pAnaGatePort->bBufferFull = 1;
- 
+
 }
 
 
 /*********functions which permit to communicate with the board****************/
-UNS8 canReceive_driver(CAN_HANDLE fd0, Message *m)
+uint8_t canReceive_driver(CAN_HANDLE fd0, Message *m)
 {
    int i;
    struct SAnaGatePort*  pAnaGatePort = (struct SAnaGatePort*)fd0;
 
    while (pAnaGatePort->bBufferFull == 0)
    {
-      usleep (5000); 
+      usleep (5000);
    }
-   
+
    m->cob_id = pAnaGatePort->sMsgBuffer.cob_id;
    m->len     = pAnaGatePort->sMsgBuffer.len;
    m->rtr     = pAnaGatePort->sMsgBuffer.rtr;
@@ -97,14 +98,14 @@ UNS8 canReceive_driver(CAN_HANDLE fd0, Message *m)
    {
      m->data[i] = pAnaGatePort->sMsgBuffer.data[i];
    }
-   
+
    pAnaGatePort->bBufferFull = 0;
- 
+
    return 0;
 }
 
 /***************************************************************************/
-UNS8 canSend_driver(CAN_HANDLE fd0, Message const *m)
+uint8_t canSend_driver(CAN_HANDLE fd0, Message const *m)
 {
    struct SAnaGatePort*  pAnaCanPort = (struct SAnaGatePort*)fd0;
    char cErrorMsg[100];
@@ -143,18 +144,18 @@ int TranslateBaudeRate(char* optarg){
    if(!strcmp( optarg, "50K"))  return   50000;
    if(!strcmp( optarg, "20K"))  return   20000;
    if(!strcmp( optarg, "10K"))  return   10000;
- 
+
    return 0x0000;
 }
 
 /***************************************************************************/
-UNS8 canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud)
+uint8_t canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud)
 {
    int nRetCode;
    char cErrorMsg[100];
    struct SAnaGatePort*  pAnaGatePort = (struct SAnaGatePort*)fd0;
-   
-   if (nRetCode = CANSetGlobals (pAnaGatePort->hHandle, TranslateBaudeRate(baud), 0, 0, 1) ) 
+
+   if (nRetCode = CANSetGlobals (pAnaGatePort->hHandle, TranslateBaudeRate(baud), 0, 0, 1) )
    {
       CANErrorMessage( nRetCode, cErrorMsg ,100 ); // Convert returncode to error messge
       fprintf(stderr, "canChangeBaudRate_drive (AnaGate_Linux): %s\n", cErrorMsg);
@@ -165,8 +166,8 @@ UNS8 canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud)
 }
 
 /***************************************************************************/
-/* To open a connection to AnaGate CAN the s_BOARD board->busname must be 
- the AnaGate IP-Adresse followed from the CAN-Port (A or B) you want to use 
+/* To open a connection to AnaGate CAN the s_BOARD board->busname must be
+ the AnaGate IP-Adresse followed from the CAN-Port (A or B) you want to use
  For example "192.168.1.254:A"
 */
 
@@ -177,7 +178,7 @@ CAN_HANDLE canOpen_driver(s_BOARD *board)
    int nRetCode;
    char sIPAddress[16];
    struct SAnaGatePort *pNewAnaGatePort;
-   unsigned int nBusnameLen;   
+   unsigned int nBusnameLen;
    char bBusnameValid = 1;
 
 
@@ -187,7 +188,7 @@ CAN_HANDLE canOpen_driver(s_BOARD *board)
    // e.g. 192.168.1.254:A
    ///////////////////////////////////////////
    nBusnameLen = strlen(board->busname);
-   
+
    if ( nBusnameLen < strlen( "1.2.3.4:A" ) )         bBusnameValid = 0;  // check minimum length of busname
    if ( nBusnameLen > strlen( "123.234.345.456:A" ) ) bBusnameValid = 0;  // check maximum length of busname
    if ( bBusnameValid )
@@ -211,7 +212,7 @@ CAN_HANDLE canOpen_driver(s_BOARD *board)
 
    board->busname[nBusnameLen-2] = 0; // NULL Terminator for IP Address string
    strcpy (sIPAddress, board->busname);
-   
+
    pNewAnaGatePort = (struct SAnaGatePort*) malloc(sizeof (struct SAnaGatePort));
    if (pFistAnaGatePort == NULL)
    {
@@ -228,9 +229,9 @@ CAN_HANDLE canOpen_driver(s_BOARD *board)
    }
 
    // Connect to AnaGate
-   if ( nRetCode = CANOpenDevice (&pNewAnaGatePort->hHandle, 
-                        0,      /*confimation off*/ 
-                        1,      /*Monitor on*/ 
+   if ( nRetCode = CANOpenDevice (&pNewAnaGatePort->hHandle,
+                        0,      /*confimation off*/
+                        1,      /*Monitor on*/
                         nPortNr,
                         sIPAddress,
                         1000   /*TimeOut*/ )  )
@@ -240,42 +241,42 @@ CAN_HANDLE canOpen_driver(s_BOARD *board)
       //printf( "canOpen_driver (AnaGate_Linux): %s @ %s Port:%d\n", cErrorMsg,sIPAddress,nPortNr);
       return (CAN_HANDLE) NULL;
    }
-   
+
    // Inizial Baudrate
 
-   if (nRetCode = CANSetGlobals (pNewAnaGatePort->hHandle, 
-                        TranslateBaudeRate(board->baudrate), 
-                        0,/*OperatingMode = normal*/ 
-                        0,/*CAN-Termination = off*/ 
-                        1 /*HighSpeedMode = on*/) ) 
+   if (nRetCode = CANSetGlobals (pNewAnaGatePort->hHandle,
+                        TranslateBaudeRate(board->baudrate),
+                        0,/*OperatingMode = normal*/
+                        0,/*CAN-Termination = off*/
+                        1 /*HighSpeedMode = on*/) )
    {
       CANErrorMessage( nRetCode, cErrorMsg ,100 ); // Convert returncode to error messge
       fprintf(stderr, "canOpen_driver (AnaGate_Linux): %s @ %s\n", cErrorMsg,sIPAddress);
       //printf("canOpen_driver (AnaGate_Linux): %s @ %s\n", cErrorMsg,sIPAddress);
       return (CAN_HANDLE) NULL;
    }
-   
-   // Creat receive and receive-acknoledge event 
-   /*pNewAnaGatePort->hAnaRecEvent = CreateEvent(   
+
+   // Creat receive and receive-acknoledge event
+   /*pNewAnaGatePort->hAnaRecEvent = CreateEvent(
                                     NULL,  // default security attributes
                                     FALSE, // manual-reset event
                                     FALSE, // initial state is nonsignaled
                                     NULL  // object name
-                                    ); 
+                                    );
 
-   pNewAnaGatePort->hFesticalRecAcknowledge = CreateEvent( 
+   pNewAnaGatePort->hFesticalRecAcknowledge = CreateEvent(
                                     NULL,  // default security attributes
                                     FALSE, // manual-reset event
                                     FALSE, // initial state is nonsignaled
                                     NULL   // object name
-                                    ); 
+                                    );
          */
- 
+
    pNewAnaGatePort->bBufferFull = 0;
- 
+
    // Install receive callback funktion
 
-   if (nRetCode = CANSetCallback(pNewAnaGatePort->hHandle,  AnaGateReceiveCallBack) ) 
+   if (nRetCode = CANSetCallback(pNewAnaGatePort->hHandle,  AnaGateReceiveCallBack) )
    {
       canClose_driver (pNewAnaGatePort);
       CANErrorMessage( nRetCode, cErrorMsg ,100 ); // Convert returncode to error messge
@@ -295,8 +296,8 @@ int canClose_driver(CAN_HANDLE fd0)
    char cErrorMsg[100];
    int nRetCode;
 
-   pAnaGatePort->bBufferFull = 1;  
-   
+   pAnaGatePort->bBufferFull = 1;
+
    if ( nRetCode = CANCloseDevice(pAnaGatePort->hHandle) )
    {
      CANErrorMessage( nRetCode, cErrorMsg ,100 ); // Convert returncode to error messge
@@ -310,7 +311,7 @@ int canClose_driver(CAN_HANDLE fd0)
        pFistAnaGatePort=NULL;
    }
    else
-   {  
+   {
       pAnaGatePort->pNext->pPrev = pAnaGatePort->pPrev;
       pAnaGatePort->pPrev->pNext = pAnaGatePort->pNext;
       free (pAnaGatePort);

@@ -37,6 +37,7 @@
 /* #define DEBUG_WAR_CONSOLE_ON */
 /* #define DEBUG_ERR_CONSOLE_ON */
 
+#include <stdint.h>
 #include "objacces.h"
 #include "data.h"
 
@@ -46,7 +47,7 @@ void* memcpy_flash(void* dest, const void* source, size_t length)
     char* dstPointer = dest;
     const char* srcPointer = source;
     size_t i;
-    for(i = 0; i < length; i++) 
+    for(i = 0; i < length; i++)
     {
         dstPointer[i] = srcPointer[i];
     }
@@ -55,8 +56,8 @@ void* memcpy_flash(void* dest, const void* source, size_t length)
 
 //We need the function implementation for linking
 //Only a placeholder with a define isnt enough!
-UNS8 accessDictionaryError(UNS16 index, UNS8 subIndex,
-                           UNS32 sizeDataDict, UNS32 sizeDataGiven, UNS32 code)
+uint8_t accessDictionaryError(uint16_t index, uint8_t subIndex,
+                           uint32_t sizeDataDict, uint32_t sizeDataGiven, uint32_t code)
 {
 #ifdef DEBUG_WAR_CONSOLE_ON
   MSG_WAR(0x2B09,"Dictionary index : ", index);
@@ -93,19 +94,19 @@ UNS8 accessDictionaryError(UNS16 index, UNS8 subIndex,
   return 0;
 }
 
-UNS32 _getODentry( CO_Data *d,
-                   UNS16 wIndex,
-                   UNS8 bSubindex,
+uint32_t _getODentry( CO_Data *d,
+                   uint16_t wIndex,
+                   uint8_t bSubindex,
                    void *pDestData,
-                   UNS32 *pExpectedSize,
-                   UNS8 *pDataType,
-                   UNS8 checkAccess,
-                   UNS8 endianize)
+                   uint32_t *pExpectedSize,
+                   uint8_t *pDataType,
+                   uint8_t checkAccess,
+                   uint8_t endianize)
 { /* DO NOT USE MSG_ERR because the macro may send a PDO -> infinite
     loop if it fails. */
     (void)endianize;
-    UNS32 errorCode;
-    UNS32 szData;
+    uint32_t errorCode;
+    uint32_t szData;
     const indextable* ptrTable;
     ODCallback_t* Callback;
 
@@ -115,7 +116,7 @@ UNS32 _getODentry( CO_Data *d,
     {
         return errorCode;
     }
-        
+
     if( ptrTable->bSubCount <= bSubindex )
     {
         /* Subindex not found */
@@ -150,13 +151,13 @@ UNS32 _getODentry( CO_Data *d,
     if( endianize && (*pDataType > boolean) && !(*pDataType >= visible_string && *pDataType <= domain) )
     {
         /* data must be transmited with low byte first */
-        UNS8 i, j = 0;
+        uint8_t i, j = 0;
         MSG_WAR(boolean, "data type ", *pDataType);
         MSG_WAR(visible_string, "data type ", *pDataType);
         for ( i = szData ; i > 0 ; i--)
         {
             MSG_WAR(i," ", j);
-            ((UNS8*)pDestData)[j++] = ((UNS8*)ptrTable->pSubindex[bSubindex].bAccessType == CONST ? ptrTable->pSubindex[bSubindex].pObjectConst)[i-1] :
+            ((uint8_t*)pDestData)[j++] = ((uint8_t*)ptrTable->pSubindex[bSubindex].bAccessType == CONST ? ptrTable->pSubindex[bSubindex].pObjectConst)[i-1] :
                 ptrTable->pSubindex[bSubindex].pObject)[i-1];
         }
         *pExpectedSize = szData;
@@ -165,7 +166,7 @@ UNS32 _getODentry( CO_Data *d,
 #endif
     if(ptrTable->pSubindex[bSubindex].bAccessType == CONST)
     {
-        if(ptrTable->pSubindex[bSubindex].bDataType == visible_string && bSubindex != 0) 
+        if(ptrTable->pSubindex[bSubindex].bDataType == visible_string && bSubindex != 0)
         {
             const char* dp = *(const char* const *)ptrTable->pSubindex[bSubindex].pObjectConst;
             memcpy_flash(pDestData, dp, szData);
@@ -183,7 +184,7 @@ UNS32 _getODentry( CO_Data *d,
     if(*pDataType != visible_string)
     {
         *pExpectedSize = szData;
-    } 
+    }
     else
     {
         /* VISIBLE_STRING objects are returned with \0 termination, if the user   *
@@ -193,7 +194,7 @@ UNS32 _getODentry( CO_Data *d,
         *        appended anyways!                                               */
         if((*pExpectedSize) > ptrTable->pSubindex[bSubindex].size)
         {
-            *((UNS8*)pDestData + szData) = '\0';
+            *((uint8_t*)pDestData + szData) = '\0';
             *pExpectedSize = szData + 1;
         }
         else
@@ -204,18 +205,18 @@ UNS32 _getODentry( CO_Data *d,
     return OD_SUCCESSFUL;
 }
 
-UNS32 _setODentry( CO_Data *d,
-                   UNS16 wIndex,
-                   UNS8 bSubindex,
+uint32_t _setODentry( CO_Data *d,
+                   uint16_t wIndex,
+                   uint8_t bSubindex,
                    void *pSourceData,
-                   UNS32 *pExpectedSize,
-                   UNS8 checkAccess,
-                   UNS8 endianize)
+                   uint32_t *pExpectedSize,
+                   uint8_t checkAccess,
+                   uint8_t endianize)
 {
     (void)endianize;
-    UNS32 szData;
-    UNS8 dataType;
-    UNS32 errorCode;
+    uint32_t szData;
+    uint8_t dataType;
+    uint32_t errorCode;
     const indextable *ptrTable;
     ODCallback_t *Callback;
 
@@ -232,7 +233,7 @@ UNS32 _setODentry( CO_Data *d,
         return OD_NO_SUCH_SUBINDEX;
     }
 
-    if (checkAccess && (ptrTable->pSubindex[bSubindex].bAccessType == RO || ptrTable->pSubindex[bSubindex].bAccessType == CONST)) 
+    if (checkAccess && (ptrTable->pSubindex[bSubindex].bAccessType == RO || ptrTable->pSubindex[bSubindex].bAccessType == CONST))
     {
         MSG_WAR(0x2B25, "Access Type : ", ptrTable->pSubindex[bSubindex].bAccessType);
         accessDictionaryError(wIndex, bSubindex, 0, *pExpectedSize, OD_WRITE_NOT_ALLOWED);
@@ -244,7 +245,7 @@ UNS32 _setODentry( CO_Data *d,
     szData = ptrTable->pSubindex[bSubindex].size;
 
     /* check the size, we must allow to store less bytes than data size, even for intergers
-	 (e.g. UNS40 : objdictedit will store it in a uint64_t, setting the size to 8 but PDO comes
+	 (e.g. uint64_t : objdictedit will store it in a uint64_t, setting the size to 8 but PDO comes
 	 with 5 bytes so ExpectedSize is 5 */
     if( (*pExpectedSize == 0) || (*pExpectedSize <= szData) )
     {
@@ -254,12 +255,12 @@ UNS32 _setODentry( CO_Data *d,
         {
             /* we invert the data source directly. This let us do range testing without */
             /* additional temp variable */
-            for (UNS8 i = 0 ; i < ( ptrTable->pSubindex[bSubindex].size >> 1); i++)
+            for (uint8_t i = 0 ; i < ( ptrTable->pSubindex[bSubindex].size >> 1); i++)
             {
                 // i from left to right, dataIdx from right to left
-                UNS32 dataIdx = (ptrTable->pSubindex[bSubindex].size - 1) - i;
-                UNS8* dataPtr = (UNS8 *)pSourceData;
-                UNS8 tmp = dataPtr[dataIdx];
+                uint32_t dataIdx = (ptrTable->pSubindex[bSubindex].size - 1) - i;
+                uint8_t* dataPtr = (uint8_t *)pSourceData;
+                uint8_t tmp = dataPtr[dataIdx];
                 dataPtr[dataIdx] = dataPtr[i];
                 dataPtr[i] = tmp;
             }
@@ -272,14 +273,14 @@ UNS32 _setODentry( CO_Data *d,
             return errorCode;
         }
         memcpy(ptrTable->pSubindex[bSubindex].pObject, pSourceData, *pExpectedSize);
-        /* TODO : CONFORM TO DS-301 : 
+        /* TODO : CONFORM TO DS-301 :
         *  - stop using NULL terminated strings
-        *  - store string size in td_subindex 
+        *  - store string size in td_subindex
         * */
         /* terminate visible_string with '\0' */
         if(dataType == visible_string && *pExpectedSize < szData)
         {
-            ((UNS8*)ptrTable->pSubindex[bSubindex].pObject)[*pExpectedSize] = 0;
+            ((uint8_t*)ptrTable->pSubindex[bSubindex].pObject)[*pExpectedSize] = 0;
         }
 
         *pExpectedSize = szData;
@@ -310,14 +311,14 @@ UNS32 _setODentry( CO_Data *d,
     }
 }
 
-const indextable* scanIndexOD (CO_Data *d, UNS16 wIndex, UNS32 *errorCode, ODCallback_t **Callback)
+const indextable* scanIndexOD (CO_Data *d, uint16_t wIndex, uint32_t *errorCode, ODCallback_t **Callback)
 {
     return (*(d->scanIndexOD))(wIndex, errorCode, Callback);
 }
 
-UNS32 RegisterSetODentryCallBack(CO_Data *d, UNS16 wIndex, UNS8 bSubindex, ODCallback_t Callback)
+uint32_t RegisterSetODentryCallBack(CO_Data *d, uint16_t wIndex, uint8_t bSubindex, ODCallback_t Callback)
 {
-    UNS32 errorCode;
+    uint32_t errorCode;
     ODCallback_t *CallbackList;
     const indextable *odentry;
 
@@ -329,7 +330,7 @@ UNS32 RegisterSetODentryCallBack(CO_Data *d, UNS16 wIndex, UNS8 bSubindex, ODCal
     return errorCode;
 }
 
-UNS32 dummy_storeODSubIndex (CO_Data *d, UNS16 wIndex, UNS8 bSubindex)
+uint32_t dummy_storeODSubIndex (CO_Data *d, uint16_t wIndex, uint8_t bSubindex)
 {
     return OD_SUCCESSFUL;
 }

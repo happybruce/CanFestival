@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -42,15 +42,17 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 /**
 ** @file   lifegrd.h
 ** @author Markus WILDBOLZ
-** @date   Mon Oct 01 14:44:36 CEST 2012 
+** @date   Mon Oct 01 14:44:36 CEST 2012
 **
 ** @brief
 **
 **
 */
-                 
+
 #ifndef __CANFESTIVAL_LIFEGRD_H__
 #define __CANFESTIVAL_LIFEGRD_H__
+
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -62,31 +64,31 @@ extern "C" {
 
 
 
-typedef void (*heartbeatError_t)(CO_Data*, UNS8);
-void dummy_heartbeatError(CO_Data *d, UNS8 heartbeatID);
+typedef void (*heartbeatError_t)(CO_Data*, uint8_t);
+void dummy_heartbeatError(CO_Data *d, uint8_t heartbeatID);
 
-typedef void (*post_SlaveBootup_t)(CO_Data*, UNS8);
-void dummy_post_SlaveBootup(CO_Data *d, UNS8 SlaveID);
+typedef void (*post_SlaveBootup_t)(CO_Data*, uint8_t);
+void dummy_post_SlaveBootup(CO_Data *d, uint8_t SlaveID);
 
-typedef void (*post_SlaveStateChange_t)(CO_Data*, UNS8, e_nodeState);
-void dummy_post_SlaveStateChange(CO_Data *d, UNS8 nodeId, e_nodeState newNodeState);
+typedef void (*post_SlaveStateChange_t)(CO_Data*, uint8_t, e_nodeState);
+void dummy_post_SlaveStateChange(CO_Data *d, uint8_t nodeId, e_nodeState newNodeState);
 
-typedef void (*nodeguardError_t)(CO_Data*, UNS8);
-void dummy_nodeguardError(CO_Data *d, UNS8 id);
+typedef void (*nodeguardError_t)(CO_Data*, uint8_t);
+void dummy_nodeguardError(CO_Data *d, uint8_t id);
 
 /*************************************************************************
  * Functions
  *************************************************************************/
-/** 
+/**
  * @brief Start node guarding with respect to 0x100C and 0x100D
  * in the object dictionary
- * 
+ *
  * @param *d Pointer on a CAN object data structure
  * @ingroup nodeguardo
  */
 void nodeguardInit(CO_Data *d);
 
-/** 
+/**
  * @brief Stop producing node guarding messages
  *
  * @param *d Pointer on a CAN object data structure
@@ -94,7 +96,7 @@ void nodeguardInit(CO_Data *d);
  */
 void nodeguardStop(CO_Data *d);
 
-/** 
+/**
  * @brief Start the life guarding service (heartbeat/node guarding).
  * This service handles NMT error control messages either by using
  * heartbeats and/or by using node guarding messages (defined via the
@@ -104,14 +106,14 @@ void nodeguardStop(CO_Data *d);
  */
 void lifeGuardInit(CO_Data *d);
 
-/** 
+/**
  * @brief Stop the life guarding service (heartbeat/node guarding).
  *
  * @param *d Pointer on a CAN object data structure
  */
 void lifeGuardStop(CO_Data *d);
 
-/** 
+/**
  * @ingroup statemachine
  * @brief To read the state of a node
  * This can be used by the master after having sent a life guard request,
@@ -120,9 +122,9 @@ void lifeGuardStop(CO_Data *d);
  * @param nodeId Id of a node
  * @return e_nodeState State of the node corresponding to the nodeId
  */
-e_nodeState getNodeState(CO_Data *d, UNS8 nodeId);
+e_nodeState getNodeState(CO_Data *d, uint8_t nodeId);
 
-/** 
+/**
  * @brief Start heartbeat consumer and producer
  * with respect to 0x1016 and 0x1017
  * object dictionary entries
@@ -131,17 +133,17 @@ e_nodeState getNodeState(CO_Data *d, UNS8 nodeId);
  */
 void heartbeatInit(CO_Data *d);
 
-/** 
+/**
  * @brief Stop heartbeat consumer and producer
  * @param *d Pointer on a CAN object data structure
  * @ingroup heartbeato
  */
 void heartbeatStop(CO_Data *d);
 
-/** 
+/**
  * @brief Process a CANopen message that belongs to NMT Error Control services.
  * If a BootUp message is detected, it will return the nodeId of the Slave who booted up
- * @param *d Pointer on a CAN object data structure 
+ * @param *d Pointer on a CAN object data structure
  * @param *m Pointer on the CAN-message which has to be analysed.
  * @ingroup nodeguardo
  */

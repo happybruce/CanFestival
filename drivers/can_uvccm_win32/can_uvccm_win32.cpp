@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 CanFestival Copyright (C): Edouard TISSERANT and Francis DUPIN
 CanFestival Win32 port Copyright (C) 2007 Leonid Tochinski, ChattenAssociates, Inc.
@@ -24,6 +24,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 // can_uvccm_win32 adapter (http://www.gridconnect.com)
 // driver for CanFestival-3 Win32 port
 
+#include <stdint.h>
 #include <sstream>
 #include <iomanip>
 #if 0  // change to 1 if you use boost
@@ -93,7 +94,7 @@ bool can_uvccm_win32::send(const Message *m)
    ::GetOverlappedResult(m_port, &overlapped, &bytes_written, FALSE);
 
    bool result = (bytes_written == can_cmd.size());
-   
+
    return false;
    }
 
@@ -258,7 +259,7 @@ bool can_uvccm_win32::get_can_data(const char* can_cmd_buf, long& bufsize, Messa
             bufsize = 0;
             return false;
             }
-         msg.data[msg.len] = (UNS8)byte_val;
+         msg.data[msg.len] = (uint8_t)byte_val;
          }
       if (msg.len == 8)
          {
@@ -317,15 +318,15 @@ bool can_uvccm_win32::set_can_data(const Message& m, std::string& can_cmd)
 
 //------------------------------------------------------------------------
 extern "C"
-   UNS8 __stdcall canReceive_driver(CAN_HANDLE fd0, Message *m)
+   uint8_t __stdcall canReceive_driver(CAN_HANDLE fd0, Message *m)
    {
-   return (UNS8)(!(reinterpret_cast<can_uvccm_win32*>(fd0)->receive(m)));
+   return (uint8_t)(!(reinterpret_cast<can_uvccm_win32*>(fd0)->receive(m)));
    }
 
 extern "C"
-   UNS8 __stdcall canSend_driver(CAN_HANDLE fd0, Message const *m)
+   uint8_t __stdcall canSend_driver(CAN_HANDLE fd0, Message const *m)
    {
-   return (UNS8)reinterpret_cast<can_uvccm_win32*>(fd0)->send(m);
+   return (uint8_t)reinterpret_cast<can_uvccm_win32*>(fd0)->send(m);
    }
 
 extern "C"
@@ -349,9 +350,9 @@ extern "C"
    }
 
 extern "C"
-	UNS8 __stdcall canChangeBaudRate_driver( CAN_HANDLE fd, char* baud)
+	uint8_t __stdcall canChangeBaudRate_driver( CAN_HANDLE fd, char* baud)
 	{
 	(void)fd;
 	(void)baud;
 	return 0;
-	} 
+	}

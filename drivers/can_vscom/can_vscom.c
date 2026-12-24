@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): VScom
 
@@ -25,14 +25,15 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  * @author VScom (http://www.vscom.de)
  * @date 17/04/08
  *
- * This file implements interface between CanFestival and the VSCAN API 
- * (supported VScom products SER-CAN, USB-CAN, NET-CAN). 
+ * This file implements interface between CanFestival and the VSCAN API
+ * (supported VScom products SER-CAN, USB-CAN, NET-CAN).
  *
  * To build this interface following files will needed:
  * vs_can_api.h
  * va_can_api.lib (for Windows builds)
 */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
@@ -44,10 +45,10 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #include "can_driver.h"
 
 /*********functions which permit to communicate with the board****************/
-UNS8 canReceive_driver(CAN_HANDLE fd0, Message *m)
+uint8_t canReceive_driver(CAN_HANDLE fd0, Message *m)
 {
   VSCAN_MSG Msg[1];
-  UNS8 i; 
+  uint8_t i;
   DWORD dwRead; /* number of read frames */
 
 
@@ -58,38 +59,38 @@ UNS8 canReceive_driver(CAN_HANDLE fd0, Message *m)
   }
 
   /* identifier of the CAN frame */
-  m->cob_id = Msg[0].Id;   
+  m->cob_id = Msg[0].Id;
 
   /* CAN frame type */
   if (Msg[0].Flags == VSCAN_FLAGS_STANDARD)
     m->rtr = 0;
-  else 
+  else
     m->rtr = 1;
 
   /* width of the data bytes */
-  m->len = Msg[0].Size;	
-  
+  m->len = Msg[0].Size;
+
   /* copy data bytes from the CAN frame, up to 8 */
-  for(i = 0  ; i < Msg[0].Size ; i++)             			
+  for(i = 0  ; i < Msg[0].Size ; i++)
   {
-    m->data[i] = Msg[0].Data[i];           
+    m->data[i] = Msg[0].Data[i];
   }
 
   return 0;
 }
 
 /***************************************************************************/
-UNS8 canSend_driver(CAN_HANDLE fd0, Message const *m)
+uint8_t canSend_driver(CAN_HANDLE fd0, Message const *m)
 {
   VSCAN_MSG Msg[1];
-  UNS8 i;
+  uint8_t i;
   DWORD dwWritten; /* number of written frames */
 
   /* identifier of the CAN frame */
   Msg[0].Id = m->cob_id;
 
   /* CAN frame type */
-  if(m->rtr == 0)	
+  if(m->rtr == 0)
     Msg[0].Flags = VSCAN_FLAGS_STANDARD;
   else
     Msg[0].Flags = VSCAN_FLAGS_REMOTE;
@@ -99,7 +100,7 @@ UNS8 canSend_driver(CAN_HANDLE fd0, Message const *m)
 
   /* copy data bytes to the CAN frame, up to 8 */
   for(i = 0 ; i <  m->len; i++)
-  	Msg[0].Data[i] = m->data[i];         	
+	Msg[0].Data[i] = m->data[i];
 
   /* copy CAN frame to the output buffer */
   if (!(VSCAN_Write((VSCAN_HANDLE)fd0, Msg, (DWORD)1, &dwWritten) == VSCAN_ERR_OK && dwWritten))
@@ -107,7 +108,7 @@ UNS8 canSend_driver(CAN_HANDLE fd0, Message const *m)
     perror("canSend_driver (VScom): error writing to output buffer.\n");
     return 1;
   }
-  
+
   /* really send CAN frame */
   if(VSCAN_Flush((VSCAN_HANDLE)fd0) != VSCAN_ERR_OK)
   {
@@ -132,7 +133,7 @@ int TranslateBaudeRate(char* optarg){
 	return 0x0000;
 }
 
-UNS8 canChangeBaudRate_driver( CAN_HANDLE fd, char* baud)
+uint8_t canChangeBaudRate_driver( CAN_HANDLE fd, char* baud)
 {
   int baudrate;
 
@@ -155,9 +156,9 @@ CAN_HANDLE canOpen_driver(s_BOARD *board)
   VSCAN_HANDLE fd0 = 0;
   char busname[64];
   char* pEnd;
-  int i;  
+  int i;
   int baudrate;
-  
+
   printf("bus %s ", board->busname);
   fd0 = VSCAN_Open(board->busname, VSCAN_MODE_NORMAL);
   if(fd0 <= 0)

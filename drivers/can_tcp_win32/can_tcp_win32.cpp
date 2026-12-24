@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT
 
@@ -20,6 +20,7 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
+#include <stdint.h>
 #include "Socket.h"
 
 #include <iostream>
@@ -30,7 +31,7 @@ extern "C" {
 #include "can_driver.h"
 
 //------------------------------------------------------------------------
-UNS8 LIBAPI canReceive_driver(CAN_HANDLE fd0, Message *m)
+uint8_t LIBAPI canReceive_driver(CAN_HANDLE fd0, Message *m)
 {
 
     string l = reinterpret_cast<SocketClient*>(fd0)->ReceiveLine();
@@ -59,9 +60,9 @@ UNS8 LIBAPI canReceive_driver(CAN_HANDLE fd0, Message *m)
   return res==11 ? 0 : 1 ;
 }
 
-UNS8 LIBAPI canSend_driver(CAN_HANDLE fd0, Message const *m)
+uint8_t LIBAPI canSend_driver(CAN_HANDLE fd0, Message const *m)
 {
-    char s[1024];        
+    char s[1024];
     sprintf(s,"{0x%3.3x,%1d,%1d,{0x%2.2x,0x%2.2x,0x%2.2x,0x%2.2x,0x%2.2x,0x%2.2x,0x%2.2x,0x%2.2x}}",
             m->cob_id,
             m->rtr,
@@ -93,7 +94,7 @@ CAN_HANDLE LIBAPI canOpen_driver(s_BOARD *board)
     try {
       CAN_HANDLE res = (CAN_HANDLE) new SocketClient(dst, 11898);
       return res;
-    } 
+    }
     catch (...) {
       cerr << "can_tcp_win32: couldn't connect to" << dst << endl;
       return NULL;
@@ -106,7 +107,7 @@ int LIBAPI canClose_driver(CAN_HANDLE inst)
     return 1;
 }
 
-UNS8 LIBAPI canChangeBaudRate_driver( CAN_HANDLE fd, char* baud)
+uint8_t LIBAPI canChangeBaudRate_driver( CAN_HANDLE fd, char* baud)
 {
     cerr << "canChangeBaudRate not yet supported by this driver\n";
     return 0;

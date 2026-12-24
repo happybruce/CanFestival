@@ -4,20 +4,22 @@
 #ifndef MASTERDIC_H
 #define MASTERDIC_H
 
+#include <stdint.h>
+
 #include "data.h"
 
 /* Prototypes of function provided by object dictionnary */
-UNS32 masterdic_valueRangeTest (UNS8 typeValue, void * value);
-const  indextable * masterdic_scanIndexOD (UNS16 wIndex, UNS32 * errorCode, ODCallback_t **callbacks);
+uint32_t masterdic_valueRangeTest (uint8_t typeValue, void * value);
+const  indextable * masterdic_scanIndexOD (uint16_t wIndex, uint32_t * errorCode, ODCallback_t **callbacks);
 
 /* Master node data struct */
 extern CO_Data masterdic_Data;
-extern INTEGER16 position_1;		/* Mapped at index 0x2000, subindex 0x00*/
-extern INTEGER16 position_2;		/* Mapped at index 0x2001, subindex 0x00*/
-extern INTEGER16 position_3;		/* Mapped at index 0x2002, subindex 0x00*/
-extern UNS32 counter_1;		/* Mapped at index 0x3000, subindex 0x00*/
-extern UNS32 counter_2;		/* Mapped at index 0x3001, subindex 0x00*/
-extern UNS32 counter_3;		/* Mapped at index 0x3003, subindex 0x00*/
-extern INTEGER16 hehe;		/* Mapped at index 0x4003, subindex 0x00*/
+extern int16_t position_1;		/* Mapped at index 0x2000, subindex 0x00*/
+extern int16_t position_2;		/* Mapped at index 0x2001, subindex 0x00*/
+extern int16_t position_3;		/* Mapped at index 0x2002, subindex 0x00*/
+extern uint32_t counter_1;		/* Mapped at index 0x3000, subindex 0x00*/
+extern uint32_t counter_2;		/* Mapped at index 0x3001, subindex 0x00*/
+extern uint32_t counter_3;		/* Mapped at index 0x3003, subindex 0x00*/
+extern int16_t hehe;		/* Mapped at index 0x4003, subindex 0x00*/
 
 #endif // MASTERDIC_H

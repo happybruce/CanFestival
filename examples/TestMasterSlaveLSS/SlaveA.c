@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -20,12 +20,13 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
+#include <stdint.h>
 #include "SlaveA.h"
 #include "Master.h"
 #include "TestMasterSlaveLSS.h"
 
 /*****************************************************************************/
-void TestSlaveA_heartbeatError(CO_Data* d, UNS8 heartbeatID)
+void TestSlaveA_heartbeatError(CO_Data* d, uint8_t heartbeatID)
 {
 	eprintf("TestSlaveA_heartbeatError %d\n", heartbeatID);
 }
@@ -62,21 +63,21 @@ void TestSlaveA_post_TPDO(CO_Data* d)
 	SlaveAMap2+=2;
 }
 
-UNS32 TestSlaveA_storeODSubIndex(CO_Data* d, UNS16 wIndex, UNS8 bSubindex)
+uint32_t TestSlaveA_storeODSubIndex(CO_Data* d, uint16_t wIndex, uint8_t bSubindex)
 {
-	/*TODO : 
-	 * - call getODEntry for index and subindex, 
+	/*TODO :
+	 * - call getODEntry for index and subindex,
 	 * - save content to file, database, flash, nvram, ...
-	 * 
+	 *
 	 * To ease flash organisation, index of variable to store
 	 * can be established by scanning d->objdict[d->ObjdictSize]
 	 * for variables to store.
-	 * 
+	 *
 	 * */
 	eprintf("TestSlaveA_storeODSubIndex : %4.4x %2.2x\n", wIndex,  bSubindex);
 }
 
-void TestSlaveA_post_emcy(CO_Data* d, UNS8 nodeID, UNS16 errCode, UNS8 errReg, const UNS8 errSpec[5])
+void TestSlaveA_post_emcy(CO_Data* d, uint8_t nodeID, uint16_t errCode, uint8_t errReg, const uint8_t errSpec[5])
 {
 	eprintf("SlaveA received EMCY message. Node: %2.2x  ErrorCode: %4.4x  ErrorRegister: %2.2x\n", nodeID, errCode, errReg);
 }
@@ -86,7 +87,7 @@ void TestSlaveA_NMT_Slave_Communications_Reset_Callback(CO_Data* d)
 	eprintf("TestSlaveA_NMT_Slave_Communications_Reset_Callback\n");
 }
 
-void TestSlaveA_StoreConfiguration(CO_Data* d, UNS8 *error, UNS8 *spec_error)
+void TestSlaveA_StoreConfiguration(CO_Data* d, uint8_t *error, uint8_t *spec_error)
 {
 	eprintf("TestSlaveA_StoreConfiguration\n");
 }

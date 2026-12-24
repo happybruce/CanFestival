@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -23,9 +23,11 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 /** @defgroup statemachine State Machine
  *  @ingroup userapi
  */
- 
+
 #ifndef __CANFESTIVAL_STATES_H__
 #define __CANFESTIVAL_STATES_H__
+
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,7 +36,7 @@ extern "C" {
 #include "applicfg.h"
 #include "declaration.h"
 
-/* The nodes states 
+/* The nodes states
  * -----------------
  * values are choosen so, that they can be sent directly
  * for heartbeat messages...
@@ -42,7 +44,7 @@ extern "C" {
  * */
 /* Should not be modified */
 enum enum_nodeState {
-    Initialisation  = 0x00, 
+    Initialisation  = 0x00,
     Disconnected    = 0x01,
     Connecting      = 0x02,
     Preparing       = 0x02,
@@ -56,18 +58,18 @@ typedef enum enum_nodeState e_nodeState;
 
 typedef struct
 {
-    INTEGER8 csBoot_Up;
-    INTEGER8 csSDO;
-    INTEGER8 csEmergency;
-    INTEGER8 csSYNC;
-    INTEGER8 csLifeGuard;
-    INTEGER8 csPDO;
-    INTEGER8 csLSS;
+    int8_t csBoot_Up;
+    int8_t csSDO;
+    int8_t csEmergency;
+    int8_t csSYNC;
+    int8_t csLifeGuard;
+    int8_t csPDO;
+    int8_t csLSS;
 } s_state_communication;
 
 
 
-/** 
+/**
  * @brief Function that user app can overload
  * @ingroup statemachine
  */
@@ -76,14 +78,14 @@ typedef void (*preOperational_t)(CO_Data*);
 typedef void (*operational_t)(CO_Data*);
 typedef void (*stopped_t)(CO_Data*);
 
-/** 
+/**
  * @ingroup statemachine
  * @brief Function that user app can overload
  * @param d Pointer on a CAN object data structure
  */
 void dummy_initialisation(CO_Data *d);
 
-/** 
+/**
  * @ingroup statemachine
  * @brief Function that user app can overload
  * @param d Pointer on a CAN object data structure
@@ -91,13 +93,13 @@ void dummy_initialisation(CO_Data *d);
 void default_preOperational(CO_Data *d);
 
 /**
- * @ingroup statemachine 
+ * @ingroup statemachine
  * @brief Function that user app can overload
  * @param d Pointer on a CAN object data structure
  */
 void dummy_operational(CO_Data *d);
 
-/** 
+/**
  * @ingroup statemachine
  * @brief Function that user app can overload
  * @param d Pointer on a CAN object data structure
@@ -106,14 +108,18 @@ void dummy_stopped(CO_Data *d);
 
 /************************* prototypes ******************************/
 
-/** 
+/**
  * @brief Called by driver/app when receiving messages
  * @param d Pointer on a CAN object data structure
  * @param m Pointer on a CAN message structure
  */
 void canDispatch(CO_Data *d, Message *m);
 
-/** 
+/** Optional hook invoked for every received CAN frame before stack dispatch. */
+typedef void (*can_message_hook_t)(void *user_data, const Message *m);
+void setCanMessageHook(can_message_hook_t hook, void *user_data);
+
+/**
  * @ingroup statemachine
  * @brief Returns the state of the node
  * @param d Pointer on a CAN object data structure
@@ -121,32 +127,32 @@ void canDispatch(CO_Data *d, Message *m);
  */
 e_nodeState getState(CO_Data *d);
 
-/** 
+/**
  * @ingroup statemachine
- * @brief Change the state of the node 
+ * @brief Change the state of the node
  * @param d Pointer on a CAN object data structure
  * @param newState The state to assign
- * @return 
+ * @return
  */
-UNS8 setState(CO_Data *d, e_nodeState newState);
+uint8_t setState(CO_Data *d, e_nodeState newState);
 
 /**
- * @ingroup statemachine 
- * @brief Returns the nodId 
+ * @ingroup statemachine
+ * @brief Returns the nodId
  * @param d Pointer on a CAN object data structure
  * @return
  */
-UNS8 getNodeId (CO_Data *d);
+uint8_t getNodeId (CO_Data *d);
 
-/** 
+/**
  * @ingroup statemachine
  * @brief Define the node ID. Initialize the object dictionary
  * @param d Pointer on a CAN object data structure
  * @param nodeId The node ID to assign
  */
-void setNodeId (CO_Data *d, UNS8 nodeId);
+void setNodeId (CO_Data *d, uint8_t nodeId);
 
-/** 
+/**
  * @brief Some stuff to do when the node enter in pre-operational mode
  * @param d Pointer on a CAN object data structure
  */

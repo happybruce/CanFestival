@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -20,12 +20,13 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
+#include <stdint.h>
 #include "SlaveB.h"
 #include "Master.h"
 #include "TestMasterSlaveLSS.h"
 
 /*****************************************************************************/
-void TestSlaveB_heartbeatError(CO_Data* d, UNS8 heartbeatID)
+void TestSlaveB_heartbeatError(CO_Data* d, uint8_t heartbeatID)
 {
 	eprintf("TestSlaveB_heartbeatError %d\n", heartbeatID);
 }
@@ -57,25 +58,25 @@ void TestSlaveB_post_sync(CO_Data* d)
 
 void TestSlaveB_post_TPDO(CO_Data* d)
 {
-	eprintf("TestSlaveB_post_TPDO\n");	
+	eprintf("TestSlaveB_post_TPDO\n");
 	SlaveBMap1+=16;
 }
 
-UNS32 TestSlaveB_storeODSubIndex(CO_Data* d, UNS16 wIndex, UNS8 bSubindex)
+uint32_t TestSlaveB_storeODSubIndex(CO_Data* d, uint16_t wIndex, uint8_t bSubindex)
 {
-	/*TODO : 
-	 * - call getODEntry for index and subindex, 
+	/*TODO :
+	 * - call getODEntry for index and subindex,
 	 * - save content to file, database, flash, nvram, ...
-	 * 
+	 *
 	 * To ease flash organisation, index of variable to store
 	 * can be established by scanning d->objdict[d->ObjdictSize]
 	 * for variables to store.
-	 * 
+	 *
 	 * */
 	eprintf("TestSlaveB_storeODSubIndex : %4.4x %2.2x\n", wIndex,  bSubindex);
 }
 
-void TestSlaveB_post_emcy(CO_Data* d, UNS8 nodeID, UNS16 errCode, UNS8 errReg, const UNS8 errSpec[5])
+void TestSlaveB_post_emcy(CO_Data* d, uint8_t nodeID, uint16_t errCode, uint8_t errReg, const uint8_t errSpec[5])
 {
 	eprintf("SlaveB received EMCY message. Node: %2.2x  ErrorCode: %4.4x  ErrorRegister: %2.2x\n", nodeID, errCode, errReg);
 }
@@ -85,7 +86,7 @@ void TestSlaveB_NMT_Slave_Communications_Reset_Callback(CO_Data* d)
 	eprintf("TestSlaveB_NMT_Slave_Communications_Reset_Callback\n");
 }
 
-void TestSlaveB_StoreConfiguration(CO_Data* d, UNS8 *error, UNS8 *spec_error)
+void TestSlaveB_StoreConfiguration(CO_Data* d, uint8_t *error, uint8_t *spec_error)
 {
 	eprintf("TestSlaveB_StoreConfiguration\n");
 }

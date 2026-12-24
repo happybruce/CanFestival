@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -20,13 +20,14 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
+#include <stdint.h>
 #include "Master.h"
 #include "Slave.h"
 #include "TestMasterSlave.h"
 
 extern s_BOARD MasterBoard;
 /*****************************************************************************/
-void TestMaster_heartbeatError(CO_Data* d, UNS8 heartbeatID)
+void TestMaster_heartbeatError(CO_Data* d, uint8_t heartbeatID)
 {
 	eprintf("TestMaster_heartbeatError %d\n", heartbeatID);
 }
@@ -38,43 +39,43 @@ void TestMaster_heartbeatError(CO_Data* d, UNS8 heartbeatID)
  ********************************************************/
 void TestMaster_initialisation(CO_Data* d)
 {
-	UNS32 PDO1_COBID = 0x0182; 
-	UNS32 PDO2_COBID = 0x0282;
-	UNS32 size = sizeof(UNS32); 
-	UNS32 SINC_cicle=0;
-	UNS8 data_type = 0;
-	
+	uint32_t PDO1_COBID = 0x0182;
+	uint32_t PDO2_COBID = 0x0282;
+	uint32_t size = sizeof(uint32_t);
+	uint32_t SINC_cicle=0;
+	uint8_t data_type = 0;
+
 	eprintf("TestMaster_initialisation\n");
 
 	/*****************************************
 	 * Define RPDOs to match slave ID=2 TPDOs*
 	 *****************************************/
 	writeLocalDict( &TestMaster_Data, /*CO_Data* d*/
-			0x1400, /*UNS16 index*/
-			0x01, /*UNS8 subind*/ 
-			&PDO1_COBID, /*void * pSourceData,*/ 
-			&size, /* UNS8 * pExpectedSize*/
-			RW);  /* UNS8 checkAccess */
-			
+			0x1400, /*uint16_t index*/
+			0x01, /*uint8_t subind*/
+			&PDO1_COBID, /*void * pSourceData,*/
+			&size, /* uint8_t * pExpectedSize*/
+			RW);  /* uint8_t checkAccess */
+
 	writeLocalDict( &TestMaster_Data, /*CO_Data* d*/
-			0x1401, /*UNS16 index*/
-			0x01, /*UNS8 subind*/ 
-			&PDO2_COBID, /*void * pSourceData,*/ 
-			&size, /* UNS8 * pExpectedSize*/
-			RW);  /* UNS8 checkAccess */
-					
+			0x1401, /*uint16_t index*/
+			0x01, /*uint8_t subind*/
+			&PDO2_COBID, /*void * pSourceData,*/
+			&size, /* uint8_t * pExpectedSize*/
+			RW);  /* uint8_t checkAccess */
+
 }
 
 // Step counts number of times ConfigureSlaveNode is called
 static int init_step = 0;
 
 /*Froward declaration*/
-static void ConfigureSlaveNode(CO_Data* d, UNS8 nodeId);
+static void ConfigureSlaveNode(CO_Data* d, uint8_t nodeId);
 
 /**/
-static void CheckSDOAndContinue(CO_Data* d, UNS8 nodeId)
+static void CheckSDOAndContinue(CO_Data* d, uint8_t nodeId)
 {
-	UNS32 abortCode;	
+	uint32_t abortCode;
 	if(getWriteResultNetworkDict (d, nodeId, &abortCode) != SDO_FINISHED)
 		eprintf("Master : Failed in initializing slave %2.2x, step %d, AbortCode :%4.4x \n", nodeId, init_step, abortCode);
 
@@ -92,59 +93,59 @@ static void CheckSDOAndContinue(CO_Data* d, UNS8 nodeId)
  *  - send NMT to slave
  ********************************************************
  * This an example of :
- * Network Dictionary Access (SDO) with Callback 
- * Slave node state change request (NMT) 
+ * Network Dictionary Access (SDO) with Callback
+ * Slave node state change request (NMT)
  ********************************************************
  * This is called first by TestMaster_post_SlaveBootup
  * then it called again each time a SDO exchange is
  * finished.
  ********************************************************/
- 
-static void ConfigureSlaveNode(CO_Data* d, UNS8 nodeId)
+
+static void ConfigureSlaveNode(CO_Data* d, uint8_t nodeId)
 {
-	/* Master configure heartbeat producer time at 1000 ms 
+	/* Master configure heartbeat producer time at 1000 ms
 	 * for slave node-id 0x02 by DCF concise */
-	 
-	UNS8 Transmission_Type = 0x01;
-	UNS8 res;
+
+	uint8_t Transmission_Type = 0x01;
+	uint8_t res;
 	eprintf("Master : ConfigureSlaveNode %2.2x\n", nodeId);
 
 	switch(++init_step){
 		case 1: /*First step : setup Slave's TPDO 1 to be transmitted on SYNC*/
 			eprintf("Master : set slave %2.2x TPDO 1 transmit type\n", nodeId);
 			res = writeNetworkDictCallBack (d, /*CO_Data* d*/
-					nodeId, /*UNS8 nodeId*/
-					0x1800, /*UNS16 index*/
-					0x02, /*UNS8 subindex*/
-					1, /*UNS8 count*/
-					0, /*UNS8 dataType*/
+					nodeId, /*uint8_t nodeId*/
+					0x1800, /*uint16_t index*/
+					0x02, /*uint8_t subindex*/
+					1, /*uint8_t count*/
+					0, /*uint8_t dataType*/
 					&Transmission_Type,/*void *data*/
 					CheckSDOAndContinue, /*SDOCallback_t Callback*/
                     0); /* use block mode */
 					break;
-		
+
 		case 2:	/*Second step*/
 			eprintf("Master : set slave %2.2x TPDO 2 transmit type\n", nodeId);
 			writeNetworkDictCallBack (d, /*CO_Data* d*/
-					nodeId, /*UNS8 nodeId*/
-					0x1801, /*UNS16 index*/
-					0x02, /*UNS16 index*/
-					1, /*UNS8 count*/
-					0, /*UNS8 dataType*/
+					nodeId, /*uint8_t nodeId*/
+					0x1801, /*uint16_t index*/
+					0x02, /*uint16_t index*/
+					1, /*uint8_t count*/
+					0, /*uint8_t dataType*/
 					&Transmission_Type,/*void *data*/
 					CheckSDOAndContinue, /*SDOCallback_t Callback*/
                     0); /* use block mode */
 					break;
-		case 3: 
-		
+		case 3:
+
 		/****************************** START *******************************/
-		
+
 			/* Put the master in operational mode */
 			setState(d, Operational);
-		 
+
 			/* Ask slave node to go in operational mode */
 			masterSendNMTstateChange (d, nodeId, NMT_Start_Node);
-			
+
 	}
 }
 
@@ -170,7 +171,7 @@ void TestMaster_post_sync(CO_Data* d)
 	eprintf("Master: %d %d %d %d %d %d %d %d %d %x %x %d %d\n",
 		MasterMap1,
 		MasterMap2,
-		MasterMap3, 
+		MasterMap3,
 		MasterMap4,
 		MasterMap5,
 		MasterMap6,
@@ -183,7 +184,7 @@ void TestMaster_post_sync(CO_Data* d)
 		MasterMap13);
 }
 
-void TestMaster_post_emcy(CO_Data* d, UNS8 nodeID, UNS16 errCode, UNS8 errReg, const UNS8 errSpec[5])
+void TestMaster_post_emcy(CO_Data* d, uint8_t nodeID, uint16_t errCode, uint8_t errReg, const uint8_t errSpec[5])
 {
 	eprintf("Master received EMCY message. Node: %2.2x  ErrorCode: %4.4x  ErrorRegister: %2.2x\n", nodeID, errCode, errReg);
 }
@@ -191,9 +192,9 @@ void TestMaster_post_emcy(CO_Data* d, UNS8 nodeID, UNS16 errCode, UNS8 errReg, c
 char query_result = 0;
 char waiting_answer = 0;
 
-static void CheckSDO(CO_Data* d, UNS8 nodeId)
+static void CheckSDO(CO_Data* d, uint8_t nodeId)
 {
-	UNS32 abortCode;	
+	uint32_t abortCode;
 	if(getWriteResultNetworkDict (d, nodeId, &abortCode) != SDO_FINISHED)
 		eprintf("Master : Failed in changing Slave's transmit type AbortCode :%4.4x \n", abortCode);
 
@@ -212,28 +213,28 @@ void TestMaster_post_TPDO(CO_Data* d)
 		sendPDOrequest(&TestMaster_Data, 0x1403 );
 	}
 	if(MasterSyncCount % 50 == 0){
-		UNS8 transmitiontype;
+		uint8_t transmitiontype;
 		eprintf("Master : Change slave's transmit type to 0xFF\n");
 		transmitiontype = 0xFF;
 		writeNetworkDictCallBack (&TestMaster_Data, /*CO_Data* d*/
-					2, /*UNS8 nodeId*/
-					0x1802, /*UNS16 index*/
-					0x02, /*UNS16 index*/
-					1, /*UNS8 count*/
-					0, /*UNS8 dataType*/
+					2, /*uint8_t nodeId*/
+					0x1802, /*uint16_t index*/
+					0x02, /*uint16_t index*/
+					1, /*uint8_t count*/
+					0, /*uint8_t dataType*/
 					&transmitiontype,/*void *data*/
 					CheckSDO, /*SDOCallback_t Callback*/
                     0); /* use block mode */
-	}   
+	}
 	if(MasterSyncCount % 50 == 25){
-		UNS8 transmitiontype = 0x00;
+		uint8_t transmitiontype = 0x00;
 		eprintf("Master : Change slave's transmit type to 0x00\n");
 		writeNetworkDictCallBack (&TestMaster_Data, /*CO_Data* d*/
-					2, /*UNS8 nodeId*/
-					0x1802, /*UNS16 index*/
-					0x02, /*UNS16 index*/
-					1, /*UNS8 count*/
-					0, /*UNS8 dataType*/
+					2, /*uint8_t nodeId*/
+					0x1802, /*uint16_t index*/
+					0x02, /*uint16_t index*/
+					1, /*uint8_t count*/
+					0, /*uint8_t dataType*/
 					&transmitiontype,/*void *data*/
 					CheckSDO, /*SDOCallback_t Callback*/
                     0); /* use block mode */
@@ -241,9 +242,9 @@ void TestMaster_post_TPDO(CO_Data* d)
 	MasterSyncCount++;
 }
 
-void TestMaster_post_SlaveBootup(CO_Data* d, UNS8 nodeid)
+void TestMaster_post_SlaveBootup(CO_Data* d, uint8_t nodeid)
 {
 	eprintf("TestMaster_post_SlaveBootup %x\n", nodeid);
-	
+
 	ConfigureSlaveNode(d, nodeid);
 }

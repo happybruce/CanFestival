@@ -27,17 +27,18 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
  * This file is part of SillySlave demo for CANfestival
  * open source CANopen stack.
- */ 
+ */
 
 
 
+#include <stdint.h>
 #include "data.h"
 
-INTEGER8 InitCANdevice( UNS8 bus, UNS32 baudrate, UNS8 node );
+int8_t InitCANdevice( uint8_t bus, uint32_t baudrate, uint8_t node );
 
-void SillySlave_heartbeatError(CO_Data* d, UNS8);
+void SillySlave_heartbeatError(CO_Data* d, uint8_t);
 
-UNS8 SillySlave_canSend(Message *);
+uint8_t SillySlave_canSend(Message *);
 
 void SillySlave_initialisation(CO_Data* d);
 void SillySlave_preOperational(CO_Data* d);
@@ -46,6 +47,6 @@ void SillySlave_stopped(CO_Data* d);
 
 void SillySlave_post_sync(CO_Data* d);
 void SillySlave_post_TPDO(CO_Data* d);
-UNS32 SillySlave_storeODSubIndex(CO_Data* d, UNS16 wIndex, UNS8 bSubindex);
-void SillySlave_post_emcy(CO_Data* d, UNS8 nodeID, UNS16 errCode, UNS8 errReg, const UNS8 errSpec[5]);
+uint32_t SillySlave_storeODSubIndex(CO_Data* d, uint16_t wIndex, uint8_t bSubindex);
+void SillySlave_post_emcy(CO_Data* d, uint8_t nodeID, uint16_t errCode, uint8_t errReg, const uint8_t errSpec[5]);
 

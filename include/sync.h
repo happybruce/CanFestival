@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -25,9 +25,11 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *  Receiving this message cause the node to set the outputs to values received in the previous synchronous RPDO.
  *  @ingroup comobj
  */
-                     
+
 #ifndef __CANFESTIVAL_SYNC_H__
 #define __CANFESTIVAL_SYNC_H__
+
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -48,29 +50,29 @@ void dummy_post_sync(CO_Data *d);
 typedef void (*post_TPDO_t)(CO_Data*);
 void dummy_post_TPDO(CO_Data *d);
 
-/** 
+/**
  * @brief Transmit a SYNC message and trigger sync TPDOs
  * @param d Pointer on a CAN object data structure
  * @return
  */
-UNS8 sendSYNC(CO_Data *d);
+uint8_t sendSYNC(CO_Data *d);
 
-/** 
+/**
  * @brief Transmit a SYNC message on CAN bus
  * @param d Pointer on a CAN object data structure
  * @return
  */
-UNS8 sendSYNCMessage(CO_Data *d);
+uint8_t sendSYNCMessage(CO_Data *d);
 
-/** 
+/**
  * @brief This function is called when the node is receiving a SYNC message (cob-id = 0x80).
  *  - Check if the node is in OPERATIONAL mode. (other mode : return 0 but does nothing).
  *  - Get the SYNC cobId by reading the dictionary index 1005, check it does correspond to the received cobId
- *  - Trigger sync TPDO emission 
+ *  - Trigger sync TPDO emission
  * @param d Pointer on a CAN object data structure
- * @return 0 if OK, 0xFF if error 
+ * @return 0 if OK, 0xFF if error
  */
-UNS8 proceedSYNC(CO_Data *d);
+uint8_t proceedSYNC(CO_Data *d);
 
 #ifdef __cplusplus
 }

@@ -32,6 +32,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 /* #define DEBUG_WAR_CONSOLE_ON */
 /* #define DEBUG_ERR_CONSOLE_ON */
 
+#include <stdint.h>
 #include "timer.h"
 #include "applicfg.h"
 #include "config.h"
@@ -55,7 +56,7 @@ TIMER_HANDLE last_timer_raw = -1;
 **
 ** @return
 **/
-TIMER_HANDLE SetAlarm(CO_Data *d, UNS32 id, TimerCallback_t callback, TIMEVAL value, TIMEVAL period)
+TIMER_HANDLE SetAlarm(CO_Data *d, uint32_t id, TimerCallback_t callback, TIMEVAL value, TIMEVAL period)
 {
     TIMER_HANDLE row_number = 0;
     s_timer_entry *row = timers;
@@ -111,7 +112,7 @@ TIMER_HANDLE DelAlarm(TIMER_HANDLE handle)
         {
             last_timer_raw--;
         }
-        
+
         timers[handle].state = TIMER_FREE;
     }
     return TIMER_NONE;
@@ -128,7 +129,7 @@ void TimeDispatch(void)
     TIMEVAL next_wakeup = TIMEVAL_MAX; /* used to compute when should normaly occur next wakeup */
     /* First run : change timer state depending on time */
     /* Get time since timer signal */
-    UNS32 overrun = (UNS32)getElapsedTime();
+    uint32_t overrun = (uint32_t)getElapsedTime();
 
     TIMEVAL real_total_sleep_time = total_sleep_time + overrun;
 
@@ -148,7 +149,7 @@ void TimeDispatch(void)
                 {
                     /* set val as interval, with 32 bit overrun correction, */
                     /* modulo for 64 bit not available on all platforms     */
-                    row->val = row->interval - (overrun % (UNS32)row->interval);
+                    row->val = row->interval - (overrun % (uint32_t)row->interval);
                     row->state = TIMER_TRIG_PERIOD; /* ask for trig, periodic */
                     /* Check if this new timer value is the soonest */
                     if(row->val < next_wakeup)

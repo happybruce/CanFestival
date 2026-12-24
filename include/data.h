@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -22,6 +22,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 #ifndef __CANFESTIVAL_DATA_H__
 #define __CANFESTIVAL_DATA_H__
+
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -48,17 +50,17 @@ extern "C" {
 struct CO_Data
 {
     /* Object dictionary */
-    UNS8 *bDeviceNodeId;
+    uint8_t *bDeviceNodeId;
     const indextable *objdict;
     s_PDO_status *PDO_status;
     TIMER_HANDLE *RxPDO_EventTimers;
-    void (*RxPDO_EventTimers_Handler)(CO_Data*, UNS32);
+    void (*RxPDO_EventTimers_Handler)(CO_Data*, uint32_t);
     const quick_index *firstIndex; // first index in OD for specified entry
     const quick_index *lastIndex; // last index in OD for specified entry
-    const UNS16 *ObjdictSize;
-    const UNS8 *iam_a_slave;
+    const uint16_t *ObjdictSize;
+    const uint8_t *iam_a_slave;
     valueRangeTest_t valueRangeTest;
-    
+
     /* SDO */
     s_transfer transfers[SDO_MAX_SIMULTANEOUS_TRANSFERS];
     /* s_sdo_parameter *sdo_parameters; */
@@ -72,67 +74,67 @@ struct CO_Data
     stopped_t stopped;
     void (*NMT_Slave_Node_Reset_Callback)(CO_Data*);
     void (*NMT_Slave_Communications_Reset_Callback)(CO_Data*);
-     
+
     /* NMT-heartbeat */
-    UNS8 *ConsumerHeartbeatCount;
-    UNS32 *ConsumerHeartbeatEntries;
+    uint8_t *ConsumerHeartbeatCount;
+    uint32_t *ConsumerHeartbeatEntries;
     TIMER_HANDLE *ConsumerHeartBeatTimers;
-    UNS16 *ProducerHeartBeatTime;
+    uint16_t *ProducerHeartBeatTime;
     TIMER_HANDLE ProducerHeartBeatTimer;
     heartbeatError_t heartbeatError;
-    e_nodeState NMTable[NMT_MAX_NODE_ID]; 
+    e_nodeState NMTable[NMT_MAX_NODE_ID];
 
     /* NMT-nodeguarding */
     TIMER_HANDLE GuardTimeTimer;
     TIMER_HANDLE LifeTimeTimer;
     nodeguardError_t nodeguardError;
-    UNS16 *GuardTime;
-    UNS8 *LifeTimeFactor;
-    UNS8 nodeGuardStatus[NMT_MAX_NODE_ID];
+    uint16_t *GuardTime;
+    uint8_t *LifeTimeFactor;
+    uint8_t nodeGuardStatus[NMT_MAX_NODE_ID];
 
     /* SYNC */
     TIMER_HANDLE syncTimer;
-    UNS32 *COB_ID_Sync;
-    UNS32 *Sync_Cycle_Period;
-    /*UNS32 *Sync_window_length;;*/
+    uint32_t *COB_ID_Sync;
+    uint32_t *Sync_Cycle_Period;
+    /*uint32_t *Sync_window_length;;*/
     post_sync_t post_sync;
     post_TPDO_t post_TPDO;
     post_SlaveBootup_t post_SlaveBootup;
     post_SlaveStateChange_t post_SlaveStateChange;
-    
+
     /* General */
-    UNS8 toggle;
+    uint8_t toggle;
     CAN_PORT canHandle;
     scanIndexOD_t scanIndexOD;
     storeODSubIndex_t storeODSubIndex;
     onWrDomainInd_t onWrDomainInd;
-    
+
     /* DCF concise */
     const indextable *dcf_odentry;
     //union {
-        UNS8 *dcf_cursor;
-        //const UNS8* dcf_cursor_const;
+        uint8_t *dcf_cursor;
+        //const uint8_t* dcf_cursor_const;
     //};
-    UNS32 dcf_entries_count;
-    UNS8 dcf_status;
-    UNS32 dcf_size;
-    UNS8 *dcf_data;
-    
+    uint32_t dcf_entries_count;
+    uint8_t dcf_status;
+    uint32_t dcf_size;
+    uint8_t *dcf_data;
+
     /* EMCY */
     e_errorState error_state;
-    UNS8 error_history_size;
-    UNS8 *error_number;
-    UNS32 *error_first_element;
-    UNS8 *error_register;
-    UNS32 *error_cobid;
+    uint8_t error_history_size;
+    uint8_t *error_number;
+    uint32_t *error_first_element;
+    uint8_t *error_register;
+    uint32_t *error_cobid;
     s_errors error_data[EMCY_MAX_ERRORS];
     post_emcy_t post_emcy;
-    
+
 #ifdef CO_ENABLE_LSS
     /* LSS */
     lss_transfer_t lss_transfer;
     lss_StoreConfiguration_t lss_StoreConfiguration;
-#endif    
+#endif
 }; // CO_Data
 
 #define NMTable_Initializer Unknown_state,
@@ -200,7 +202,7 @@ struct CO_Data
     0, /* errRegMask */\
     0  /* active */\
     },
-    
+
 #ifdef CO_ENABLE_LSS
 
 #ifdef CO_ENABLE_LSS_FS
@@ -216,7 +218,7 @@ struct CO_Data
         {{0,0,0,0},{0,0,0,0}}   /* lss_fs_transfer */
 #else
 #define lss_fs_Initializer
-#endif        
+#endif
 
 // A macro to initialize lss_transfer and lss_StoreConfiguration in CO_Data structure
 #define lss_Initializer {\

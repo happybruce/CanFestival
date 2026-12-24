@@ -26,6 +26,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 	COMEDI interface for CO-PCICAN card.
 */
 
+#include <stdint.h>
 #include <linux/module.h>
 #include <linux/comedi.h>
 #include <linux/comedilib.h>
@@ -257,11 +258,11 @@ int co_pcican_configure_selected_channel( comedi_t *dev, s_BOARD *board, const u
 }
 
 /*********functions which permit to communicate with the board****************/
-UNS8 canReceive_driver( CAN_HANDLE fd0, Message *m )
+uint8_t canReceive_driver( CAN_HANDLE fd0, Message *m )
 {
   MESSAGE_T canmsg;
   comedi_insn insn;
-  UNS8 ret = 0;
+  uint8_t ret = 0;
   comedi_t *dev = (comedi_t*)fd0;
 
   if( dev == NULL )
@@ -325,11 +326,11 @@ UNS8 canReceive_driver( CAN_HANDLE fd0, Message *m )
 }
 
 /***************************************************************************/
-UNS8 canSend_driver( CAN_HANDLE fd0, Message *m )
+uint8_t canSend_driver( CAN_HANDLE fd0, Message *m )
 {
   MESSAGE_T canmsg;
   comedi_insn insn;
-  UNS8 ret = 0;
+  uint8_t ret = 0;
   comedi_t *dev = (comedi_t*)fd0;
 
   if( dev == NULL )
@@ -433,10 +434,10 @@ int canClose_driver( CAN_HANDLE fd0 )
 }
 
 /***************************************************************************/
-UNS8 canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud )
+uint8_t canChangeBaudRate_driver( CAN_HANDLE fd0, char* baud )
 {
   s_BOARD board;
-  UNS8 ret = 0;
+  uint8_t ret = 0;
   comedi_t *dev = (comedi_t*)fd0;
 
   if( dev == NULL )

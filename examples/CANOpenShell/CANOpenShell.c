@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 
 #if defined(WIN32) && !defined(__CYGWIN__)
+#include <stdint.h>
 	#include <windows.h>
 	#define CLEARSCREEN "cls"
 	#define SLEEP(time) Sleep(time * 1000)
@@ -72,19 +73,19 @@ void SleepFunction(int second)
 }
 
 /* Ask a slave node to go in operational mode */
-void StartNode(UNS8 nodeid)
+void StartNode(uint8_t nodeid)
 {
 	masterSendNMTstateChange(CANOpenShellOD_Data, nodeid, NMT_Start_Node);
 }
 
 /* Ask a slave node to go in pre-operational mode */
-void StopNode(UNS8 nodeid)
+void StopNode(uint8_t nodeid)
 {
 	masterSendNMTstateChange(CANOpenShellOD_Data, nodeid, NMT_Stop_Node);
 }
 
 /* Ask a slave node to reset */
-void ResetNode(UNS8 nodeid)
+void ResetNode(uint8_t nodeid)
 {
 	masterSendNMTstateChange(CANOpenShellOD_Data, nodeid, NMT_Reset_Node);
 }
@@ -98,12 +99,12 @@ void DiscoverNodes()
 
 int get_info_step = 0;
 /* Callback function that check the read SDO demand */
-void CheckReadInfoSDO(CO_Data* d, UNS8 nodeid)
+void CheckReadInfoSDO(CO_Data* d, uint8_t nodeid)
 {
 	(void)d;
-	UNS32 abortCode;
-	UNS32 data=0;
-	UNS32 size=64;
+	uint32_t abortCode;
+	uint32_t data=0;
+	uint32_t size=64;
 
 	if(getReadResultNetworkDict(CANOpenShellOD_Data, nodeid, &data, &size, &abortCode) != SDO_FINISHED)
 		printf("Master : Failed in getting information for slave %2.2x, AbortCode :%4.4x \n", nodeid, abortCode);
@@ -133,7 +134,7 @@ void CheckReadInfoSDO(CO_Data* d, UNS8 nodeid)
 }
 
 /* Retrieve node informations located at index 0x1000 (Device Type) and 0x1018 (Identity) */
-void GetSlaveNodeInfo(UNS8 nodeid)
+void GetSlaveNodeInfo(uint8_t nodeid)
 {
 		switch(++get_info_step)
 		{
@@ -162,12 +163,12 @@ void GetSlaveNodeInfo(UNS8 nodeid)
 }
 
 /* Callback function that check the read SDO demand */
-void CheckReadSDO(CO_Data* d, UNS8 nodeid)
+void CheckReadSDO(CO_Data* d, uint8_t nodeid)
 {
 	(void)d;
-	UNS32 abortCode;
-	UNS32 data=0;
-	UNS32 size=64;
+	uint32_t abortCode;
+	uint32_t data=0;
+	uint32_t size=64;
 
 	if(getReadResultNetworkDict(CANOpenShellOD_Data, nodeid, &data, &size, &abortCode) != SDO_FINISHED)
 		printf("\nResult : Failed in getting information for slave %2.2x, AbortCode :%4.4x \n", nodeid, abortCode);
@@ -198,17 +199,17 @@ void ReadDeviceEntry(char* sdo)
 		printf("Index    : %4.4x\n", index);
 		printf("SubIndex : %2.2x\n", subindex);
 
-		readNetworkDictCallback(CANOpenShellOD_Data, (UNS8)nodeid, (UNS16)index, (UNS8)subindex, (UNS8)datatype, CheckReadSDO, 0);
+		readNetworkDictCallback(CANOpenShellOD_Data, (uint8_t)nodeid, (uint16_t)index, (uint8_t)subindex, (uint8_t)datatype, CheckReadSDO, 0);
 	}
 	else
 		printf("Wrong command  : %s\n", sdo);
 }
 
 /* Callback function that check the write SDO demand */
-void CheckWriteSDO(CO_Data* d, UNS8 nodeid)
+void CheckWriteSDO(CO_Data* d, uint8_t nodeid)
 {
 	(void)d;
-	UNS32 abortCode;
+	uint32_t abortCode;
 
 	if(getWriteResultNetworkDict(CANOpenShellOD_Data, nodeid, &abortCode) != SDO_FINISHED)
 		printf("\nResult : Failed in getting information for slave %2.2x, AbortCode :%4.4x \n", nodeid, abortCode);
@@ -241,13 +242,13 @@ void WriteDeviceEntry(char* sdo)
 		printf("Size     : %2.2x\n", size);
 		printf("Data     : %x\n", data);
 
-		writeNetworkDictCallBack(CANOpenShellOD_Data, (UNS8)nodeid, (UNS16)index, (UNS8)subindex, size, 0, &data, CheckWriteSDO, 0);
+		writeNetworkDictCallBack(CANOpenShellOD_Data, (uint8_t)nodeid, (uint16_t)index, (uint8_t)subindex, size, 0, &data, CheckWriteSDO, 0);
 	}
 	else
 		printf("Wrong command  : %s\n", sdo);
 }
 
-void CANOpenShellOD_post_SlaveBootup(CO_Data* d, UNS8 nodeid)
+void CANOpenShellOD_post_SlaveBootup(CO_Data* d, uint8_t nodeid)
 {
 	(void)d;
 	printf("Slave %x boot up\n", nodeid);
@@ -291,7 +292,7 @@ void CANOpenShellOD_post_TPDO(CO_Data* d)
 }
 
 /***************************  INITIALISATION  **********************************/
-void Init(CO_Data* d, UNS32 id)
+void Init(CO_Data* d, uint32_t id)
 {
 	(void)d;
 	(void)id;
@@ -303,7 +304,7 @@ void Init(CO_Data* d, UNS32 id)
 }
 
 /***************************  CLEANUP  *****************************************/
-void Exit(CO_Data* d, UNS32 nodeid)
+void Exit(CO_Data* d, uint32_t nodeid)
 {
 	(void)d;
 	(void)nodeid;
@@ -341,7 +342,7 @@ int NodeInit(int NodeID, int NodeType)
 
 	/* Defining the node Id */
 
-	setNodeId(CANOpenShellOD_Data, (UNS8)NodeID);
+	setNodeId(CANOpenShellOD_Data, (uint8_t)NodeID);
 	/* Start Timer thread */
 	StartTimerLoop(&Init);
 	return 0;
@@ -374,10 +375,10 @@ void help_menu(void)
 	printf("\n");
 }
 
-UNS8 ExtractNodeId(char *command) {
+uint8_t ExtractNodeId(char *command) {
 	int nodeid;
 	sscanf(command, "%2x", &nodeid);
-	return (UNS8)nodeid;
+	return (uint8_t)nodeid;
 }
 
 int ProcessCommand(char* command)

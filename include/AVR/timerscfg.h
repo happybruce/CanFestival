@@ -24,9 +24,11 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #ifndef __TIMERSCFG_H__
 #define __TIMERSCFG_H__
 
+#include <stdint.h>
+
 // Whatever your microcontroller, the timer wont work if
 // TIMEVAL is not at least on 32 bits
-#define TIMEVAL UNS32
+#define TIMEVAL uint32_t
 
 // The timer of the AVR counts from 0000 to 0xFFFF in CTC mode (it can be
 // shortened setting OCR3A eg. to get 2ms instead of 2.048ms)

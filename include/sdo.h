@@ -23,16 +23,18 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 /** @defgroup comobj Communication Objects
  *  @ingroup userapi
  */
- 
+
 /** @defgroup sdo Service Data Object (SDO)
  *  SDOs provide the access to entries in the CANopen Object Dictionary.
  *  An SDO is made up of at least two CAN messages with different identifiers.
  *  SDOs are always confirmed point-to-point communication services.
  *  @ingroup comobj
  */
- 
+
 #ifndef __CANFESTIVAL_SDO_H__
 #define __CANFESTIVAL_SDO_H__
+
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -50,9 +52,9 @@ extern "C" {
  */
 typedef enum {RXSTEP_INIT, RXSTEP_STARTED, RXSTEP_END } rxStep_t;
 
-typedef void (*SDOCallback_t)(CO_Data *d, UNS8 nodeId);
+typedef void (*SDOCallback_t)(CO_Data *d, uint8_t nodeId);
 
-typedef void (*WrDomainCallback_t)(CO_Data *d, UNS16 index, UNS8 subindex, UNS32 offset, UNS32 nbBytes, UNS8 *data);
+typedef void (*WrDomainCallback_t)(CO_Data *d, uint16_t index, uint8_t subindex, uint32_t offset, uint32_t nbBytes, uint8_t *data);
 
 /* The Transfer structure
  * Used to store the different segments of
@@ -61,41 +63,41 @@ typedef void (*WrDomainCallback_t)(CO_Data *d, UNS16 index, UNS8 subindex, UNS32
  * WARNING: after a change in this structure, check the s_transfer_Initializer macro in data.h
  */
 typedef struct {
-  UNS8           CliServNbr; //< The index of the SDO client/server in our OD minus 0x1280 / 0x1200
+  uint8_t           CliServNbr; //< The index of the SDO client/server in our OD minus 0x1280 / 0x1200
 
-  UNS8           whoami;     //< Takes the values SDO_CLIENT or SDO_SERVER
-  UNS8           state;      //< State of the transmission: takes the values SDO_...
-  UNS8           toggle;    
-  UNS32          abortCode;  //< Sent or received
+  uint8_t           whoami;     //< Takes the values SDO_CLIENT or SDO_SERVER
+  uint8_t           state;      //< State of the transmission: takes the values SDO_...
+  uint8_t           toggle;
+  uint32_t          abortCode;  //< Sent or received
   //< index and subindex of the dictionary where to store
   //< (for a received SDO) or to read (for a transmit SDO)
-  UNS16          index;
-  UNS8           subIndex;
+  uint16_t          index;
+  uint8_t           subIndex;
 
-  UNS32          count;      //< Number of data received or to be sent.
-  UNS32          offset;     //< Stack pointer of data[]
+  uint32_t          count;      //< Number of data received or to be sent.
+  uint32_t          offset;     //< Stack pointer of data[]
                              // Used only to transfer part of a line to or from an SDO.
                              // offset is always pointing on the next free cell of data[].
                              // WARNING s_transfer.data is subject to ENDIANISATION
                              // (with respect to CANOPEN_BIG_ENDIAN)
 
-  UNS8           data[SDO_MAX_LENGTH_TRANSFER];
+  uint8_t           data[SDO_MAX_LENGTH_TRANSFER];
 #ifdef SDO_DYNAMIC_BUFFER_ALLOCATION
-  UNS8          *dynamicData;
-  UNS32          dynamicDataSize;
+  uint8_t          *dynamicData;
+  uint32_t          dynamicDataSize;
 #endif
-                                    
-  UNS8           peerCRCsupport;    //< True if the peer supports CRC
-  UNS8           blksize;           //< Number of segments per block with 0 < blksize < 128
-  UNS8           ackseq;            //< Sequence number of the last segment received successfully
-  UNS32          objsize;           //< Size in bytes of the object provided by data producer
-  UNS32          lastblockoffset;   //< Value of offset before last block
-  UNS8           seqno;             //< Last sequence number received OK or transmitted
-  UNS8           endfield;          //< Number of bytes in the last segment of the last block that do not contain data
-  rxStep_t       rxstep;            //< Data consumer receive step
-  UNS8           tmpData[8];        //< temporary segment storage
 
-  UNS8           dataType;   //< Defined in objdictdef.h. Value is visible_string
+  uint8_t           peerCRCsupport;    //< True if the peer supports CRC
+  uint8_t           blksize;           //< Number of segments per block with 0 < blksize < 128
+  uint8_t           ackseq;            //< Sequence number of the last segment received successfully
+  uint32_t          objsize;           //< Size in bytes of the object provided by data producer
+  uint32_t          lastblockoffset;   //< Value of offset before last block
+  uint8_t           seqno;             //< Last sequence number received OK or transmitted
+  uint8_t           endfield;          //< Number of bytes in the last segment of the last block that do not contain data
+  rxStep_t       rxstep;            //< Data consumer receive step
+  uint8_t           tmpData[8];        //< temporary segment storage
+
+  uint8_t           dataType;   //< Defined in objdictdef.h. Value is visible_string
                              // if it is a string, any other value if it is not a string,
                              // like 0. In fact, it is used only if client.
 
@@ -109,38 +111,38 @@ typedef struct {
 } s_transfer;
 
 
-/** 
+/**
  * @brief Reset an SDO exchange on timeout.
  * Send a SDO abort.
  * @param d Pointer on a CAN object data structure
  * @param id
  */
-void SDOTimeoutAlarm(CO_Data *d, UNS32 id);
+void SDOTimeoutAlarm(CO_Data *d, uint32_t id);
 
-/** 
+/**
  * @brief Reset all SDO buffers.
  * @param d Pointer on a CAN object data structure
  */
 void resetSDO(CO_Data *d);
 
 
-/** 
+/**
  * @brief Copy the data received from the SDO line transfer to the object dictionary.
  * @param d Pointer on a CAN object data structure
  * @param line SDO line
  * @return SDO error code if error. Else, returns 0.
  */
-UNS32 SDOLineToObjDict(CO_Data *d, UNS8 line);
+uint32_t SDOLineToObjDict(CO_Data *d, uint8_t line);
 
-/** 
+/**
  * @brief Copy the data from the object dictionary to the SDO line for a network transfer.
  * @param d Pointer on a CAN object data structure
  * @param line SDO line
  * @return SDO error code if error. Else, returns 0.
  */
-UNS32 objDictToSDOLine(CO_Data *d, UNS8 line);
+uint32_t objDictToSDOLine(CO_Data *d, uint8_t line);
 
-/** 
+/**
  * @brief Copy data from an existing line into the argument "* data"
  * @param d Pointer on a CAN object data structure
  * @param line SDO line
@@ -148,9 +150,9 @@ UNS32 objDictToSDOLine(CO_Data *d, UNS8 line);
  * @param data Pointer on the data
  * @return 0xFF if error. Else, returns 0.
  */
-UNS8 lineToSDO(CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data);
+uint8_t lineToSDO(CO_Data *d, uint8_t line, uint32_t nbBytes, uint8_t *data);
 
-/** 
+/**
  * @brief Copy data to an existing line from the argument "* data"
  * @param d Pointer on a CAN object data structure
  * @param line SDO line
@@ -158,9 +160,9 @@ UNS8 lineToSDO(CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data);
  * @param data Pointer on the data
  * @return 0xFF if error. Else, returns 0.
  */
-UNS8 SDOtoLine(CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data);
+uint8_t SDOtoLine(CO_Data *d, uint8_t line, uint32_t nbBytes, uint8_t *data);
 
-/** 
+/**
  * @brief Called when an internal SDO abort occurs.
  * Release the line * Only if server *
  * If client, the line must be released manually in the core application.
@@ -175,16 +177,16 @@ UNS8 SDOtoLine(CO_Data *d, UNS8 line, UNS32 nbBytes, UNS8 *data);
  * @param abortCode
  * @return 0
  */
-UNS8 failedSDO(CO_Data *d, UNS8 CliServNbr, UNS8 whoami, UNS16 index, UNS8 subIndex, UNS32 abortCode);
+uint8_t failedSDO(CO_Data *d, uint8_t CliServNbr, uint8_t whoami, uint16_t index, uint8_t subIndex, uint32_t abortCode);
 
-/** 
+/**
  * @brief Reset an unused line.
  * @param *d Pointer on a CAN object data structure
  * @param line SDO line
  */
-void resetSDOLine(CO_Data *d, UNS8 line);
+void resetSDOLine(CO_Data *d, uint8_t line);
 
-/** 
+/**
  * @brief Initialize some fields of the structure.
  * @param d Pointer on a CAN object data structure
  * @param line
@@ -194,32 +196,32 @@ void resetSDOLine(CO_Data *d, UNS8 line);
  * @param state
  * @return 0
  */
-UNS8 initSDOLine(CO_Data *d, UNS8 line, UNS8 CliServNbr, UNS16 index, UNS8 subIndex, UNS8 state);
+uint8_t initSDOLine(CO_Data *d, uint8_t line, uint8_t CliServNbr, uint16_t index, uint8_t subIndex, uint8_t state);
 
-/** 
+/**
  * @brief Search for an unused line in the transfers array
  * to store a new SDO.
  * ie a line which value of the field "state" is "SDO_RESET"
  * An unused line have the field "state" at the value SDO_RESET
  * @param d Pointer on a CAN object data structure
  * @param whoami Create the line for a SDO_SERVER or SDO_CLIENT.
- * @param line Pointer on a SDO line 
+ * @param line Pointer on a SDO line
  * @return 0xFF if all the lines are on use. Else, return 0.
  */
-UNS8 getSDOFreeLine(CO_Data *d, UNS8 whoami, UNS8 *line);
+uint8_t getSDOFreeLine(CO_Data *d, uint8_t whoami, uint8_t *line);
 
-/** 
+/**
  * @brief Search for the line in the transfers array that contains the
  * beginning of the reception of a fragmented SDO
  * @param d Pointer on a CAN object data structure
  * @param CliServNbr Client or Server object involved
  * @param whoami takes 2 values : look for a line opened as SDO_CLIENT or SDO_SERVER
- * @param line Pointer on a SDO line 
+ * @param line Pointer on a SDO line
  * @return 0xFF if error.  Else, return 0
  */
-UNS8 getSDOLineOnUse(CO_Data *d, UNS8 CliServNbr, UNS8 whoami, UNS8 *line);
+uint8_t getSDOLineOnUse(CO_Data *d, uint8_t CliServNbr, uint8_t whoami, uint8_t *line);
 
-/** 
+/**
  * @brief Search for the line in the transfers array that contains the
  * beginning of the reception of a fragmented SDO
  *
@@ -232,33 +234,33 @@ UNS8 getSDOLineOnUse(CO_Data *d, UNS8 CliServNbr, UNS8 whoami, UNS8 *line);
  * @param line Pointer on a SDO line
  * @return 0xFF if error.  Else, return 0
  */
-UNS8 getSDOLineToClose(CO_Data *d, UNS8 CliServNbr, UNS8 whoami, UNS8* line);
+uint8_t getSDOLineToClose(CO_Data *d, uint8_t CliServNbr, uint8_t whoami, uint8_t* line);
 
-/** 
+/**
  * @brief Close a transmission.
  * @param d Pointer on a CAN object data structure
  * @param CliServNbr Client or Server object involved
  * @param whoami Line opened as SDO_CLIENT or SDO_SERVER
  */
-UNS8 closeSDOTransfer(CO_Data *d, UNS8 CliServNbr, UNS8 whoami);
+uint8_t closeSDOTransfer(CO_Data *d, uint8_t CliServNbr, uint8_t whoami);
 
-/** 
+/**
  * @brief Bytes in the line structure that must be transmitted (or received)
  * @param d Pointer on a CAN object data structure
- * @param line SDO line 
+ * @param line SDO line
  * @param nbBytes Pointer on nbBytes
  * @return 0.
  */
-UNS8 getSDOLineRestBytes(CO_Data *d, UNS8 line, UNS32 *nbBytes);
+uint8_t getSDOLineRestBytes(CO_Data *d, uint8_t line, uint32_t *nbBytes);
 
-/** 
+/**
  * @brief Store in the line structure the number of bytes that must be transmitted (or received)
  * @param d Pointer on a CAN object data structure
- * @param line SDO line 
+ * @param line SDO line
  * @param nbBytes
  * @return 0 if success, 0xFF if error.
  */
-UNS8 setSDOLineRestBytes(CO_Data *d, UNS8 line, UNS32 nbBytes);
+uint8_t setSDOLineRestBytes(CO_Data *d, uint8_t line, uint32_t nbBytes);
 
 /**
  * @brief Transmit an SDO frame on the bus bus_id
@@ -268,9 +270,9 @@ UNS8 setSDOLineRestBytes(CO_Data *d, UNS8 line, UNS32 nbBytes);
  * @param data Array of the 8 bytes to transmit
  * @return canSend(bus_id,&m) or 0xFF if error.
  */
-UNS8 sendSDO(CO_Data *d, UNS8 whoami, UNS8 CliServNbr, UNS8 *pData);
+uint8_t sendSDO(CO_Data *d, uint8_t whoami, uint8_t CliServNbr, uint8_t *pData);
 
-/** 
+/**
  * @brief Transmit an SDO error to the client. The reasons may be:
  * Read/Write to a undefined object
  * Read/Write to a undefined subindex
@@ -284,19 +286,19 @@ UNS8 sendSDO(CO_Data *d, UNS8 whoami, UNS8 CliServNbr, UNS8 *pData);
  * @param abortCode
  * @return 0
  */
-UNS8 sendSDOAbort(CO_Data *d, UNS8 whoami, UNS8 CliServNbr, UNS16 index, UNS8 subIndex, UNS32 abortCode);
+uint8_t sendSDOAbort(CO_Data *d, uint8_t whoami, uint8_t CliServNbr, uint16_t index, uint8_t subIndex, uint32_t abortCode);
 
-/** 
+/**
  * @brief Process an SDO frame reception
  * call the function sendSDO
  * @param d Pointer on a CAN object data structure
- * @param m Pointer on a CAN message structure 
- * @return code : 
+ * @param m Pointer on a CAN message structure
+ * @return code :
  *         - 0xFF if error
  *         - 0x80 if transfer aborted by the server
  *         - 0x0  ok
  */
-UNS8 proceedSDO(CO_Data *d, Message *m);
+uint8_t proceedSDO(CO_Data *d, Message *m);
 
 /**
  * @ingroup sdo
@@ -305,9 +307,9 @@ UNS8 proceedSDO(CO_Data *d, Message *m);
  * @param d
  * @param nodeId
  */
-void resetClientSDOLineFromNodeId(CO_Data *d, UNS8 nodeId);
+void resetClientSDOLineFromNodeId(CO_Data *d, uint8_t nodeId);
 
-/** 
+/**
  * @ingroup sdo
  * @brief Used to send an SDO request frame to write the data at the indicated index and subIndex
  * @param d Pointer to a CAN object data structure
@@ -323,10 +325,10 @@ void resetClientSDOLineFromNodeId(CO_Data *d, UNS8 nodeId);
  * - 0xFE is returned when no sdo client to communicate with node.
  * - 0xFF is returned when error occurs.
  */
-UNS8 writeNetworkDict(CO_Data *d, UNS8 nodeId, UNS16 index,
-                UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, UNS8 useBlockMode);
+uint8_t writeNetworkDict(CO_Data *d, uint8_t nodeId, uint16_t index,
+                uint8_t subIndex, uint32_t count, uint8_t dataType, void *data, uint8_t useBlockMode);
 
-/** 
+/**
  * @ingroup sdo
  * @brief Used to send an SDO request frame to write into a remote node dictionary.
  * @details The function Callback which must be defined in the user code is called at the
@@ -340,16 +342,16 @@ UNS8 writeNetworkDict(CO_Data *d, UNS8 nodeId, UNS16 index,
  * @param data Pointer to data
  * @param Callback Callback function
  * @param useBlockMode true if block mode transfer is used
- * @return 
+ * @return
  * - 0 is returned upon success.
  * - 0xFE is returned when no sdo client to communicate with node.
  * - 0xFF is returned when error occurs.
  */
-UNS8 writeNetworkDictCallBack(CO_Data *d, UNS8 nodeId, UNS16 index,
-                UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, SDOCallback_t Callback, UNS8 useBlockMode);
+uint8_t writeNetworkDictCallBack(CO_Data *d, uint8_t nodeId, uint16_t index,
+                uint8_t subIndex, uint32_t count, uint8_t dataType, void *data, SDOCallback_t Callback, uint8_t useBlockMode);
 
 /**
- * @ingroup sdo 
+ * @ingroup sdo
  * @brief Used to send an SDO request frame to write into a remote node dictionary.
  * @details The function Callback which must be defined in the user code is called at the
  * end of the exchange. (on success or abort). First free SDO client parameter is
@@ -366,15 +368,15 @@ UNS8 writeNetworkDictCallBack(CO_Data *d, UNS8 nodeId, UNS16 index,
  *                  when 0, data is not endianized and copied in machine native
  *                  endianness
  * @param useBlockMode true if block mode transfer is used
- * @return 
+ * @return
  * - 0 is returned upon success.
  * - 0xFF is returned when error occurs.
  */
-UNS8 writeNetworkDictCallBackAI(CO_Data *d, UNS8 nodeId, UNS16 index,
-                UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, SDOCallback_t Callback, UNS8 endianize, UNS8 useBlockMode);
+uint8_t writeNetworkDictCallBackAI(CO_Data *d, uint8_t nodeId, uint16_t index,
+                uint8_t subIndex, uint32_t count, uint8_t dataType, void *data, SDOCallback_t Callback, uint8_t endianize, uint8_t useBlockMode);
 
 /**
- * @ingroup sdo 
+ * @ingroup sdo
  * @brief Used to send an SDO request frame to read.
  * @param d Pointer to a CAN object data structure
  * @param nodeId Node Id of the slave
@@ -382,14 +384,14 @@ UNS8 writeNetworkDictCallBackAI(CO_Data *d, UNS8 nodeId, UNS16 index,
  * @param subIndex At subIndex indicated
  * @param dataType (defined in objdictdef.h) : put "visible_string" for strings, 0 for integers or reals or other value.
  * @param useBlockMode true if block mode transfer is used
- * @return 
+ * @return
  * - 0 is returned upon success.
  * - 0xFE is returned when no sdo client to communicate with node.
  * - 0xFF is returned when error occurs.
  */
-UNS8 readNetworkDict(CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8 dataType, UNS8 useBlockMode);
+uint8_t readNetworkDict(CO_Data *d, uint8_t nodeId, uint16_t index, uint8_t subIndex, uint8_t dataType, uint8_t useBlockMode);
 
-/** 
+/**
  * @ingroup sdo
  * @brief Used to send an SDO request frame to read from a remote node dictionary.
  * @details The function Callback which must be defined in the user code is called at the
@@ -401,14 +403,14 @@ UNS8 readNetworkDict(CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8 d
  * @param dataType (defined in objdictdef.h) : put "visible_string" for strings, 0 for integers or reals or other value.
  * @param Callback Callback function
  * @param useBlockMode true if block mode transfer is used
- * @return 
+ * @return
  * - 0 is returned upon success.
  * - 0xFE is returned when no sdo client to communicate with node.
  * - 0xFF is returned when error occurs.
  */
-UNS8 readNetworkDictCallback(CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8 dataType, SDOCallback_t Callback, UNS8 useBlockMode);
+uint8_t readNetworkDictCallback(CO_Data *d, uint8_t nodeId, uint16_t index, uint8_t subIndex, uint8_t dataType, SDOCallback_t Callback, uint8_t useBlockMode);
 
-/** 
+/**
  * @ingroup sdo
  * @brief Used to send an SDO request frame to read from a remote node dictionary.
  * @details The function Callback which must be defined in the user code is called at the
@@ -421,24 +423,24 @@ UNS8 readNetworkDictCallback(CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex
  * @param dataType (defined in objdictdef.h) : put "visible_string" for strings, 0 for integers or reals or other value.
  * @param Callback Callback function
  * @param useBlockMode true if block mode transfer is used
- * @return 
+ * @return
  * - 0 is returned upon success.
  * - 0xFF is returned when error occurs.
  */
-UNS8 readNetworkDictCallbackAI(CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8 dataType, SDOCallback_t Callback, UNS8 useBlockMode);
+uint8_t readNetworkDictCallbackAI(CO_Data *d, uint8_t nodeId, uint16_t index, uint8_t subIndex, uint8_t dataType, SDOCallback_t Callback, uint8_t useBlockMode);
 
-/** 
+/**
  * @ingroup sdo
  * @brief Use this function after calling readNetworkDict to get the result.
- * 
+ *
  * @param d Pointer to a CAN object data structure
  * @param nodeId Node Id of the slave
  * @param data Pointer to the buffer to get the data
  * @param size Pointer to the size: MUST contain the size of the buffer before calling
  *                                    The function set it to the actual number of written bytes
  * @param abortCode Pointer to the abort code. (0 = not available. Else: SDO abort code received if return SDO_ABORTED_RCV)
- * 
- * 
+ *
+ *
  * @return
  *           - SDO_FINISHED             // datas are available
  *           - SDO_ABORTED_RCV          // Transfer failed (abort SDO received)
@@ -449,13 +451,13 @@ UNS8 readNetworkDictCallbackAI(CO_Data *d, UNS8 nodeId, UNS16 index, UNS8 subInd
  * \n\n
  * example :
  * @code
- * UNS32 data;
- * UNS8 size;
+ * uint32_t data;
+ * uint8_t size;
  * readNetworkDict(0, 0x05, 0x1016, 1, 0) // get the data index 1016 subindex 1 of node 5
  * while (getReadResultNetworkDict (0, 0x05, &data, &size) == SDO_UPLOAD_IN_PROGRESS);
  * @endcode
 */
-UNS8 getReadResultNetworkDict(CO_Data *d, UNS8 nodeId, void *data, UNS32 *size, UNS32 *abortCode);
+uint8_t getReadResultNetworkDict(CO_Data *d, uint8_t nodeId, void *data, uint32_t *size, uint32_t *abortCode);
 
 /**
  * @ingroup sdo
@@ -464,10 +466,10 @@ UNS8 getReadResultNetworkDict(CO_Data *d, UNS8 nodeId, void *data, UNS32 *size, 
  * @param d Pointer to a CAN object data structure
  * @param nodeId Node Id of the slave
  * @param abortCode Pointer to the abort code
- * - 0 = not available. 
+ * - 0 = not available.
  * - SDO abort code (received if return SDO_ABORTED_RCV)
- * 
- * @return : 
+ *
+ * @return :
  *           - SDO_FINISHED             // datas are available
  *           - SDO_ABORTED_RCV          // Transfer failed (abort SDO received)
  *           - SDO_ABORTED_INTERNAL     // Transfer failed (internal abort)
@@ -476,14 +478,14 @@ UNS8 getReadResultNetworkDict(CO_Data *d, UNS8 nodeId, void *data, UNS32 *size, 
  * \n\n
  * example :
  * @code
- * UNS32 data = 0x50;
- * UNS8 size;
- * UNS32 abortCode;
+ * uint32_t data = 0x50;
+ * uint8_t size;
+ * uint32_t abortCode;
  * writeNetworkDict(0, 0x05, 0x1016, 1, size, &data) // write the data index 1016 subindex 1 of node 5
  * while (getWriteResultNetworkDict (0, 0x05, &abortCode) == SDO_DOWNLOAD_IN_PROGRESS);
  * @endcode
 */
-UNS8 getWriteResultNetworkDict(CO_Data *d, UNS8 nodeId, UNS32 *abortCode);
+uint8_t getWriteResultNetworkDict(CO_Data *d, uint8_t nodeId, uint32_t *abortCode);
 
 #ifdef __cplusplus
 }

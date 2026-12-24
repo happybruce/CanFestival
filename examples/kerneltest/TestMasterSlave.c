@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include "canfestival.h"
 
 #include "Master.h"
@@ -5,7 +6,7 @@
 #include "TestMasterSlave.h"
 
 
-static UNS32 OnMasterMap1Update(CO_Data* d, const indextable * unsused_indextable, UNS8 unsused_bSubindex)
+static uint32_t OnMasterMap1Update(CO_Data* d, const indextable * unsused_indextable, uint8_t unsused_bSubindex)
 {
 	eprintf("OnSlaveMap1Update:%d\n", SlaveMap1);
 	return 0;
@@ -15,7 +16,7 @@ s_BOARD SlaveBoard = {"0", "125K"};
 s_BOARD MasterBoard = {"1", "125K"};
 
 /***************************  INIT  *****************************************/
-static void InitNodes(CO_Data* d, UNS32 id)
+static void InitNodes(CO_Data* d, uint32_t id)
 {
 	/****************************** INITIALISATION SLAVE *******************************/
 	if(strcmp(SlaveBoard.baudrate, "none")) {
@@ -26,8 +27,8 @@ static void InitNodes(CO_Data* d, UNS32 id)
 
 	/****************************** INITIALISATION MASTER *******************************/
 	if(strcmp(MasterBoard.baudrate, "none")){
- 		RegisterSetODentryCallBack(&TestMaster_Data, 0x2000, 0, &OnMasterMap1Update);
-		
+		RegisterSetODentryCallBack(&TestMaster_Data, 0x2000, 0, &OnMasterMap1Update);
+
 		// Defining the node Id
 		setNodeId(&TestMaster_Data, 0x01);
 
@@ -36,9 +37,9 @@ static void InitNodes(CO_Data* d, UNS32 id)
 }
 
 /***************************  EXIT  *****************************************/
-void Exit(CO_Data* d, UNS32 id)
+void Exit(CO_Data* d, uint32_t id)
 {
-	masterSendNMTstateChange(&TestMaster_Data, 0x02, NMT_Reset_Node);    
+	masterSendNMTstateChange(&TestMaster_Data, 0x02, NMT_Reset_Node);
 
 	//Stop master
 	setState(&TestMaster_Data, Stopped);
@@ -50,7 +51,7 @@ int TestMasterSlave_start (void)
 	TimerInit();
 
 	if(strcmp(SlaveBoard.baudrate, "none")){
-		
+
 		TestSlave_Data.heartbeatError = TestSlave_heartbeatError;
 		TestSlave_Data.initialisation = TestSlave_initialisation;
 		TestSlave_Data.preOperational = TestSlave_preOperational;
@@ -67,7 +68,7 @@ int TestMasterSlave_start (void)
 		}
 	}
 	if(strcmp(MasterBoard.baudrate, "none")){
-		
+
 		TestMaster_Data.heartbeatError = TestMaster_heartbeatError;
 		TestMaster_Data.initialisation = TestMaster_initialisation;
 		TestMaster_Data.preOperational = TestMaster_preOperational;
@@ -77,7 +78,7 @@ int TestMasterSlave_start (void)
 		TestMaster_Data.post_TPDO = TestMaster_post_TPDO;
 		TestMaster_Data.post_emcy = TestMaster_post_emcy;
 		TestMaster_Data.post_SlaveBootup=TestMaster_post_SlaveBootup;
-		
+
 		if(!canOpen(&MasterBoard,&TestMaster_Data)){
 			eprintf("Cannot open Master Board (%s,%s)\n",MasterBoard.busname, MasterBoard.baudrate);
 			if(strcmp(MasterBoard.baudrate, "none")) canClose(&TestMaster_Data);
@@ -94,10 +95,10 @@ int TestMasterSlave_start (void)
 void TestMasterSlave_stop (void)
 {
 	eprintf("Finishing.\n");
-	
+
 	// Stop timer thread
 	StopTimerLoop(&Exit);
-	
+
 	// Close CAN devices (and can threads)
 	if(strcmp(SlaveBoard.baudrate, "none")) canClose(&TestSlave_Data);
 	if(strcmp(MasterBoard.baudrate, "none")) canClose(&TestMaster_Data);

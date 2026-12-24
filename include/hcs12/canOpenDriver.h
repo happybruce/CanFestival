@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -24,6 +24,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #ifndef __CANOPENDRIVER__
 #define __CANOPENDRIVER__
 
+#include <stdint.h>
+
 
 
 // ---------  to be called by user app ---------
@@ -32,13 +34,13 @@ void initTimer(void);
 void resetTimer(void);
 void TimerLoop(void);
 
-/** 
+/**
 Returns 0 if no message received, 0xFF if the receiving stack is not empty.
 May be call in polling.
 You can also call canDispatch(...) in void __attribute__((interrupt)) can0HdlRcv (void)
 (see include/hcs12/canOpenDriver.c)
  */
-UNS8 f_can_receive(UNS8 notused, Message *m);
-UNS8 canChangeBaudRate_driver( CAN_HANDLE fd, char* baud);
+uint8_t f_can_receive(uint8_t notused, Message *m);
+uint8_t canChangeBaudRate_driver( CAN_HANDLE fd, char* baud);
 
 #endif

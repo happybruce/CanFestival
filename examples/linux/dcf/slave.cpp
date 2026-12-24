@@ -20,6 +20,7 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
+#include <stdint.h>
 #include <cstdio>
 #include <cstdint>
 #include <stdlib.h>
@@ -35,20 +36,20 @@ static char Run;
 
 void display_usage(char *prog)
 {
-    printf("usage: %s itf nodeid\n", prog); 
+    printf("usage: %s itf nodeid\n", prog);
     printf("    itf is the can interface\n");
     printf("    nodeid is the canopen node id from 1 to 127\n");
     printf("Ex: %s can0 12\n", prog);
 }
 
 /* A callback called when position is written */
-UNS32 callback_on_position(CO_Data *d, UNS16 wIndex, UNS8 bSubindex)
+uint32_t callback_on_position(CO_Data *d, uint16_t wIndex, uint8_t bSubindex)
 {
     printf("position have been set to %d\n", position);
     return 0;
 }
 
-UNS32 callback_on_4003h(CO_Data *d, UNS16 wIndex, UNS8 bSubindex)
+uint32_t callback_on_4003h(CO_Data *d, uint16_t wIndex, uint8_t bSubindex)
 {
     printf("Set value to 4003h :  %d\n", hehe);
     return 0;
@@ -77,7 +78,7 @@ void state_change(CO_Data *d)
         printf("Error : unexpected node state\n");
 }
 
-void Exit(CO_Data *d, UNS32 id)
+void Exit(CO_Data *d, uint32_t id)
 {
     setState(&slavedic_Data, Stopped);
     printf("Program terminating\n");
@@ -94,7 +95,7 @@ int main(int argc,char **argv)
     struct sigaction act;
     uint8_t nodeid = 2;
 
-    // register handler on SIGINT signal 
+    // register handler on SIGINT signal
     act.sa_handler=sortie;
     sigemptyset(&act.sa_mask);
     act.sa_flags=0;

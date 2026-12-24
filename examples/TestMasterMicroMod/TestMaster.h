@@ -4,22 +4,24 @@
 #ifndef TESTMASTER_H
 #define TESTMASTER_H
 
+#include <stdint.h>
+
 #include "data.h"
 
 /* Prototypes of function provided by object dictionnary */
-UNS32 TestMaster_valueRangeTest (UNS8 typeValue, void * value);
-const indextable * TestMaster_scanIndexOD (UNS16 wIndex, UNS32 * errorCode, ODCallback_t **callbacks);
+uint32_t TestMaster_valueRangeTest (uint8_t typeValue, void * value);
+const indextable * TestMaster_scanIndexOD (uint16_t wIndex, uint32_t * errorCode, ODCallback_t **callbacks);
 
 /* Master node data struct */
 extern CO_Data TestMaster_Data;
-extern UNS8 DO;		/* Mapped at index 0x2000, subindex 0x00*/
-extern UNS8 DI1;		/* Mapped at index 0x200F, subindex 0x00*/
-extern UNS8 DI2;		/* Mapped at index 0x2010, subindex 0x00*/
-extern UNS8 DI3;		/* Mapped at index 0x2011, subindex 0x00*/
-extern UNS8 DI4;		/* Mapped at index 0x2012, subindex 0x00*/
-extern UNS8 DI5;		/* Mapped at index 0x2013, subindex 0x00*/
-extern UNS8 DI6;		/* Mapped at index 0x2014, subindex 0x00*/
-extern UNS8 DI7;		/* Mapped at index 0x2015, subindex 0x00*/
-extern UNS8 DI8;		/* Mapped at index 0x2016, subindex 0x00*/
+extern uint8_t DO;		/* Mapped at index 0x2000, subindex 0x00*/
+extern uint8_t DI1;		/* Mapped at index 0x200F, subindex 0x00*/
+extern uint8_t DI2;		/* Mapped at index 0x2010, subindex 0x00*/
+extern uint8_t DI3;		/* Mapped at index 0x2011, subindex 0x00*/
+extern uint8_t DI4;		/* Mapped at index 0x2012, subindex 0x00*/
+extern uint8_t DI5;		/* Mapped at index 0x2013, subindex 0x00*/
+extern uint8_t DI6;		/* Mapped at index 0x2014, subindex 0x00*/
+extern uint8_t DI7;		/* Mapped at index 0x2015, subindex 0x00*/
+extern uint8_t DI8;		/* Mapped at index 0x2016, subindex 0x00*/
 
 #endif // TESTMASTER_H

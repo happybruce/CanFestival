@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -25,6 +25,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #define eprintf(...) printf (__VA_ARGS__)
 #endif
 
+#include <stdint.h>
 #include "canfestival.h"
 
 /*
@@ -47,7 +48,7 @@ static void GetFromFIFO(Message *m)\
 	FIFO_First %= CAN_FIFO_LENGTH;\
 }\
 \
-static void TransmitMessage(CO_Data* d, UNS32 id)\
+static void TransmitMessage(CO_Data* d, uint32_t id)\
 {\
 	Message m;\
 	GetFromFIFO(&m);\

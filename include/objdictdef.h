@@ -1,5 +1,5 @@
 /*
-This file is part of CanFestival, a library implementing CanOpen Stack. 
+This file is part of CanFestival, a library implementing CanOpen Stack.
 
 Copyright (C): Edouard TISSERANT and Francis DUPIN
 
@@ -22,6 +22,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 #ifndef __OBJ_DICT_DEF_H__
 #define __OBJ_DICT_DEF_H__
+
+#include <stdint.h>
 
 #if defined(__CC_ARM)
 #pragma anon_unions
@@ -66,7 +68,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #define sdo_parameter               0x22
 #define identity                    0x23
 
-/* CanFestival is using 0x24 to 0xFF to define some types containing a 
+/* CanFestival is using 0x24 to 0xFF to define some types containing a
  value range (See how it works in objdict.c)
  */
 
@@ -74,7 +76,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 /** Each entry of the object dictionary can be READ ONLY (RO), READ/WRITE (RW),
  *  WRITE-ONLY (WO)
  */
-#define RW     0x00  
+#define RW     0x00
 #define WO     0x01
 #define RO     0x02
 #define CONST  0x03
@@ -89,9 +91,9 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 typedef struct td_subindex
 {
-    const UNS8 bAccessType;
-    const UNS8 bDataType; /* Defines the data type of the entry */
-    UNS32      size;      /* The size (in Byte) of the variable */
+    const uint8_t bAccessType;
+    const uint8_t bDataType; /* Defines the data type of the entry */
+    uint32_t      size;      /* The size (in Byte) of the variable */
     union {
         void* pObject;    /* Pointer to the variable */
         const void* const pObjectConst;
@@ -103,32 +105,32 @@ typedef struct td_subindex
 typedef struct td_indextable
 {
     const subindex* const pSubindex; /* Pointer to the subindex */
-    const UNS8 bSubCount;            /* Number of valid entries for this subindex
+    const uint8_t bSubCount;            /* Number of valid entries for this subindex
                                       * This count defines how much memory has been
                                       * allocated. This memory does not have to be used.
                                       */
-    const UNS16 index;
+    const uint16_t index;
 } indextable;
 
 /**
  * @brief Index of specified entry in Object Dict (OD). Only valid if value is > 0
- * 
+ *
  */
 typedef struct s_quick_index {
-    UNS16 SDO_SVR;     /* Index in OD for SDO Server */
-    UNS16 SDO_CLT;     /* Index in OD for SDO Client */
-    UNS16 PDO_RCV;     /* Index in OD for received PDO communication parameter */
-    UNS16 PDO_RCV_MAP; /* Index in OD for received PDO mapping */
-    UNS16 PDO_TRS;     /* Index in OD for transmitted PDO communication parameter */
-    UNS16 PDO_TRS_MAP; /* Index in OD for transmitted PDO mapping */
+    uint16_t SDO_SVR;     /* Index in OD for SDO Server */
+    uint16_t SDO_CLT;     /* Index in OD for SDO Client */
+    uint16_t PDO_RCV;     /* Index in OD for received PDO communication parameter */
+    uint16_t PDO_RCV_MAP; /* Index in OD for received PDO mapping */
+    uint16_t PDO_TRS;     /* Index in OD for transmitted PDO communication parameter */
+    uint16_t PDO_TRS_MAP; /* Index in OD for transmitted PDO mapping */
 } quick_index;
 
 /************************** MACROS *********************************/
 
 
 #include "declaration.h"
-typedef UNS32 (*ODCallback_t)(CO_Data *d, UNS16 wIndex, UNS8 bSubindex);
-typedef const indextable* (*scanIndexOD_t)(UNS16 wIndex, UNS32 *errorCode, ODCallback_t **Callback);
+typedef uint32_t (*ODCallback_t)(CO_Data *d, uint16_t wIndex, uint8_t bSubindex);
+typedef const indextable* (*scanIndexOD_t)(uint16_t wIndex, uint32_t *errorCode, ODCallback_t **Callback);
 
 /* Useful CANopen helpers */
 #define GET_NODE_ID(m)         (UNS16_LE(m.cob_id) & 0x7f)

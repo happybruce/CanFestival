@@ -1,6 +1,8 @@
 #ifndef __CM0_CANFESTIVAL_H__
 #define __CM0_CANFESTIVAL_H__
 
+#include <stdint.h>
+
 
 #include "can_driver.h"
 #include "declaration.h"

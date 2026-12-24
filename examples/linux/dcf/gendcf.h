@@ -1,3 +1,4 @@
+#include <stdint.h>
 
 #define DCF_MAX_SIZE 50
 #define DEVICE_DICT_NAME "dcfdata.txt"

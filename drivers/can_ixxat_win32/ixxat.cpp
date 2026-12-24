@@ -37,7 +37,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 //
 // Notes
 //--------------------------------------------
-// For building of this project you will need 
+// For building of this project you will need
 // the following IXXAT API files
 // Vci2.h
 // Vci11un6.lib
@@ -48,6 +48,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 // Copy Vci2.h & Vci11un6.lib files to can_ixxat_win32 folder of add path to them in Project settings.
 
 
+#include <stdint.h>
 #include <stdio.h>
 extern "C" {
 #include "applicfg.h"
@@ -75,11 +76,11 @@ class IXXAT
       bool open(int board_number, const char* baud_rate);
       bool close();
       void receive_queuedata(UINT16 que_hdl, UINT16 count, VCI_CAN_OBJ* p_obj);
-      // VCI2 handler      
+      // VCI2 handler
       static void VCI_CALLBACKATTR message_handler(char *msg_str);
       static void VCI_CALLBACKATTR receive_queuedata_handler(UINT16 que_hdl, UINT16 count, VCI_CAN_OBJ* p_obj);
       static void VCI_CALLBACKATTR exception_handler(VCI_FUNC_NUM func_num, INT32 err_code, UINT16 ext_err, char* err_str);
-      
+
       static void CALLBACK canBusWatchdog(HWND hwnd, UINT msg, UINT_PTR idEvent, DWORD dwTime);
       void watchdog();
    private:
@@ -112,7 +113,7 @@ bool IXXAT::m_driverClosed = false;
 IXXAT::IXXAT(s_BOARD *board) : m_BoardHdl(0xFFFF),
                                m_TxQueHdl(0xFFFF),
                                m_RxQueHdl(0xFFFF)
-                               
+
    {
    if (!board)
       {
@@ -162,7 +163,7 @@ bool IXXAT::receive(Message *m)
    VCI_CAN_OBJ obj;
    if (m_RX_Que.extract_top(obj))
       {
-      m->cob_id = static_cast<UNS16>(obj.id); //valid for 11Bit ids
+      m->cob_id = static_cast<uint16_t>(obj.id); //valid for 11Bit ids
       m->len = obj.len;
       m->rtr = (obj.rtr == VCI_RX_BUF) ? NOT_A_REQUEST : REQUEST;
       if (m->rtr == NOT_A_REQUEST)
@@ -175,9 +176,9 @@ bool IXXAT::receive(Message *m)
 bool IXXAT::open(int board_number, const char* baud_rate)
    {
    // check, if baudrate is supported
-   struct IXXAT_baud_rate_param 
-     { 
-     UINT8  bt0; 
+   struct IXXAT_baud_rate_param
+     {
+     UINT8  bt0;
      UINT8  bt1;
      };
    struct IXXAT_look_up_table
@@ -208,12 +209,12 @@ bool IXXAT::open(int board_number, const char* baud_rate)
       MSG_ERR_DRV("IXXAT::open: The given baudrate %S is invalid.", baud_rate);
       return false;
    }
-   // close existing board   
+   // close existing board
    close();
    // init IXXAT board
    long res = VCI2_PrepareBoard(   0,                         // board type, unused in VCI2
                                    board_number,              // unique board index, see XAT_EnumHwEntry() and XAT_GetConfig()
-                                   NULL,                      // pointer to buffer for additional info 
+                                   NULL,                      // pointer to buffer for additional info
                                    0,                         // length of additional info buffer
                                    message_handler,           // pointer to msg-callbackhandler
                                    receive_queuedata_handler, // pointer to receive-callbackhandler
@@ -226,18 +227,18 @@ bool IXXAT::open(int board_number, const char* baud_rate)
    m_BoardHdl = (UINT16)res;
 
    VCI_ResetBoard(m_BoardHdl);
-   
+
    // init CAN parameters
-   
+
    // initialize CAN-Controller
    res = VCI_InitCan(m_BoardHdl, CAN_NUM, br_lut[index].bt.bt0,br_lut[index].bt.bt1, VCI_11B);
-   
+
    //  definition of Acceptance-Mask (define to receive all IDs)
    res = VCI_SetAccMask(m_BoardHdl, CAN_NUM, 0x0UL, 0x0UL);
 
    // definition of Transmit Queue
    res = VCI_ConfigQueue(m_BoardHdl, CAN_NUM, VCI_TX_QUE, 100 , 0, 0, 0,  &m_TxQueHdl);
-   
+
    //  definition of Receive Queue (interrupt mode)
    res = VCI_ConfigQueue(m_BoardHdl, CAN_NUM, VCI_RX_QUE, 500, 1, 0, 100,  &m_RxQueHdl);
 
@@ -249,7 +250,7 @@ bool IXXAT::open(int board_number, const char* baud_rate)
 
    //Start CAN Bus-Off watchdog
    m_watchdogTimerId = SetTimer(NULL, NULL, IXXAT::CAN_BUS_WATCHDOG_INTERVAL_MSEC, IXXAT::canBusWatchdog);
-   
+
    m_driverClosed = false;
 
    return true;
@@ -260,10 +261,10 @@ bool IXXAT::close()
 	m_driverClosed = true;
    if (m_BoardHdl == 0xFFFF)
       return true;
-   VCI_ResetBoard(m_BoardHdl);   
+   VCI_ResetBoard(m_BoardHdl);
    VCI_CancelBoard(m_BoardHdl);
-   m_BoardHdl = 
-   m_TxQueHdl = 
+   m_BoardHdl =
+   m_TxQueHdl =
    m_RxQueHdl = 0xFFFF;
    return true;
    }
@@ -376,14 +377,14 @@ void CALLBACK IXXAT::canBusWatchdog(HWND hwnd, UINT msg, UINT_PTR idEvent, DWORD
 
 //------------------------------------------------------------------------
 extern "C"
-   UNS8 __stdcall canReceive_driver(CAN_HANDLE inst, Message *m)
+   uint8_t __stdcall canReceive_driver(CAN_HANDLE inst, Message *m)
    {
 	 if (IXXAT::isDriverClosed()) return 0;
      return reinterpret_cast<IXXAT*>(inst)->receive(m) ? 0 : 1;
    }
-                            
+
 extern "C"
-   UNS8 __stdcall canSend_driver(CAN_HANDLE inst, Message const *m)
+   uint8_t __stdcall canSend_driver(CAN_HANDLE inst, Message const *m)
    {
 	 if (IXXAT::isDriverClosed()) return 0;
      return reinterpret_cast<IXXAT*>(inst)->send(m) ? 0 : 1;
@@ -408,9 +409,9 @@ extern "C"
    delete reinterpret_cast<IXXAT*>(inst);
    return 1;
    }
-   
+
 extern "C"
-   UNS8 __stdcall canChangeBaudRate_driver( CAN_HANDLE fd, char* baud)
+   uint8_t __stdcall canChangeBaudRate_driver( CAN_HANDLE fd, char* baud)
 	{
 	//printf("canChangeBaudRate not yet supported by this driver\n");
 	return 0;

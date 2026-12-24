@@ -24,6 +24,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 //#define DEBUG_WAR_CONSOLE_ON
 //#define DEBUG_ERR_CONSOLE_ON
 
+#include <stdint.h>
 #include "can_AT91.h"
 #include "canfestival.h"
 
@@ -33,8 +34,8 @@ unsigned char canInit(unsigned int bitrate)
 /******************************************************************************
 Initialize the hardware to receive CAN messages and start the timer for the
 CANopen stack.
-INPUT	
-OUTPUT	
+INPUT
+OUTPUT
 ******************************************************************************/
 {
   unsigned char i;
@@ -126,9 +127,9 @@ OUTPUT	1 if  hardware -> CAN frame
   }
   AT91F_CAN_CfgMessageIDReg(mb_ptr, m->cob_id, 0);	// Set cob id
   // Mailbox Control Register, set remote transmission request and data lenght code
-  AT91F_CAN_CfgMessageCtrlReg(mb_ptr, m->rtr ? AT91C_CAN_MRTR : 0 | (m->len << 16));	
-  AT91F_CAN_CfgMessageDataLow(mb_ptr, *(UNS32*)(&m->data[0]));// Mailbox Data Low Reg
-  AT91F_CAN_CfgMessageDataHigh(mb_ptr, *(UNS32*)(&m->data[4]));// Mailbox Data High Reg
+  AT91F_CAN_CfgMessageCtrlReg(mb_ptr, m->rtr ? AT91C_CAN_MRTR : 0 | (m->len << 16));
+  AT91F_CAN_CfgMessageDataLow(mb_ptr, *(uint32_t*)(&m->data[0]));// Mailbox Data Low Reg
+  AT91F_CAN_CfgMessageDataHigh(mb_ptr, *(uint32_t*)(&m->data[4]));// Mailbox Data High Reg
   // Start sending by writing the MB configuration register to transmit
   AT91F_CAN_InitTransferRequest(AT91C_BASE_CAN, mask);
   return 1;	// successful
@@ -155,8 +156,8 @@ OUTPUT	1 if a message received
   m->cob_id = AT91F_CAN_GetFamilyID(mb_ptr);
   m->len = (AT91F_CAN_GetMessageStatus(mb_ptr) & AT91C_CAN_MDLC) >> 16;
   m->rtr = (AT91F_CAN_GetMessageStatus(mb_ptr) & AT91C_CAN_MRTR) ? 1 : 0;
-  *(UNS32*)(&m->data[0]) = AT91F_CAN_GetMessageDataLow(mb_ptr);
-  *(UNS32*)(&m->data[4]) = AT91F_CAN_GetMessageDataHigh(mb_ptr);
+  *(uint32_t*)(&m->data[0]) = AT91F_CAN_GetMessageDataLow(mb_ptr);
+  *(uint32_t*)(&m->data[4]) = AT91F_CAN_GetMessageDataHigh(mb_ptr);
   // Enable Reception on Mailbox
   AT91F_CAN_CfgMessageModeReg(mb_ptr, AT91C_CAN_MOT_RX | AT91C_CAN_PRIOR);
   AT91F_CAN_InitTransferRequest(AT91C_BASE_CAN, mask);
@@ -174,7 +175,7 @@ CAN Interrupt
 {
   volatile unsigned int status;
   static Message m = Message_Initializer;		// contain a CAN message
-		
+
   status = AT91F_CAN_GetStatus(AT91C_BASE_CAN) & AT91F_CAN_GetInterruptMaskStatus(AT91C_BASE_CAN);
 
   if(status & RX_INT_MSK)
