@@ -17,15 +17,9 @@ on board  T-board (http://www.elektronikladen.de)
 
 To build the example
 --------------------
-a) Compile CanFestival for hcs12 :
-  Go to the root of CanFestival and enter
-  ./configure --target=hcs12
-  make clean all
-
-b) Build the example
-
- cd examples/gene_SYNC_HCS12
- make clean all
+The HCS12 target is not part of the CMake build. Compile the sources in this
+directory with an HCS12 cross-toolchain (e.g. gcc for HC12) and link them
+against src/*.c with the matching include/hcs12 headers.
 
 
 What does the node ?

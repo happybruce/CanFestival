@@ -82,10 +82,9 @@ The \canopen library is coming with some tools :
 \item Object Dictionary editor GUI. WxPython Model-View-Controler based
 GUI, that helps a lot in generating object dictionary source code for
 each node.
-\item A configure script, that let you chose compile time options such as
-target CPU/HOST, CAN and TIMER drivers.\\
- This script has not been generated with autoconf, it has been made
-keeping micro-controller target in mind.
+\item A CMake build system, that lets you choose compile time options such
+as example programs and the target architecture. On Windows, the build uses
+the PEAK-System PCAN-Basic API; on other platforms it uses SocketCAN.
 \end{enumerate}
 
 \subsection{Multi-Platform}
@@ -270,180 +269,58 @@ end of t1, TimeDispatch call will not trig any alarm callback.
 \par\end{center}
 
 
-\section{Linux Target}
+\section{Building CanFestival with CMake}
 
-Linux target is default configure target.
-
-
-\subsection{Linux Compilation and installation}
-
-Call ./configure -- help to see all available compile time options.
-
-After invoking ./configure with your platform specific switches, just
-type make.
-
-
-
-\begin{verbatim}
-	./configure [options]
-	make
-	make install
-\end{verbatim}
-
-
-
-
-\subsubsection{Standard Linux node}
-
-
-\begin{verbatim}
-	./configure --timers=unix
-\end{verbatim}
-
-
-To do a \canopen node running on PC -Linux, you need :
+CanFestival is built with CMake on all supported platforms. The main library
+(\texttt{canfestival}) is always built, with LSS and FastScan enabled. The
+CAN driver target is chosen automatically from the host platform:
 
 \begin{enumerate}
-\item A working linux distribution
-\item One or more Peak system PC CAN interface and the last Peak Linux driver
-installed.
+\item Windows: \texttt{canfestival\_can\_pcan\_basic}, using the PEAK-System
+PCAN-Basic API. Install the PEAK driver and the PCAN-Basic SDK first. CMake
+looks for \texttt{PCANBasic.h} and \texttt{PCANBasic.lib} in
+\texttt{PCAN\_BASIC\_ROOT} (or the default PEAK installation directory), and
+selects the x64 or x86 library matching the target architecture.
+\item Other platforms: \texttt{canfestival\_can\_socket}, using SocketCAN.
+PCAN-Basic is not required.
 \end{enumerate}
 
-\subsubsection{Real -Time Linux node}
-
-With Xenomai :
 \begin{verbatim}
-	./configure --timers=xeno
-\end{verbatim}
-With Rtai :
-\begin{verbatim}
-	./configure --timers=rtai
-\end{verbatim}
-
-To do a \canopen node running on PC -Linux, you need :
-
-\begin{enumerate}
-\item A working Linux distribution patched with XENOMAI (2.1 or greater) or RTAI (3.6).
-\item One or more Peak system PC CAN interface and the last Peak Real Time
-Linux driver installed.
-\end{enumerate}
-
-\subsubsection{Linux kernel node}
-
-To do a CANopen node running on PC-Linux in kernel space, you need:
-
-
-\begin{enumerate}
-\item A working Linux distribution with pre-built 2.6.x.x kernel sources
-\item A CAN card driver compatible with CanFestival
-\end{enumerate}
-
-
-\subsubsection{CAN devices}
-Currently supported CAN devices and corresponding configure switch:
-
-\paragraph{PEAK-System (PCAN-Basic)}
-The legacy PEAK drivers have been removed. PEAK interfaces are supported
-only through the PCAN-Basic API with the CMake build:
-\begin{verbatim}
-	export PCAN_BASIC_ROOT=/path/to/PCAN-Basic
 	cmake -S . -B build
 	cmake --build build
 \end{verbatim}
-Install the PCAN driver and PCAN-Basic SDK first. Set \texttt{PCAN\_BASIC\_ROOT}
-or pass \texttt{-DPCAN\_BASIC\_INCLUDE_DIR} and \texttt{-DPCAN\_BASIC\_LIBRARY}
-if CMake cannot find the SDK automatically.
 
-\paragraph{Socket-Can (http://socketcan.berlios.de)}
+On Windows with Visual Studio, specify the generator and architecture:
+
 \begin{verbatim}
-	./configure --can=socket
+	cmake -S . -B build -G "Visual Studio 18 2026" -A x64
+	cmake --build build --config Release
 \end{verbatim}
 
-\paragraph{Serial}
-\begin{verbatim}
-	./configure --can=serial
-\end{verbatim}
-The CAN serial driver implements a 1:1 serial connection between 2 CAN devices.
-For example, you can connect 2 CANFestival applications via a NULL modem cable.
-
-Also with this driver comes a software hub, for up to 16 CANFestival apps to
-be connected on a single PC, with an optional connection to another CAN driver.
-Note that only the serial driver is supported at this time.  The hub uses ptys
-(pseudo ttys) available on a *nix like system.
-
-\paragraph{LinCan}
-\begin{verbatim}
-	./configure --can=lincan
-\end{verbatim}
-
-\paragraph{Virtual CAN interfaces (for test/debug)}
-\begin{verbatim}
-	./configure --can=virtual
-		or, for kernel space:
-	./configure --can=kernel_virtual
-\end{verbatim}
-Virtual CAN interface use Unix pipes to emulate a virtual CAN network.
-Each message issued from a node is repeat to all other nodes. Currently
-only works with nodes running in the same process, and does not support
-work with Xenomai or RTAI.
-
-\paragraph{VScom}
-\begin{verbatim}
-	./configure --can=vscom
-\end{verbatim}
-The VSCAN API archive will be automatically downloaded and decompressed (unzip required). See \href{http://www.vscom.de/1_1_05.htm}{www.vscom.de} for available adapters.
-
-\subsubsection{LSS services}
-Canfestival optionally supports LSS services but they must be enabled.
-\begin{verbatim}
-	./configure --enable-lss
-\end{verbatim}
-
-Additionally, the FastScan LSS service can also be enabled.
-\begin{verbatim}
-	./configure --enable-lss --enable-lss-fs
-\end{verbatim}
+Set \texttt{-DPCAN\_BASIC\_ROOT=/path/to/PCAN-Basic} if CMake cannot find the
+SDK automatically, or \texttt{-DBUILD\_EXAMPLES=OFF} to skip example programs.
 
 \subsection{Testing your CanFestival installation}
 
-\subsubsection{User space}
-
-Sample provided in /example/TestMasterSlave is installed into your
-system during installation.
-
+On non-Windows platforms, CMake builds \texttt{slave} and \texttt{master}
+examples from \texttt{examples/linux/dcf}. Pass a SocketCAN interface name:
 
 \begin{verbatim}
-	TestMasterSlave
+	./build/slave vcan0
+	./build/master vcan0
 \end{verbatim}
 
-
-Default CAN driver library is libcanfestival\_can\_virtual.so., which
-will simply pass CAN messages through Unix pipes between Master and
-Slave.
-
-You may also want to specify a different CAN interface. With the
-PCAN-Basic driver, pass a PCAN-Basic channel name:
+On Windows, CMake builds \texttt{win32test.exe} from
+\texttt{examples/win32test}. Pass the slave node ID, an optional baud rate
+and an optional PCAN-Basic channel name (default \texttt{1}, i.e.
+\texttt{PCAN\_USBBUS1}):
 
 \begin{verbatim}
-	./build/slave PCAN_USBBUS1 500K 40
-	./build/master PCAN_USBBUS2 500K 41
+	win32test.exe 2 125K PCAN_USBBUS1
 \end{verbatim}
 
-If the LSS services are enabled the sample provided in /example/TestMasterSlaveLSS will be also installed. It behaves the same as TestMasterSlave except that there are 2 slave nodes without a valid nodeID so the the initializations is done via  the LSS services. If FastScan optional service is enabled the example will use it.
-
-\subsubsection{Kernel space}
-
-
-\begin{verbatim}
-	example/kerneltest
-\end{verbatim}
-
-
-It's based on TestMasterSlave example
-and has the same functionality. Uses virtual can driver as default
-too. After successful installation you can insert the module by typing:
-modprobe canf\_ktest Module control is done by simple console 'canf\_ktest\_console'
-which is used to start/stop sending data.
+Make sure the PEAK kernel driver is installed and the PCAN hardware is
+connected before running the Windows example.
 
 
 \section{Windows Targets}
@@ -456,172 +333,32 @@ to use both Cygwin and win32 native runtime environment.
 Please refer to \hyperlink{a821UsingDictionaryEditorGUIoutline}{8.2.1)Using
 Dictionary Editor GUI}
 
-\subsection{CYGWIN}
+\subsection{PCAN-Basic requirements}
 
-\subsubsection{Requirements}
-
-Cygwin have to be installed with those packages :
-
-\begin{enumerate}
-\item gcc
-\item unzip
-\item wget
-\item make
-\end{enumerate}
 The legacy PEAK drivers based on PCAN-Light have been removed. PEAK
-interfaces are supported only through the PCAN-Basic API.
+interfaces are supported only through the PCAN-Basic API. Download and
+install the PEAK driver and the PCAN-Basic SDK from
+\href{https://www.peak-system.com/quick/DrvSetup}{www.peak-system.com/quick/DrvSetup}.
 
-Please download and install the PCAN driver and PCAN-Basic SDK from
-\href{http://www.peak-system.com/support/downloads/development}{http://www.peak-system.com/support/downloads/development}.
-
-Install Cygwin as required, and the driver for your PEAK CAN device.
-
-Open a Cygwin terminal, and follow those instructions:
-
-
-\subsubsection{Cygwin configuration and compilation}
-
-
-\paragraph{A node with PCAN-Basic and a PEAK CAN adapter}
-
-Configure CanFestival3 with the PCAN-Basic SDK:
-
-\begin{verbatim}
-	cd CanFestival-3
-	export PCAN_BASIC_ROOT=/path/to/PCAN-Basic
-	cmake -S . -B build
-	cmake --build build
-\end{verbatim}
-
-The channel name can be a PCAN-Basic name such as \texttt{PCAN\_USBBUS1},
-or a USB channel number such as \texttt{0} for \texttt{PCAN\_USBBUS1}.
-
-
-In order to test, you have to use another CanFestival node, connect
-with a CAN cable.
-
-
-\begin{verbatim}
-	./build/slave PCAN_USBBUS1 500K 8
-	./build/master PCAN_USBBUS2 500K 100
-\end{verbatim}
-
-
-Then, on the other node :
-
-
-\begin{verbatim}
-	./TestMasterSlave -l my_driver.so -S none -M 500K
-\end{verbatim}
-
-
-Now messages are being exchanged between master and slave node.
+The CAN driver is statically linked into \texttt{canfestival\_can\_pcan\_basic}.
+Set \texttt{PCAN\_BASIC\_ROOT} if CMake cannot find the SDK automatically.
+Channel names can be a PCAN-Basic name such as \texttt{PCAN\_USBBUS1}, or a
+USB channel number such as \texttt{0} for \texttt{PCAN\_USBBUS1}.
 
 \subsection{Visual Studio C++}
 
-\subsubsection{Requirements}
-
-Minimal Cygwin installation is required at configuration time in order
-to create specific header files (config.h and cancfg.h). Once this
-files created, cygwin is not necessary any more.
-
-Project and solution files have been created and tested with Visual
-Studio Express 2005. Be sure to have installed Microsoft Platform
-SDK, as recommended at the end of Visual Studio installation.
-
-
-\subsubsection{Configuration with cygwin}
-
-Follow instructions given at \hyperlink{Cygwin configuration and compilation}{Cygwin
-configuration and compilation}, but do neither call make nor do tests,
-just do configuration steps. This will create headers files accordingly
-to your configuration parameters, and the desired CAN hardware.
-
-
-\subsubsection{Compilation with Visual Studio}
-
-You can either load independent {}``{*}.vcproj'' project files
-along your own projects in your own solution or load the provided
-{}``CanFestival -3.vc8.sln'' solution files directly.
-
-Build CanFestival -3 project first.
-
-
-\paragraph{PCAN-Basic and the can\_pcan\_basic project.}
-
-Set \texttt{PCAN\_BASIC\_ROOT} to the PCAN-Basic SDK directory, or adjust
-the project's include and library paths. Link against \texttt{PCANBasic.lib}
-and copy \texttt{PCANBasic.dll} next to the test executable.
-
-
-\subsubsection{Testing}
-
-Copy \texttt{PCANBasic.dll} into the Release or Debug directory, and run
-the test program:
-
+Use CMake to generate the Visual Studio solution and projects. Select the
+architecture matching the PCAN-Basic library you want to link
+(\texttt{x64} or \texttt{Win32}):
 
 \begin{verbatim}
-	TestMasterSlave.exe -l can_pcan_basic.dll
+	cmake -S . -B build -G "Visual Studio 18 2026" -A x64
+	cmake --build build --config Release
 \end{verbatim}
 
-
-\subsection{MSYS}
-
-
-\subsubsection{Requirements}
-
-Download from : http://sourceforge.net/project/showfiles.php?group\_id=2435
-
-\begin{enumerate}
-\item MSYS-1.0.10.exe
-\item MinGW-5.1.3.exe
-\item mingwPORT (which contains wget-1.9.1)
-\end{enumerate}
-Please download and install the PCAN driver and PCAN-Basic SDK from
-http://www.peak-system.com/support/downloads/development.
-Install MSYS and MingW as required, and the driver for your PEAK CAN
-device. Open a MSYS terminal, and follow those instructions:\\
-
-
-\begin{itemize}
-\item extract wget-1.9.1-mingwPORT.tar.bz2
-\item copy wget.exe in c:\textbackslash{} msys\textbackslash{} 1.0\textbackslash{}
-bin\textbackslash{}
-\item start MSYS and check the file /etc/fstab contain the line c:/MinGW
-/mingw
-\end{itemize}
-
-\subsubsection{MSYS configuration and compilation}
-
-Instructions for compilation are nearly the same as CYGWIN part.
-
-
-\paragraph{A node with PCAN-Basic and a PEAK CAN-USB adapter}
-
-Configure CanFestival3 with the PCAN-Basic SDK:
-
-\begin{verbatim}
-	cd CanFestival-3
-	export PCAN_BASIC_ROOT=/path/to/PCAN-Basic
-	cmake -S . -B build
-	cmake --build build
-\end{verbatim}
-
-In order to test, you have to use another CanFestival node, connect
-with a CAN cable.
-
-
-\begin{verbatim}
-	./build/slave PCAN_USBBUS1 500K 8
-	./build/master PCAN_USBBUS2 500K 100
-\end{verbatim}
-
-Then, on the other node :
-
-\begin{verbatim}
-	./TestMasterSlave -l my_driver.so -S none -M 500K -m 0
-\end{verbatim}
-Now messages are being exchanged between master and slave node.
+The \texttt{win32test.exe} example is generated in \texttt{build\Release}
+(or \texttt{build\Debug}); make sure \texttt{PCANBasic.dll} is available
+at runtime and the PEAK kernel driver is loaded.
 
 
 \section{Motorola HCS12}
@@ -635,12 +372,6 @@ we provide for \ the HCS12.
 
 For the difference MSCAN HC12/HCS12, see the Motorola application
 note AN2011/D.
-
-Configure switch:
-
-\begin{verbatim}
-	--target=hcs12
-\end{verbatim}
 
 To do a \canopen node running on a microncontroller Motorola MC9S12DP256,
 you need :
@@ -657,20 +388,11 @@ debugger).
 \subsection{Running a HCS12 node}
 
 
-\subsubsection{Compiling Canfestival:}
+\subsubsection{Compiling Canfestival and examples}
 
-\begin{verbatim}
-	./configure --target=hcs12
-\end{verbatim}
-
-
-\subsubsection{Compiling and building an example}
-
-Enter in the folder of an HCS12 example,
-
-\begin{verbatim}
-	make all
-\end{verbatim}
+The HCS12 target is not part of the CMake build. Compile the sources and
+HCS12 examples with the m6811-elf cross-toolchain using the headers in
+\texttt{include/hcs12} and the driver in \texttt{drivers/hcs12}.
 
 
 \subsubsection{Flashing the memory :}
@@ -868,7 +590,7 @@ console named 'canf\_ktest\_console'. The module is dependent on a
 another separate module 'canfestival.ko' implementing CanOpen stack
 which exports requisite functions. Canfestival.ko module is then dependent
 on CAN card driver module, by default CAN virtual driver will be loaded.
-After installing modules (make install), all dependencies are solved
+After the modules are installed, all dependencies are solved
 automatically by kernel. To run the example type:
 \begin{verbatim}
 	sh run.sh
@@ -1191,9 +913,8 @@ and about 2k of RAM.
 
 You have to create target specific interface to HW resources. Take
 model on bundled interfaces provided in drivers/ and create your own
-interface. You also have to update Makefile.in files for target specific
-cflags and options. Choose {--}target= configure switch to compile
-your specific interface.
+interface. Add a CMake toolchain file or target for your cross-compiler
+and set the target-specific flags and options there.
 
 You are welcome to contribute -back your own interfaces! Other Canfestival
 users will use it and provide feedback, tests and enhancements.
@@ -1214,10 +935,11 @@ for example in the SDO code response to wrong messages.
 
 \subsubsection{How to use a PEAK-System CAN board ?}
 
-Install the PEAK driver and PCAN-Basic SDK, then build CanFestival with
-CMake. Set \texttt{PCAN\_BASIC\_ROOT} so that \texttt{PCANBasic.h} and
-\texttt{libpcanbasic.so} can be found. Pass a PCAN-Basic channel name such
-as \texttt{PCAN\_USBBUS1} to the application.
+On Windows, install the PEAK driver and PCAN-Basic SDK, then build
+CanFestival with CMake. Set \texttt{PCAN\_BASIC\_ROOT} so that
+\texttt{PCANBasic.h} and \texttt{PCANBasic.lib} can be found, and pass a
+PCAN-Basic channel name such as \texttt{PCAN\_USBBUS1} to the application.
+On Linux, PEAK interfaces are accessed through SocketCAN (e.g. \texttt{can0}).
 
 
 \subsubsection{How to use an unsupported CAN board ?}
@@ -1225,10 +947,9 @@ as \texttt{PCAN\_USBBUS1} to the application.
 You have to install the specific driver on your system, with necessary
 libs and headers.
 
-Use drivers/can\_pcan\_basic/can\_pcan\_basic.c or can\_virtual.c as an
-example, and adapt it to your driver API.
-
-Execute configure script and choose --can=mydriver
+Use \texttt{drivers/can\_pcan\_basic/can\_pcan\_basic.c} as an example,
+adapt it to your driver API, and add a corresponding library target to
+\texttt{CMakeLists.txt}.
 
 
 \subsection{Win32}
