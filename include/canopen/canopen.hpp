@@ -173,13 +173,11 @@ public:
     State state() const;
     bool is_alive() const;
 
-    SdoClient &sdo;
-    NmtMaster &nmt;
+    SdoClient sdo;
+    NmtMaster nmt;
 
 private:
     uint8_t node_id_;
-    SdoClient sdo_;
-    NmtMaster nmt_;
 };
 
 /** Owns the CanFestival connection and provides python-canopen-like accessors. */

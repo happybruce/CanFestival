@@ -140,8 +140,7 @@ void NmtMaster::request_state() {
 }
 
 RemoteNode::RemoteNode(CO_Data &dictionary, uint8_t node_id)
-    : node_id_(node_id), sdo_(dictionary, node_id), nmt_(dictionary, node_id),
-      sdo(sdo_), nmt(nmt_) {}
+    : sdo(dictionary, node_id), nmt(dictionary, node_id), node_id_(node_id) {}
 
 State RemoteNode::state() const {
     return nmt.state();
