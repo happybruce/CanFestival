@@ -17,15 +17,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <PCANBasic.h>
-
-#include "can_driver.h"
-
 #if defined(_WIN32) && !defined(__CYGWIN__)
+/* PCANBasic.h relies on DWORD/WORD/BYTE from windows.h on Windows. */
 #include <windows.h>
 #else
 #include <unistd.h>
 #endif
+
+#include <PCANBasic.h>
+
+#include "can_driver.h"
 
 typedef struct
 {

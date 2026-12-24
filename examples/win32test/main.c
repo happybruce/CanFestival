@@ -31,15 +31,14 @@ performs SDO reads and prints some slave node information.
 
 Usage:
 
-   win32test <node_id> [can driver dll filename [baud rate]]
+   win32test <node_id> [baud rate [bus name]]
 
- where node_id is node_id in decimal format
+ where node_id is the slave node ID in decimal format (2..127).
+If baud rate is not specified, 125K will be used by default.
+If bus name is not specified, "1" (PCAN_USBBUS1 on Windows) will be used.
 
-If driver is not specified, CAN-uVCCM.dll will be used by default.
-If baudrate is not specified, 125K will be used by default.
-You should have CanFestival-3.dll can driver dll in the search path to run this sample.
-
-Sample can work on other platdorms as well.
+The CAN driver is statically linked (PCAN-Basic via CMake on Windows);
+no driver DLL is needed at runtime.
 ***************************************************************************/
 
 #include <stdint.h>
@@ -103,37 +102,33 @@ int main(int argc, char *argv[])
   {
    uint8_t node_id = 0;
    s_BOARD MasterBoard = {"1", "125K"};
-   char* dll_file_name;
 
    /* process command line arguments */
    if (argc < 2)
       {
-      printf("USAGE: win32test <node_id> [can driver dll filename [baud rate[bus name]]]\n");
+      printf("USAGE: win32test <node_id> [baud rate [bus name]]\n");
+      printf("  baud rate: e.g. 125K, 250K, 500K, 1M (default: 125K)\n");
+      printf("  bus name : e.g. 1, PCAN_USBBUS1, USB1 (default: 1)\n");
       return 1;
       }
 
    node_id = (uint8_t)atoi(argv[1]);
    if (node_id < 2 || node_id > 127)
       {
-      printf("ERROR: node_id shoule be >=2 and <= 127\n");
+      printf("ERROR: node_id should be >=2 and <= 127\n");
       return 1;
       }
 
    if (argc > 2)
-      dll_file_name = argv[2];
-   else
-      dll_file_name = "can_uvccm_win32.dll";
+      MasterBoard.baudrate = argv[2];
 
    if (argc > 3)
-      MasterBoard.baudrate = argv[3];
+      MasterBoard.busname = argv[3];
 
-   if (argc > 4)
-	  MasterBoard.busname = argv[4];
-
-   // load can driver
-   if (!LoadCanDriver(dll_file_name))
+   /* Initialize the compiled-in CAN driver (PCAN-Basic on Windows). */
+   if (!LoadCanDriver(NULL))
       {
-      printf("ERROR: could not load diver %s\n", dll_file_name);
+      printf("ERROR: could not initialize CAN driver\n");
       return 1;
       }
 
